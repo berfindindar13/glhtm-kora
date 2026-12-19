@@ -83,3 +83,25 @@
   - Offline downloads & sync queue (`src/features/offline/`).
 - **Known issues:**
   - None.
+
+
+## 2026-12-19 — Offline Video Layer, Downloads Page & Full Offline Resilience
+- **Done:**
+  - Added `.agents/skills/offline-video/SKILL.md` documenting Kora's IndexedDB schema, Blob rules, offline architecture, and build+preview test method.
+  - Built Dexie `"kora-offline"` storage (`src/features/offline/offlineDb.ts`, `offlineStorage.ts`) with separate `downloads` (metadata + thumbnail `Blob`) and `blobs` (video `Blob`) stores, `libraryCache`, and local-only `progress`, plus `navigator.storage.persist()` on first download and `navigator.storage.estimate()` 1.2x headroom check.
+  - Built module-level streaming download store (`src/features/offline/downloadService.ts`) with `AbortController` cancel, `ReadableStream` chunk assembly + `response.blob()` fallback, valid video MIME derivation from `storage_path` when `Content-Type` is missing/`application/octet-stream`, thumbnail Blob download, atomic Dexie commit, and persistent progress/cancel across navigation.
+  - Upgraded `/watch/:id` (`WatchPage.tsx`) to check IndexedDB first and play local Blobs via `URL.createObjectURL` (revoked on unmount) with zero Supabase calls when downloaded, showing an "Offline copy" badge, quality download controls, progress bar with cancel, local playback `<video>` error recovery ("Delete and download again"), and local playback progress resume/save.
+  - Implemented public `/downloads` (`DownloadsPage.tsx`, `BlobThumbnail.tsx`) visible in nav for signed-out users and students (hidden for teachers/moderators), with storage usage bar, play links, one-tap delete, and delete-all confirmation.
+  - Added `useOnlineStatus` (`navigator.onLine` + events + "effectively offline" tracking when fetches fail with network errors), global `OfflineBanner`, `LibraryPage` `libraryCache` fallback with "Last updated" timestamp, `VideoCard` "Downloaded" badges & stored thumbnail Blobs/neutral placeholders, offline-safe `AuthProvider` (`localStorage` profile cache, paused auto-refresh offline, surviving session on network failure), and translated "needs internet" states on login, upload, my-videos, and moderation pages.
+  - Verified `vite.config.ts` / `dist/sw.js` precaches the app shell with `/index.html` navigation fallback and excludes `/storage/v1/*` and video routes.
+  - Added all new strings across all 5 locales (`en`, `tr`, `ku`, `ar`, `ru`), added `vercel.json` SPA rewrite, added Deploy instructions to `docs/SETUP.md`, recorded ADR-011 (local-only playback progress) in `docs/DECISIONS.md`, and passed `/verify` (`typecheck`, `lint`, `build`).
+- **Remains:**
+  - Manual end-to-end verification in production preview (`npm run build` + `npm run preview`) and on a real Android phone over HTTPS in airplane mode.
+  - Optional stretch goals (e.g., auto-subtitles) only if time remains before the hackathon deadline.
+- **Known issues:**
+  - Browser `navigator.storage.estimate()` is unsupported or approximate on some browsers/iOS WebViews; `QuotaExceededError` is still caught during Dexie writes as a fallback.
+  - Playback progress is local-only (no cross-device server sync, per ADR-011).
+- **Translations to review:**
+  - `ku`: `"downloads.storageTitle"` (`"Cihê hilanînê yê cîhazê"`), `"downloads.deviceUsed"` (`"Cihê gerokê yê bikarhatî"` — "gerok" for browser), `"watch.offlineCopyBadge"` (`"Kopiya bêînternet"`).
+  - `ar`: `"downloads.deviceUsed"` (`"مساحة المتصفح المستخدمة"`), `"watch.resumedFrom"` (`"تم الاستئناف من {{time}}"`).
+  - `ru`: `"watch.resumedFrom"` (`"Продолжено с {{time}}"` vs `"Воспроизведение продолжено с {{time}}"`).

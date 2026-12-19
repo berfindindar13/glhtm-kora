@@ -48,3 +48,14 @@ where id = '<paste-user-uuid-here>';
 ```
 
 4. Sign out and sign back in (or refresh the page) in Kora to see the **Moderator** role badge and **Moderate** navigation link.
+
+## 6. Deploy (Vercel)
+
+1. Import this repository in **Vercel** (**Add New → Project**).
+2. Confirm build settings:
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+3. Add the required Environment Variables in Vercel Project Settings:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+4. Deploy. `vercel.json` is already configured with an SPA rewrite (`/(.*) -> /index.html`) so direct navigation and offline reloads on nested routes (`/library`, `/watch/:id`, `/downloads`) work cleanly over HTTPS.

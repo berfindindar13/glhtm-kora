@@ -39,3 +39,7 @@
 ## ADR-010: Explicit Table Grants for Supabase API Roles (`0003_grants.sql`)
 - **Decision:** Explicitly grant schema `USAGE` and minimal table/column privileges (`GRANT SELECT/INSERT/UPDATE/DELETE`) to `anon` and `authenticated` in `supabase/migrations/0003_grants.sql`, keeping `profiles` updates restricted to `(display_name, preferred_language)` so `role` is never column-updatable.
 - **Rationale:** New Supabase projects do not auto-grant table privileges to API roles, causing queries to fail with PostgreSQL `42501` (`permission denied for table`) even when RLS policies are defined. Explicit minimal grants preserve least privilege while letting RLS govern row access.
+
+## ADR-011: Local-Only Playback Progress Storage
+- **Decision:** Store student playback progress (`video id -> position_seconds, updated_at`) locally only inside IndexedDB (`kora-offline.progress`) with no Supabase server sync.
+- **Rationale:** Protects the hackathon deadline while still delivering instant offline/online lesson resume on low-end Android devices without requiring student accounts or extra database tables/sync conflict handling.
