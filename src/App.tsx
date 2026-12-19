@@ -76,7 +76,8 @@ interface NavItem {
 function AppShell() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { session, profile, role, isConfigured, signOut } = useAuth();
+  const { session, profile, profileError, role, isConfigured, signOut } =
+    useAuth();
 
   const navItems: NavItem[] = [
     { to: '/', key: 'nav.home', end: true },
@@ -138,16 +139,16 @@ function AppShell() {
               </select>
             </div>
 
-            {session && profile && (
+            {session && (
               <div className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 ps-3 pe-2 py-1.5">
                 <span className="max-w-32 truncate text-xs font-semibold text-slate-900">
-                  {profile.display_name}
+                  {profile?.display_name ||
+                    session.user.email ||
+                    t('auth.unknownUser')}
                 </span>
-                {role && (
-                  <span className="rounded-full bg-slate-900 ps-2 pe-2 py-0.5 text-[11px] font-medium text-white">
-                    {t(`roles.${role}`)}
-                  </span>
-                )}
+                <span className="rounded-full bg-slate-900 ps-2 pe-2 py-0.5 text-[11px] font-medium text-white">
+                  {role ? t(`roles.${role}`) : t('auth.profileMissingBadge')}
+                </span>
                 <button
                   type="button"
                   onClick={() => void handleSignOut()}
@@ -188,6 +189,15 @@ function AppShell() {
         {!isConfigured && (
           <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 ps-3 pe-3 py-2 text-start text-xs text-amber-900">
             {t('auth.notConfiguredBody')}
+          </p>
+        )}
+
+        {session && profileError && (
+          <p
+            role="alert"
+            className="mb-4 rounded-lg border border-rose-200 bg-rose-50 ps-3 pe-3 py-2 text-start text-xs text-rose-900"
+          >
+            {t('auth.profileLoadError', { error: profileError })}
           </p>
         )}
 

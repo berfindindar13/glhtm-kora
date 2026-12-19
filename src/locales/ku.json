@@ -66,7 +66,10 @@
     "signInRequiredNotice": "Ji bo dîtina vê rûpelê ji kerema xwe têkeve.",
     "roleMismatchNotice": "Rola hesabê te destûra vê rûpelê nade. Ji bo guhertina hesabî derkeve.",
     "alreadySignedInTitle": "Tu têketî yî",
-    "signedInAs": "Tu wek {{name}} ({{role}}) têketî yî."
+    "signedInAs": "Tu wek {{name}} ({{role}}) têketî yî.",
+    "unknownUser": "Bikarhênerê têketî",
+    "profileMissingBadge": "Çewtiya profîlê",
+    "profileLoadError": "Profîla te nehat barkirin ({{error}}). Derkeve û dîsa têkeve."
   },
   "library": {
     "subtitle": "Li dersên pejirandî bigere û kengî bixwazî temaşe bike.",

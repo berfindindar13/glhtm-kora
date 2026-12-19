@@ -15,12 +15,14 @@ export interface SignUpInput {
 export interface AuthActionResult {
   error: string | null;
   needsEmailConfirmation?: boolean;
+  role?: UserRole | null;
 }
 
 export interface AuthContextValue {
   session: Session | null;
   user: User | null;
   profile: ProfileRow | null;
+  profileError: string | null;
   role: UserRole | null;
   loading: boolean;
   isConfigured: boolean;

@@ -66,7 +66,10 @@
     "signInRequiredNotice": "يرجى تسجيل الدخول للوصول إلى هذه الصفحة.",
     "roleMismatchNotice": "دور حسابك الحالي لا يملك صلاحية الوصول إلى هذه الصفحة. سجّل الخروج لتبديل الحساب.",
     "alreadySignedInTitle": "أنت مسجّل الدخول",
-    "signedInAs": "مسجّل الدخول باسم {{name}} ({{role}})."
+    "signedInAs": "مسجّل الدخول باسم {{name}} ({{role}}).",
+    "unknownUser": "مستخدم مسجّل",
+    "profileMissingBadge": "خطأ في الملف",
+    "profileLoadError": "تعذّر تحميل ملفك الشخصي ({{error}}). جرّب تسجيل الخروج ثم الدخول مجددًا."
   },
   "library": {
     "subtitle": "تصفّح الدروس المفتوحة المعتمدة وشاهدها في أي وقت.",

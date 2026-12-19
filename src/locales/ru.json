@@ -66,7 +66,10 @@
     "signInRequiredNotice": "Войдите, чтобы открыть эту страницу.",
     "roleMismatchNotice": "Ваша текущая роль не даёт доступа к этой странице. Выйдите, чтобы сменить аккаунт.",
     "alreadySignedInTitle": "Вы вошли в систему",
-    "signedInAs": "Вы вошли как {{name}} ({{role}})."
+    "signedInAs": "Вы вошли как {{name}} ({{role}}).",
+    "unknownUser": "Пользователь",
+    "profileMissingBadge": "Ошибка профиля",
+    "profileLoadError": "Не удалось загрузить ваш профиль ({{error}}). Попробуйте выйти и войти снова."
   },
   "library": {
     "subtitle": "Смотрите одобренные открытые уроки в любое время.",

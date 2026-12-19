@@ -50,3 +50,15 @@
   - `ku`: `"upload.stages.preparing"` / `"upload.thumbnailLabel"` (`"wêneyê bergê"` for thumbnail image), `"moderation.auditWarning"` (`"qeyda çavdêriyê"` for moderation audit log).
   - `ar`: `"moderation.reviewedTab"` (`"المراجعة مؤخرًا"` vs `"تمت مراجعتها مؤخرًا"`).
   - `ru`: `"moderation.checkSuitability"` (`"Уместность"` vs `"Безопасность и соответствие"`).
+
+
+## 2026-12-19 — Auth Redirect, Profile Fallback & Dev SW Fix
+- **Done:**
+  - Updated `AuthProvider` (`src/features/auth/AuthProvider.tsx`) to wrap session/profile loading in `try/finally`, log profile fetch errors, expose `profileError`, return resolved `role` from `signIn`/`signUp`, and attempt a safe `'student'` client-side fallback insert if a signed-in user's `profiles` row is missing.
+  - Updated `LoginPage` (`src/features/auth/LoginPage.tsx`) to redirect by role after sign-in/sign-up (`teacher -> /my-videos`, `moderator -> /moderate`, `student -> /library`, or `redirectState.from` when provided by `RequireRole`).
+  - Updated `App.tsx` header to display the user's display name/email, role badge (or error badge), sign-out button whenever a `session` exists, and a visible translated `profileLoadError` alert when profile loading fails.
+  - Set `devOptions: { enabled: false }` in `vite.config.ts` and added `unknownUser`, `profileMissingBadge`, `profileLoadError` keys to all 5 locale files.
+- **Remains:**
+  - Offline downloads & sync queue (`src/features/offline/`).
+- **Known issues:**
+  - Client-side fallback insert into `public.profiles` requires an `INSERT` RLS policy if `handle_new_user()` trigger did not run; otherwise the RLS error is logged and surfaced via `profileLoadError`.

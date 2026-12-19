@@ -66,7 +66,10 @@
     "signInRequiredNotice": "Please sign in to access this page.",
     "roleMismatchNotice": "Your current account role does not have access to that page. Sign out to switch accounts.",
     "alreadySignedInTitle": "You are signed in",
-    "signedInAs": "Signed in as {{name}} ({{role}})."
+    "signedInAs": "Signed in as {{name}} ({{role}}).",
+    "unknownUser": "Signed-in user",
+    "profileMissingBadge": "Profile error",
+    "profileLoadError": "Could not load your profile ({{error}}). Try signing out and back in."
   },
   "library": {
     "subtitle": "Browse approved open lessons you can watch anytime.",

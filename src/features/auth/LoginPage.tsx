@@ -1,18 +1,33 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
+import type { UserRole } from '../../lib/database.types';
 import type { SignUpRole } from './authContext';
 import type { LoginRedirectState } from './RequireRole';
 import { useAuth } from './useAuth';
 
 type AuthMode = 'signin' | 'signup';
 
+function getDefaultRouteForRole(role: UserRole | null | undefined): string {
+  if (role === 'teacher') return '/my-videos';
+  if (role === 'moderator') return '/moderate';
+  return '/library';
+}
+
 export function LoginPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const { session, profile, role, isConfigured, signIn, signUp, signOut } =
-    useAuth();
+  const {
+    session,
+    profile,
+    profileError,
+    role,
+    isConfigured,
+    signIn,
+    signUp,
+    signOut,
+  } = useAuth();
 
   const redirectState = (location.state as LoginRedirectState | null) ?? null;
 
@@ -60,7 +75,7 @@ export function LoginPage() {
       const target =
         redirectState?.from && redirectState.from !== '/login'
           ? redirectState.from
-          : '/library';
+          : getDefaultRouteForRole(result.role);
       void navigate(target, { replace: true });
       return;
     }
@@ -91,7 +106,7 @@ export function LoginPage() {
     const target =
       redirectState?.from && redirectState.from !== '/login'
         ? redirectState.from
-        : '/library';
+        : getDefaultRouteForRole(result.role);
     void navigate(target, { replace: true });
   };
 
@@ -103,18 +118,26 @@ export function LoginPage() {
     }
   };
 
-  if (session && profile) {
+  if (session) {
     return (
       <section className="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-5 text-start shadow-xs">
         <h1 className="text-xl font-semibold text-slate-900">
           {t('auth.alreadySignedInTitle')}
         </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          {t('auth.signedInAs', {
-            name: profile.display_name,
-            role: role ? t(`roles.${role}`) : '',
-          })}
-        </p>
+        {profile ? (
+          <p className="mt-2 text-sm text-slate-600">
+            {t('auth.signedInAs', {
+              name: profile.display_name,
+              role: role ? t(`roles.${role}`) : '',
+            })}
+          </p>
+        ) : (
+          <p className="mt-2 text-sm text-rose-800">
+            {t('auth.profileLoadError', {
+              error: profileError ?? 'Profile unavailable',
+            })}
+          </p>
+        )}
 
         {redirectState?.roleMismatch && (
           <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 ps-3 pe-3 py-2 text-xs text-amber-900">
@@ -124,10 +147,14 @@ export function LoginPage() {
 
         <div className="mt-4 flex flex-wrap gap-2">
           <Link
-            to="/library"
+            to={getDefaultRouteForRole(role)}
             className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-slate-800"
           >
-            {t('nav.library')}
+            {role === 'teacher'
+              ? t('nav.myVideos')
+              : role === 'moderator'
+                ? t('nav.moderate')
+                : t('nav.library')}
           </Link>
           <button
             type="button"

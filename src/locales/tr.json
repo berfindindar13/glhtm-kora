@@ -66,7 +66,10 @@
     "signInRequiredNotice": "Bu sayfaya erişmek için lütfen giriş yapın.",
     "roleMismatchNotice": "Mevcut hesap rolünüz bu sayfaya erişemiyor. Hesap değiştirmek için çıkış yapın.",
     "alreadySignedInTitle": "Oturumunuz açık",
-    "signedInAs": "{{name}} ({{role}}) olarak giriş yaptınız."
+    "signedInAs": "{{name}} ({{role}}) olarak giriş yaptınız.",
+    "unknownUser": "Oturumlu kullanıcı",
+    "profileMissingBadge": "Profil hatası",
+    "profileLoadError": "Profiliniz yüklenemedi ({{error}}). Çıkış yapıp tekrar giriş yapmayı deneyin."
   },
   "library": {
     "subtitle": "Onaylanmış açık derslere göz atın ve dilediğiniz zaman izleyin.",
