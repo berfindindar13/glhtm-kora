@@ -140,7 +140,7 @@ export function HomePage() {
                   onClick={() => void promptInstall()}
                   className="border border-accent-border bg-accent-soft text-ink hover:bg-raised"
                 >
-                  <Icon name="smartphone" size={16} className="text-accent" />
+                  <Icon name="smartphone" size={16} className="text-accent-ink" />
                   <span>{t('pwa.installButton')}</span>
                 </Button>
               </div>
@@ -175,7 +175,7 @@ export function HomePage() {
               padding="md"
               className="flex flex-col gap-4 transition-colors hover:border-border-strong"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-accent-border bg-accent-soft text-accent">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-accent-border bg-accent-soft text-accent-ink">
                 <Icon name={card.icon} size={22} />
               </div>
               <div className="space-y-1.5">

@@ -184,7 +184,7 @@ function AppShell() {
                     [
                       'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl ps-3 pe-3 text-sm font-semibold transition-colors',
                       isActive
-                        ? 'bg-raised text-accent'
+                        ? 'bg-raised text-accent-ink'
                         : 'text-muted hover:bg-surface hover:text-ink',
                     ].join(' ')
                   }
@@ -211,34 +211,26 @@ function AppShell() {
             )}
 
             {/* Compact globe language select */}
-            <div className="relative flex items-center">
-              <Icon
-                name="globe"
-                size={15}
-                className="pointer-events-none absolute start-2.5 text-muted"
-              />
+            <div className="flex h-11 items-center gap-1.5 rounded-xl border border-border bg-surface ps-2.5 pe-2 text-ink transition-colors focus-within:border-accent hover:border-border-strong">
+              <Icon name="globe" size={15} className="shrink-0 text-muted" />
               <select
                 id="language-picker"
                 aria-label={t('language.label')}
                 value={i18n.language}
                 onChange={(event) => void i18n.changeLanguage(event.target.value)}
-                className="min-h-11 max-w-[104px] appearance-none rounded-xl border border-border bg-surface ps-8 pe-6 text-xs font-semibold text-ink transition-colors hover:border-border-strong sm:max-w-[148px] sm:text-sm"
+                className="max-w-[82px] cursor-pointer bg-transparent py-1 text-xs font-semibold text-ink focus:outline-none sm:max-w-[132px] sm:text-sm"
               >
                 {SUPPORTED_LOCALES.map((locale) => (
                   <option
                     key={locale.code}
                     value={locale.code}
                     lang={locale.code}
+                    className="bg-surface text-ink"
                   >
                     {locale.nativeName}
                   </option>
                 ))}
               </select>
-              <Icon
-                name="chevron-down"
-                size={14}
-                className="pointer-events-none absolute end-2 text-muted"
-              />
             </div>
 
             {/* Theme toggle */}
@@ -429,7 +421,7 @@ function AppShell() {
               className={({ isActive }) =>
                 [
                   'flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-semibold transition-colors',
-                  isActive ? 'text-accent' : 'text-muted hover:text-ink',
+                  isActive ? 'text-accent-ink' : 'text-muted hover:text-ink',
                 ].join(' ')
               }
             >

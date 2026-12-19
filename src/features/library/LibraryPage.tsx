@@ -314,30 +314,39 @@ export function LibraryPage() {
             })}
 
             {EXTRA_VIDEO_LANGUAGES.length > 0 && (
-              <div className="relative shrink-0">
+              <div
+                className={[
+                  'flex h-11 shrink-0 items-center rounded-full border ps-3.5 pe-2.5 transition-colors focus-within:border-accent',
+                  isExtraLanguageSelected
+                    ? 'border-transparent bg-accent text-on-accent'
+                    : 'border-border bg-surface text-muted hover:border-border-strong hover:text-ink',
+                ].join(' ')}
+              >
                 <select
                   aria-label={t('library.moreLanguages')}
                   value={isExtraLanguageSelected ? selectedLanguage : ''}
                   onChange={(event) => setSelectedLanguage(event.target.value)}
                   className={[
-                    'min-h-11 appearance-none rounded-full border ps-3.5 pe-8 text-xs font-semibold transition-colors',
+                    'cursor-pointer bg-transparent py-1 text-xs font-semibold focus:outline-none',
                     isExtraLanguageSelected
-                      ? 'border-transparent bg-accent text-on-accent font-bold'
-                      : 'border-border bg-surface text-muted hover:border-border-strong hover:text-ink',
+                      ? 'font-bold text-on-accent'
+                      : 'text-current',
                   ].join(' ')}
                 >
-                  <option value="">{t('library.moreLanguages')}</option>
+                  <option value="" className="bg-surface text-ink">
+                    {t('library.moreLanguages')}
+                  </option>
                   {EXTRA_VIDEO_LANGUAGES.map((lang) => (
-                    <option key={lang.code} value={lang.code} lang={lang.code}>
+                    <option
+                      key={lang.code}
+                      value={lang.code}
+                      lang={lang.code}
+                      className="bg-surface text-ink"
+                    >
                       {lang.nativeName}
                     </option>
                   ))}
                 </select>
-                <Icon
-                  name="chevron-down"
-                  size={14}
-                  className="pointer-events-none absolute top-1/2 end-2.5 -translate-y-1/2 opacity-80"
-                />
               </div>
             )}
           </div>
@@ -355,7 +364,7 @@ export function LibraryPage() {
               className={[
                 'min-h-11 shrink-0 rounded-full border ps-3.5 pe-3.5 text-xs font-semibold transition-colors',
                 selectedTopic === ''
-                  ? 'border-accent-border bg-accent-soft text-accent'
+                  ? 'border-accent-border bg-accent-soft text-accent-ink'
                   : 'border-border bg-surface text-muted hover:border-border-strong hover:text-ink',
               ].join(' ')}
             >
@@ -373,7 +382,7 @@ export function LibraryPage() {
                   className={[
                     'min-h-11 shrink-0 rounded-full border ps-3.5 pe-3.5 text-xs font-semibold transition-colors',
                     active
-                      ? 'border-accent-border bg-accent-soft text-accent'
+                      ? 'border-accent-border bg-accent-soft text-accent-ink'
                       : 'border-border bg-surface text-muted hover:border-border-strong hover:text-ink',
                   ].join(' ')}
                 >

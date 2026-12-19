@@ -24,7 +24,7 @@ export function EmptyState({
         .filter(Boolean)
         .join(' ')}
     >
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-raised text-accent">
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-raised text-accent-ink">
         <Icon name={icon} size={22} />
       </div>
       <div className="max-w-md space-y-1.5">

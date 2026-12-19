@@ -784,7 +784,7 @@ export function WatchPage() {
 
         {resumedAtSeconds !== null && (
           <div className="flex items-center gap-2 border-t border-border bg-surface px-4 py-2 text-xs font-medium text-muted">
-            <Icon name="clock" size={14} className="text-accent" />
+            <Icon name="clock" size={14} className="text-accent-ink" />
             <span>
               {t('watch.resumedFrom', { time: formatTime(resumedAtSeconds) })}
             </span>
@@ -882,7 +882,7 @@ export function WatchPage() {
                       {t('watch.downloadCardHint')}
                     </p>
                   </div>
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent-border bg-accent-soft text-accent">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent-border bg-accent-soft text-accent-ink">
                     <Icon name="download" size={20} />
                   </span>
                 </div>
@@ -912,10 +912,10 @@ export function WatchPage() {
                           disabled={isDownloading}
                           onClick={() => setSelectedQuality(item.quality)}
                           className={[
-                            'flex min-h-11 flex-col items-center justify-center rounded-lg px-2 py-1.5 text-center transition-colors disabled:opacity-60',
+                            'flex min-h-11 flex-col items-center justify-center rounded-lg border px-2 py-1.5 text-center transition-colors disabled:opacity-60',
                             isSelected
-                              ? 'bg-accent text-on-accent font-bold'
-                              : 'text-ink hover:bg-raised',
+                              ? 'border-accent-border bg-accent-soft text-accent-ink font-bold'
+                              : 'border-transparent text-ink hover:bg-raised',
                           ].join(' ')}
                         >
                           <span className="text-xs font-bold leading-tight">
@@ -924,7 +924,7 @@ export function WatchPage() {
                           <span
                             className={[
                               'text-[11px] leading-tight',
-                              isSelected ? 'text-on-accent/80' : 'text-muted',
+                              isSelected ? 'text-ink/80' : 'text-muted',
                             ].join(' ')}
                           >
                             {formatBytes(item.size_bytes)}

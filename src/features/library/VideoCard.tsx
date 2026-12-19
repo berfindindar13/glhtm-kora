@@ -68,7 +68,10 @@ export function VideoCard({
       to={`/watch/${video.id}`}
       className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface text-start transition-colors hover:border-accent-border active:scale-[0.99]"
     >
-      <div className="relative aspect-video w-full overflow-hidden bg-raised">
+      <div
+        style={{ background: getTitleGradient(video.title) }}
+        className="relative aspect-video w-full overflow-hidden"
+      >
         {localThumbnailBlob ? (
           <BlobThumbnail
             blob={localThumbnailBlob}
@@ -108,7 +111,7 @@ export function VideoCard({
 
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="space-y-1.5">
-          <h2 className="line-clamp-2 text-base font-bold leading-snug text-ink group-hover:text-accent">
+          <h2 className="line-clamp-2 text-base font-bold leading-snug text-ink group-hover:text-accent-ink">
             {video.title}
           </h2>
 

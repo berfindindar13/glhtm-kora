@@ -123,3 +123,24 @@
 - **Translations to review:**
   - `ku`: `"pwa.iosHint"` (`"li Parve bike bitikîne, paşê li Ekrana Sereke Zêde Bike hilbijêre"`), `"home.actions.teachWithKora"` (`"Bi Kora re hîn bike"`).
   - `ar`: `"home.whoIsLeftOutTitle"` (`"من يُستبعد من التعليم — ولمن صُممت كورا؟"`).
+
+
+## 2026-12-20 — Visual Redesign Round A (`design-v3`)
+- **Done:**
+  - Created `.agents/skills/kora-design/SKILL.md` (< 70 lines) recording Kora's dark-first design system, tokens, typography scale, RTL logical utility rules, and zero-dependency / no-backdrop-blur low-end Android constraints.
+  - Implemented dark-default (`#0f0f10` bg, `#18181b` surface, `#222226` raised, `#f5c400` accent, `#111111` on-accent) and warm off-white `[data-theme="light"]` tokens (`--accent-ink: #7d5900` for AA light-mode contrast) in `src/index.css`, exposed `--header-h` for sticky offsets, and added a flash-free pre-paint theme script in `index.html` + `src/lib/theme.ts` (always dark on first visit unless user explicitly toggles light theme in `localStorage`; syncs `<meta name="theme-color">`).
+  - Built reusable zero-dependency UI primitives and 28 inline SVG icons + `KoraLogoMark` under `src/components/ui/` (`Button`, `ButtonLink`, `Card`, `Badge`, `SectionLabel`, `Field`/`Input`/`Select`/`Textarea`, `Alert`, `Skeleton`, `EmptyState`, `ProgressBar`, `Icon`).
+  - Redesigned `App.tsx`, `OfflineBanner.tsx`, and `RequireRole.tsx`: slim opaque sticky top bar (install button hidden below `md`, compact language picker, theme toggle, account popover), opaque role-aware mobile bottom navigation bar (`< 768px`) with safe-area padding, `1100px` max content width, and a temporary light surface wrapper around Round B routes (`/downloads`, `/upload`, `/my-videos`, `/moderate`) so they remain legible in dark mode without modifying their files.
+  - Redesigned **Home** (`HomePage.tsx` + inline SVG `HeroIllustration.tsx`), **Library** (`LibraryPage.tsx`, `VideoCard.tsx`, `titleGradient.ts`, `BlobThumbnail.tsx` optional fallback), **Watch** (`WatchPage.tsx` with prominent download card, segmented quality picker, read-only cached "More lessons" strip, and full state/object-URL/playback-ref reset on lesson navigation), and **Login/Register** (`LoginPage.tsx` with segmented tabs, Student/Teacher icon cards, and inline field validation).
+  - Updated all 5 locale files (`en`, `tr`, `ar`, `ku`, `ru`) with new Round A UI strings while preserving all existing keys.
+  - Verified live screens in the browser at `360×800` and `1280×800` in `tr` (LTR) and `ar` (RTL), dark and light themes, with real Supabase videos (3 approved lessons, 0 horizontal overflow, clean "More lessons" navigation with 0 console errors), and fixed light-mode `--accent-ink` contrast, Watch download card hierarchy, and `<select>` duplicate arrow / alignment.
+  - Gzip bundle impact: CSS `6.13 kB -> 8.54 kB` (+2.41 kB), main JS `244.72 kB -> 254.21 kB` (+9.49 kB); `npm run verify` (`typecheck`, `lint`, `build`) passed with 0 errors and 0 warnings.
+- **Remains:**
+  - Visual redesign Round B: `/downloads`, `/upload`, `/my-videos`, and `/moderate` (and removing the temporary `LegacyLightSurface` wrapper in `App.tsx` once each screen is updated).
+  - Real Android phone check (theme persistence, RTL, 360px header/bottom bar, offline download + playback).
+- **Known issues:**
+  - Round B routes temporarily render inside a light surface card in dark mode until Round B redesigns them.
+- **Translations to review:**
+  - `ku`: `"theme.switchToLight"` / `"theme.switchToDark"` (`"Biguherîne tema ronî"` / `"tema tarî"`), `"home.whoKicker"` (`"Perwerdehiya gihîştbar"`), `"watch.moreLessonsKicker"` (`"Fêrbûnê bidomîne"`).
+  - `ar`: `"library.resultsCount"` (`"{{count}} دروس"` — pluralization for 1/2/11+ lessons), `"home.heroKicker"` (`"تعليم مفتوح يعمل دون إنترنت"`).
+  - `ru`: `"library.resultsCount"` (`"{{count}} уроков"` — Russian plural forms for 1/2-4/5+).

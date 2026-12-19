@@ -11,8 +11,8 @@ Confident, warm, hopeful, high-contrast open education PWA. Near-black default c
 ## Theme & Tokens (`src/index.css`, `src/lib/theme.ts`)
 - **Default is always Dark** (`:root`, `data-theme="dark"`). Light theme (`[data-theme="light"]`) applies only when the user explicitly toggles it (`localStorage` key `kora:theme`). Never read `prefers-color-scheme`.
 - A pre-paint `<script>` in `index.html` sets `data-theme` and `<meta name="theme-color">` before first paint (`#0f0f10` dark / `#f6f4ee` light).
-- **Dark tokens:** `--bg: #0f0f10`, `--surface: #18181b`, `--raised: #222226`, `--border: #2f2f35`, `--ink: #f5f5f4`, `--muted: #b4b4bb`, `--accent: #f5c400`, `--on-accent: #111111`.
-- **Light tokens:** `--bg: #f6f4ee`, `--surface: #ffffff`, `--raised: #edeae0`, `--border: #dcd7ca`, `--ink: #141416`, `--muted: #52525b`, `--accent: #f5c400`, `--on-accent: #111111`.
+- **Dark tokens:** `--bg: #0f0f10`, `--surface: #18181b`, `--raised: #222226`, `--border: #2f2f35`, `--ink: #f5f5f4`, `--muted: #b4b4bb`, `--accent: #f5c400`, `--accent-ink: #f5c400`, `--on-accent: #111111`.
+- **Light tokens:** `--bg: #f6f4ee`, `--surface: #ffffff`, `--raised: #edeae0`, `--border: #dcd7ca`, `--ink: #141416`, `--muted: #52525b`, `--accent: #f5c400`, `--accent-ink: #7d5900`, `--on-accent: #111111`.
 - Semantic status palettes (`success`, `warning`, `danger`, `info` with `-bg`, `-border`, `-ink` tokens) maintain WCAG AA contrast in both themes.
 - Sticky header height is exposed via `--header-h` (`3.75rem`); use `top-[var(--header-h)]` for sticky sub-bars.
 

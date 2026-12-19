@@ -15,6 +15,7 @@
 
   --accent: #f5c400;
   --accent-hover: #ffd21f;
+  --accent-ink: #f5c400;
   --accent-soft: #2b2408;
   --accent-border: #6b5608;
   --on-accent: #111111;
@@ -50,6 +51,7 @@
 
   --accent: #f5c400;
   --accent-hover: #e0b300;
+  --accent-ink: #7d5900;
   --accent-soft: #fef7d6;
   --accent-border: #d4a900;
   --on-accent: #111111;
@@ -83,6 +85,7 @@
 
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-accent-border: var(--accent-border);
   --color-on-accent: var(--on-accent);
