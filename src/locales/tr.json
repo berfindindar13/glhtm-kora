@@ -202,6 +202,7 @@
   },
   "watch": {
     "backToLibrary": "Açık Kütüphane'ye dön",
+    "backToDownloads": "İndirilenler'e dön",
     "loadErrorTitle": "Bu ders yüklenemedi",
     "notFoundTitle": "Ders bulunamadı",
     "notFoundBody": "Bu ders mevcut değil veya henüz onaylanmadı.",
@@ -210,7 +211,56 @@
     "noFileAvailable": "Bu ders için henüz video dosyası yok.",
     "qualityLabel": "Kalite",
     "downloadOffline": "Çevrimdışı indir",
-    "offlineComingNext": "Bir sonraki güncellemede geliyor",
-    "licenseLabel": "Lisans"
+    "offlineCopyBadge": "Çevrimdışı kopya",
+    "downloadedLabel": "Çevrimdışı izleme için kaydedildi",
+    "deleteDownload": "İndirmeyi sil",
+    "deletingDownload": "Siliniyor...",
+    "downloadingProgress": "İndiriliyor: {{loaded}} / {{total}} (%{{percent}})",
+    "savingOffline": "Cihaza kaydediliyor...",
+    "cancelDownload": "İptal",
+    "resumedFrom": "{{time}} noktasından devam edildi",
+    "localPlaybackError": "Cihazda kayıtlı bu video oynatılamadı.",
+    "redownloadNeedsInternet": "Bu dersi yeniden indirmek için internete bağlanın.",
+    "deleteAndRedownload": "Sil ve yeniden indir",
+    "redownloading": "İndirme başlatılıyor...",
+    "licenseLabel": "Lisans",
+    "downloadErrors": {
+      "offline": "Çevrimdışısınız. Bu dersi indirmek için internete bağlanın.",
+      "insufficientSpace": "Bu videoyu kaydetmek için cihazda yeterli boş alan yok.",
+      "insufficientSpaceDetailed": "Yeterli boş alan yok (gereken: {{needed}}, mevcut: {{free}}). Bazı indirilenleri silip tekrar deneyin.",
+      "cancelled": "İndirme iptal edildi.",
+      "failed": "İndirme başarısız oldu. Bağlantınızı kontrol edip tekrar deneyin."
+    }
+  },
+  "offline": {
+    "banner": "Çevrimdışısınız — kayıtlı içerikler gösteriliyor",
+    "needsInternetTitle": "İnternet bağlantısı gerekiyor",
+    "needsInternetBody": "Çevrimdışı görünüyorsunuz. İnternete bağlanıp tekrar deneyin.",
+    "needsInternetLogin": "Giriş yapmak veya hesap oluşturmak için internet bağlantısı gerekir.",
+    "needsInternetUpload": "Ders yüklemek için internet bağlantısı gerekir.",
+    "needsInternetModerate": "Dersleri incelemek ve onaylamak için internet bağlantısı gerekir.",
+    "watchNotDownloadedBody": "Çevrimdışısınız ve bu ders cihazınıza henüz indirilmemiş.",
+    "cachedLibraryNotice": "Son çevrimiçi ziyaretinizden kaydedilen kütüphane listesi gösteriliyor.",
+    "lastUpdated": "Son güncelleme: {{time}}",
+    "libraryNoCacheBody": "Bu cihazda henüz kayıtlı bir kütüphane listesi yok. İndirdiğiniz dersleri İndirilenler'den izleyebilir veya internete bağlanabilirsiniz.",
+    "badgeDownloaded": "İndirildi"
+  },
+  "downloads": {
+    "subtitle": "Bu cihaza kaydedilen dersler. İnternet olmadan istediğiniz zaman izleyin.",
+    "storageTitle": "Cihaz depolama alanı",
+    "koraUsed": "Kora: {{size}} ({{count}})",
+    "deviceUsed": "Kullanılan tarayıcı alanı: {{used}} / {{quota}}",
+    "deviceFree": "Boş alan: {{free}}",
+    "storageUnavailable": "Bu cihazda tarayıcı depolama tahmini kullanılamıyor.",
+    "emptyTitle": "Henüz indirilen ders yok",
+    "emptySubtitle": "Çevrimdışı izlemek için Açık Kütüphane'den bir ders açıp İndir'e dokunun.",
+    "browseLibrary": "Açık Kütüphane'ye göz at",
+    "playButton": "İzle",
+    "deleteButton": "Sil",
+    "deleting": "Siliniyor...",
+    "deleteAllButton": "Tümünü sil",
+    "confirmDeleteAllPrompt": "Bu cihazdaki {{count}} indirilen dersin tümü silinsin mi?",
+    "confirmDeleteAllButton": "Evet, tümünü sil",
+    "cancelButton": "İptal"
   }
 }

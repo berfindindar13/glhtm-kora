@@ -202,6 +202,7 @@
   },
   "watch": {
     "backToLibrary": "Back to Open Library",
+    "backToDownloads": "Back to Downloads",
     "loadErrorTitle": "Could not load this lesson",
     "notFoundTitle": "Lesson not available",
     "notFoundBody": "This lesson could not be found or has not been approved yet.",
@@ -210,7 +211,56 @@
     "noFileAvailable": "No video file is available for this lesson yet.",
     "qualityLabel": "Quality",
     "downloadOffline": "Download for offline",
-    "offlineComingNext": "Coming in the next update",
-    "licenseLabel": "License"
+    "offlineCopyBadge": "Offline copy",
+    "downloadedLabel": "Saved for offline viewing",
+    "deleteDownload": "Delete download",
+    "deletingDownload": "Deleting...",
+    "downloadingProgress": "Downloading: {{loaded}} / {{total}} ({{percent}}%)",
+    "savingOffline": "Saving to device...",
+    "cancelDownload": "Cancel",
+    "resumedFrom": "Resumed from {{time}}",
+    "localPlaybackError": "Could not play this saved video on your device.",
+    "redownloadNeedsInternet": "Connect to the internet to download this lesson again.",
+    "deleteAndRedownload": "Delete and download again",
+    "redownloading": "Starting download...",
+    "licenseLabel": "License",
+    "downloadErrors": {
+      "offline": "You are offline. Connect to the internet to download this lesson.",
+      "insufficientSpace": "Not enough free space on this device to save this video.",
+      "insufficientSpaceDetailed": "Not enough free space (needs {{needed}}, {{free}} available). Delete some downloads and try again.",
+      "cancelled": "Download cancelled.",
+      "failed": "Download failed. Please check your connection and try again."
+    }
+  },
+  "offline": {
+    "banner": "You are offline — showing saved content",
+    "needsInternetTitle": "Internet connection needed",
+    "needsInternetBody": "You appear to be offline. Reconnect to the internet and try again.",
+    "needsInternetLogin": "Signing in or creating an account requires an internet connection.",
+    "needsInternetUpload": "Uploading lessons requires an internet connection.",
+    "needsInternetModerate": "Reviewing and moderating lessons requires an internet connection.",
+    "watchNotDownloadedBody": "You are offline and this lesson is not saved on your device yet.",
+    "cachedLibraryNotice": "Showing saved library list from your last online visit.",
+    "lastUpdated": "Last updated: {{time}}",
+    "libraryNoCacheBody": "No saved library list is available on this device yet. Open your saved lessons in Downloads or reconnect to browse.",
+    "badgeDownloaded": "Downloaded"
+  },
+  "downloads": {
+    "subtitle": "Lessons saved on this device. Watch anytime with no internet.",
+    "storageTitle": "Device storage",
+    "koraUsed": "Kora: {{size}} ({{count}})",
+    "deviceUsed": "Browser storage used: {{used}} / {{quota}}",
+    "deviceFree": "Available: {{free}}",
+    "storageUnavailable": "Browser storage estimate is not available on this device.",
+    "emptyTitle": "No downloaded lessons yet",
+    "emptySubtitle": "Open any lesson in the Open Library and tap Download to watch it offline.",
+    "browseLibrary": "Browse Open Library",
+    "playButton": "Watch",
+    "deleteButton": "Delete",
+    "deleting": "Deleting...",
+    "deleteAllButton": "Delete all",
+    "confirmDeleteAllPrompt": "Delete all {{count}} downloaded lessons from this device?",
+    "confirmDeleteAllButton": "Yes, delete all",
+    "cancelButton": "Cancel"
   }
 }

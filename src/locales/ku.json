@@ -202,6 +202,7 @@
   },
   "watch": {
     "backToLibrary": "Vegere Pirtûkxaneya Vekirî",
+    "backToDownloads": "Vegere Daxistiyan",
     "loadErrorTitle": "Ev ders nehat barkirin",
     "notFoundTitle": "Ders ne berdest e",
     "notFoundBody": "Ev ders nehat dîtin an jî hîn nehatiye pejirandin.",
@@ -210,7 +211,56 @@
     "noFileAvailable": "Ji bo vê dersê hîn pelê vîdyoyê tune ye.",
     "qualityLabel": "Kalîte",
     "downloadOffline": "Ji bo bêînternet daxîne",
-    "offlineComingNext": "Di nûkirina bê de tê",
-    "licenseLabel": "Lîsans"
+    "offlineCopyBadge": "Kopiya bêînternet",
+    "downloadedLabel": "Ji bo temaşekirina bêînternet hat tomarkirin",
+    "deleteDownload": "Daxistî jê bibe",
+    "deletingDownload": "Tê jêbirin...",
+    "downloadingProgress": "Tê daxistin: {{loaded}} / {{total}} ({{percent}}%)",
+    "savingOffline": "Li cîhazê tê tomarkirin...",
+    "cancelDownload": "Betal bike",
+    "resumedFrom": "Ji {{time}} berdewam kir",
+    "localPlaybackError": "Ev vîdyoya tomarkirî li ser cîhaza te nehat lêdan.",
+    "redownloadNeedsInternet": "Ji bo dîsa daxistina vê dersê xwe bi înternetê ve girêde.",
+    "deleteAndRedownload": "Jê bibe û dîsa daxîne",
+    "redownloading": "Daxistin dest pê dike...",
+    "licenseLabel": "Lîsans",
+    "downloadErrors": {
+      "offline": "Tu bêînternet î. Ji bo daxistina vê dersê xwe bi înternetê ve girêde.",
+      "insufficientSpace": "Li ser vê cîhazê ji bo tomarkirina vê vîdyoyê cihê vala têr nake.",
+      "insufficientSpaceDetailed": "Cihê vala têr nake (pêwîst: {{needed}}, vala: {{free}}). Hin daxistiyan jê bibe û dîsa biceribîne.",
+      "cancelled": "Daxistin hat betalkirin.",
+      "failed": "Daxistin bi ser neket. Girêdana xwe kontrol bike û dîsa biceribîne."
+    }
+  },
+  "offline": {
+    "banner": "Tu bêînternet î — naveroka tomarkirî tê nîşandan",
+    "needsInternetTitle": "Girêdana înternetê pêwîst e",
+    "needsInternetBody": "Wisa xuya ye ku tu bêînternet î. Dîsa bi înternetê ve girêde û biceribîne.",
+    "needsInternetLogin": "Ji bo têketin an çêkirina hesabî girêdana înternetê pêwîst e.",
+    "needsInternetUpload": "Ji bo barkirina dersan girêdana înternetê pêwîst e.",
+    "needsInternetModerate": "Ji bo nirxandina dersan girêdana înternetê pêwîst e.",
+    "watchNotDownloadedBody": "Tu bêînternet î û ev ders hîn li ser cîhaza te nehatiye daxistin.",
+    "cachedLibraryNotice": "Lîsteya pirtûkxaneyê ya ji serdana te ya dawî ya bi înternetê tê nîşandan.",
+    "lastUpdated": "Nûkirina dawî: {{time}}",
+    "libraryNoCacheBody": "Hîn tu lîsteya pirtûkxaneyê ya tomarkirî li ser vê cîhazê tune ye. Dersên xwe yên daxistî li Daxistî veke an xwe bi înternetê ve girêde.",
+    "badgeDownloaded": "Daxistî"
+  },
+  "downloads": {
+    "subtitle": "Dersên ku li ser vê cîhazê hatine tomarkirin. Kengî bixwazî bêînternet temaşe bike.",
+    "storageTitle": "Cihê hilanînê yê cîhazê",
+    "koraUsed": "Kora: {{size}} ({{count}})",
+    "deviceUsed": "Cihê gerokê yê bikarhatî: {{used}} / {{quota}}",
+    "deviceFree": "Vala: {{free}}",
+    "storageUnavailable": "Texmîna cihê hilanînê li ser vê cîhazê ne berdest e.",
+    "emptyTitle": "Hîn tu ders nehatiye daxistin",
+    "emptySubtitle": "Ji Pirtûkxaneya Vekirî dersekê veke û ji bo temaşekirina bêînternet li Daxîne bitikîne.",
+    "browseLibrary": "Li Pirtûkxaneya Vekirî bigere",
+    "playButton": "Temaşe bike",
+    "deleteButton": "Jê bibe",
+    "deleting": "Tê jêbirin...",
+    "deleteAllButton": "Hemûyan jê bibe",
+    "confirmDeleteAllPrompt": "Hemû {{count}} dersên daxistî ji vê cîhazê werin jêbirin?",
+    "confirmDeleteAllButton": "Erê, hemûyan jê bibe",
+    "cancelButton": "Betal bike"
   }
 }

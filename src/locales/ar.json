@@ -202,6 +202,7 @@
   },
   "watch": {
     "backToLibrary": "العودة إلى المكتبة المفتوحة",
+    "backToDownloads": "العودة إلى التنزيلات",
     "loadErrorTitle": "تعذّر تحميل هذا الدرس",
     "notFoundTitle": "الدرس غير متاح",
     "notFoundBody": "لم يتم العثور على هذا الدرس أو لم يُعتمد بعد.",
@@ -210,7 +211,56 @@
     "noFileAvailable": "لا يوجد ملف فيديو متاح لهذا الدرس بعد.",
     "qualityLabel": "الجودة",
     "downloadOffline": "تنزيل للمشاهدة دون إنترنت",
-    "offlineComingNext": "قادم في التحديث التالي",
-    "licenseLabel": "الترخيص"
+    "offlineCopyBadge": "نسخة دون إنترنت",
+    "downloadedLabel": "محفوظ للمشاهدة دون إنترنت",
+    "deleteDownload": "حذف التنزيل",
+    "deletingDownload": "جارٍ الحذف...",
+    "downloadingProgress": "جارٍ التنزيل: {{loaded}} / {{total}} ({{percent}}%)",
+    "savingOffline": "جارٍ الحفظ على الجهاز...",
+    "cancelDownload": "إلغاء",
+    "resumedFrom": "تم الاستئناف من {{time}}",
+    "localPlaybackError": "تعذّر تشغيل هذا الفيديو المحفوظ على جهازك.",
+    "redownloadNeedsInternet": "اتصل بالإنترنت لإعادة تنزيل هذا الدرس.",
+    "deleteAndRedownload": "حذف وإعادة التنزيل",
+    "redownloading": "جارٍ بدء التنزيل...",
+    "licenseLabel": "الترخيص",
+    "downloadErrors": {
+      "offline": "أنت غير متصل بالإنترنت. اتصل بالإنترنت لتنزيل هذا الدرس.",
+      "insufficientSpace": "لا توجد مساحة فارغة كافية على هذا الجهاز لحفظ الفيديو.",
+      "insufficientSpaceDetailed": "لا توجد مساحة فارغة كافية (المطلوب: {{needed}}، المتاح: {{free}}). احذف بعض التنزيلات وحاول مجددًا.",
+      "cancelled": "تم إلغاء التنزيل.",
+      "failed": "فشل التنزيل. يرجى التحقق من اتصالك والمحاولة مرة أخرى."
+    }
+  },
+  "offline": {
+    "banner": "أنت غير متصل بالإنترنت — يتم عرض المحتوى المحفوظ",
+    "needsInternetTitle": "يلزم اتصال بالإنترنت",
+    "needsInternetBody": "يبدو أنك غير متصل بالإنترنت. أعد الاتصال وحاول مرة أخرى.",
+    "needsInternetLogin": "يتطلب تسجيل الدخول أو إنشاء حساب اتصالًا بالإنترنت.",
+    "needsInternetUpload": "يتطلب رفع الدروس اتصالًا بالإنترنت.",
+    "needsInternetModerate": "تتطلب مراجعة الدروس واعتمادها اتصالًا بالإنترنت.",
+    "watchNotDownloadedBody": "أنت غير متصل بالإنترنت وهذا الدرس غير محفوظ على جهازك بعد.",
+    "cachedLibraryNotice": "يتم عرض قائمة المكتبة المحفوظة من آخر زيارة متصلة بالإنترنت.",
+    "lastUpdated": "آخر تحديث: {{time}}",
+    "libraryNoCacheBody": "لا توجد قائمة مكتبة محفوظة على هذا الجهاز بعد. افتح دروسك المحفوظة في التنزيلات أو أعد الاتصال للتصفح.",
+    "badgeDownloaded": "تم التنزيل"
+  },
+  "downloads": {
+    "subtitle": "الدروس المحفوظة على هذا الجهاز. شاهدها في أي وقت دون إنترنت.",
+    "storageTitle": "مساحة تخزين الجهاز",
+    "koraUsed": "كورا: {{size}} ({{count}})",
+    "deviceUsed": "مساحة المتصفح المستخدمة: {{used}} / {{quota}}",
+    "deviceFree": "المتاح: {{free}}",
+    "storageUnavailable": "تقدير مساحة تخزين المتصفح غير متاح على هذا الجهاز.",
+    "emptyTitle": "لا توجد دروس منزّلة بعد",
+    "emptySubtitle": "افتح أي درس في المكتبة المفتوحة واضغط على تنزيل لمشاهدته دون إنترنت.",
+    "browseLibrary": "تصفح المكتبة المفتوحة",
+    "playButton": "مشاهدة",
+    "deleteButton": "حذف",
+    "deleting": "جارٍ الحذف...",
+    "deleteAllButton": "حذف الكل",
+    "confirmDeleteAllPrompt": "هل تريد حذف جميع الدروس المنزّلة ({{count}}) من هذا الجهاز؟",
+    "confirmDeleteAllButton": "نعم، احذف الكل",
+    "cancelButton": "إلغاء"
   }
 }
