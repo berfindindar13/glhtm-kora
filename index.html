@@ -3,7 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content="#0f0f10" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('kora:theme') === 'light' ? 'light' : 'dark';
+          document.documentElement.dataset.theme = t;
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', t === 'light' ? '#f6f4ee' : '#0f0f10');
+        } catch (e) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
     <meta
       name="description"
       content="Kora — Offline-first, multilingual open education library for students left out by connectivity, language, or device barriers."
@@ -32,10 +44,10 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Kora</title>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased">
+  <body class="bg-bg text-ink antialiased">
     <noscript>
       <div
-        style="max-width:40rem;margin:2rem auto;padding:1.25rem;border:1px solid #cbd5e1;border-radius:0.75rem;background:#ffffff;color:#0f172a;font-family:system-ui,sans-serif;line-height:1.5"
+        style="max-width:40rem;margin:2rem auto;padding:1.25rem;border:1px solid #2f2f35;border-radius:1rem;background:#18181b;color:#f5f5f4;font-family:system-ui,sans-serif;line-height:1.6"
       >
         <h1 style="margin:0 0 0.5rem;font-size:1.25rem">Kora</h1>
         <p style="margin:0">
