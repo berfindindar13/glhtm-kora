@@ -17,10 +17,11 @@ export interface LoginRedirectState {
 
 export function RequireRole({ allowedRoles, children }: RequireRoleProps) {
   const { t } = useTranslation();
-  const { session, profile, role, loading } = useAuth();
+  const { session, profile, profileError, profileMissing, role, loading } =
+    useAuth();
   const location = useLocation();
 
-  if (loading) {
+  if (loading || (session && !profile && !profileError && !profileMissing)) {
     return (
       <section className="rounded-xl border border-slate-200 bg-white p-5 text-start shadow-xs">
         <p className="text-sm text-slate-600">{t('auth.loadingSession')}</p>
@@ -28,7 +29,7 @@ export function RequireRole({ allowedRoles, children }: RequireRoleProps) {
     );
   }
 
-  if (!session || !profile) {
+  if (!session) {
     const state: LoginRedirectState = {
       from: location.pathname,
       requiredRoles: allowedRoles,
@@ -36,7 +37,28 @@ export function RequireRole({ allowedRoles, children }: RequireRoleProps) {
     return <Navigate to="/login" state={state} replace />;
   }
 
-  if (allowedRoles && allowedRoles.length > 0 && (!role || !allowedRoles.includes(role))) {
+  if (!profile) {
+    return (
+      <section
+        role="alert"
+        className="rounded-xl border border-rose-200 bg-rose-50 p-5 text-start shadow-xs"
+      >
+        <p className="text-sm text-rose-900">
+          {profileMissing
+            ? t('auth.profileNotReady')
+            : t('auth.profileLoadError', {
+                error: profileError ?? 'UNKNOWN',
+              })}
+        </p>
+      </section>
+    );
+  }
+
+  if (
+    allowedRoles &&
+    allowedRoles.length > 0 &&
+    (!role || !allowedRoles.includes(role))
+  ) {
     const state: LoginRedirectState = {
       from: location.pathname,
       requiredRoles: allowedRoles,

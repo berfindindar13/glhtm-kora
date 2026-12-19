@@ -69,7 +69,8 @@
     "signedInAs": "{{name}} ({{role}}) olarak giriş yaptınız.",
     "unknownUser": "Oturumlu kullanıcı",
     "profileMissingBadge": "Profil hatası",
-    "profileLoadError": "Profiliniz yüklenemedi ({{error}}). Çıkış yapıp tekrar giriş yapmayı deneyin."
+    "profileLoadError": "Profiliniz yüklenemedi ({{error}}). Çıkış yapıp tekrar giriş yapmayı deneyin.",
+    "profileNotReady": "Profiliniz henüz hazır değil. Lütfen çıkış yapıp tekrar giriş yapın veya destek ile iletişime geçin."
   },
   "library": {
     "subtitle": "Onaylanmış açık derslere göz atın ve dilediğiniz zaman izleyin.",

@@ -76,15 +76,22 @@ interface NavItem {
 function AppShell() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { session, profile, profileError, role, isConfigured, signOut } =
-    useAuth();
+  const {
+    session,
+    profile,
+    profileError,
+    profileMissing,
+    role,
+    isConfigured,
+    signOut,
+  } = useAuth();
 
   const navItems: NavItem[] = [
     { to: '/', key: 'nav.home', end: true },
     { to: '/library', key: 'nav.library', end: false },
   ];
 
-  if (session) {
+  if (role === 'student') {
     navItems.push({ to: '/downloads', key: 'nav.downloads', end: false });
   }
   if (role === 'teacher') {
@@ -192,12 +199,14 @@ function AppShell() {
           </p>
         )}
 
-        {session && profileError && (
+        {session && (profileError || profileMissing) && (
           <p
             role="alert"
             className="mb-4 rounded-lg border border-rose-200 bg-rose-50 ps-3 pe-3 py-2 text-start text-xs text-rose-900"
           >
-            {t('auth.profileLoadError', { error: profileError })}
+            {profileMissing
+              ? t('auth.profileNotReady')
+              : t('auth.profileLoadError', { error: profileError })}
           </p>
         )}
 
@@ -241,7 +250,7 @@ function AppShell() {
           <Route
             path="/downloads"
             element={
-              <RequireRole>
+              <RequireRole allowedRoles={['student']}>
                 <PlaceholderPage titleKey="routes.downloadsTitle" />
               </RequireRole>
             }

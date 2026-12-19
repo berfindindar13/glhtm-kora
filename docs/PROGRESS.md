@@ -62,3 +62,14 @@
   - Offline downloads & sync queue (`src/features/offline/`).
 - **Known issues:**
   - Client-side fallback insert into `public.profiles` requires an `INSERT` RLS policy if `handle_new_user()` trigger did not run; otherwise the RLS error is logged and surfaced via `profileLoadError`.
+
+
+## 2026-12-19 — Auth Profile Handling, RequireRole & Role Nav Fix
+- **Done:**
+  - Removed the client-side `profiles` insert fallback from `AuthProvider` (`src/features/auth/AuthProvider.tsx`), switched profile lookup strictly to `.maybeSingle()`, logged full Supabase errors (`code`, `message`, `details`, `hint`), included error codes in `profileError`, and added `profileMissing` (`auth.profileNotReady`) when no profile row exists.
+  - Fixed `AuthProvider` to set `loading = true` during `loadSessionAndProfile` and defer `onAuthStateChange` queries outside the auth lock callback so `RequireRole` waits for profile resolution before evaluating access.
+  - Restricted `/downloads` and its nav link strictly to `student`, kept `Upload` and `My videos` for `teacher`, `Moderate` for `moderator`, and removed the blue `signInRequiredNotice` banner from `LoginPage`.
+- **Remains:**
+  - Offline downloads & sync queue (`src/features/offline/`).
+- **Known issues:**
+  - Users created before `0001_init.sql` (without a `public.profiles` row) see `auth.profileNotReady` until their profile row is created in Supabase.

@@ -5,7 +5,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { Session, User } from '@supabase/supabase-js';
+import type { Session } from '@supabase/supabase-js';
 import type { ProfileRow } from '../../lib/database.types';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import {
@@ -22,76 +22,46 @@ interface AuthProviderProps {
 interface FetchProfileResult {
   profile: ProfileRow | null;
   error: string | null;
+  missing: boolean;
 }
 
-function getFallbackDisplayName(user: User): string {
-  const fromMeta = user.user_metadata?.display_name;
-  if (typeof fromMeta === 'string' && fromMeta.trim()) {
-    return fromMeta.trim();
-  }
-  const fromEmail = user.email?.split('@')[0]?.trim();
-  if (fromEmail) {
-    return fromEmail;
-  }
-  return 'User';
-}
-
-async function fetchOrCreateProfile(user: User): Promise<FetchProfileResult> {
+async function fetchProfile(userId: string): Promise<FetchProfileResult> {
   if (!supabase) {
-    return { profile: null, error: null };
+    return { profile: null, error: null, missing: false };
   }
 
   try {
     const { data, error } = await supabase
       .from('profiles')
       .select('id, display_name, role, preferred_language, created_at')
-      .eq('id', user.id)
+      .eq('id', userId)
       .maybeSingle<ProfileRow>();
 
     if (error) {
-      console.error('Failed to fetch user profile:', error);
-      return { profile: null, error: error.message };
+      console.error('Failed to fetch user profile:', {
+        code: error.code,
+        message: error.message,
+        details: error.details,
+        hint: error.hint,
+      });
+      const formatted = error.code
+        ? `[${error.code}] ${error.message}`
+        : error.message;
+      return { profile: null, error: formatted, missing: false };
     }
 
-    if (data) {
-      return { profile: data, error: null };
+    if (!data) {
+      console.warn('No profile row found for signed-in user:', userId);
+      return { profile: null, error: null, missing: true };
     }
 
-    // Fallback: if the DB trigger did not create a profile row, try creating
-    // a safe 'student' profile client-side.
-    console.warn(
-      'Profile row missing for signed-in user; attempting client-side fallback insert:',
-      user.id,
-    );
-
-    const preferredLanguage =
-      typeof user.user_metadata?.preferred_language === 'string' &&
-      user.user_metadata.preferred_language.trim()
-        ? user.user_metadata.preferred_language.trim()
-        : 'en';
-
-    const { data: inserted, error: insertError } = await supabase
-      .from('profiles')
-      .insert({
-        id: user.id,
-        display_name: getFallbackDisplayName(user),
-        role: 'student',
-        preferred_language: preferredLanguage,
-      })
-      .select('id, display_name, role, preferred_language, created_at')
-      .single<ProfileRow>();
-
-    if (insertError) {
-      console.error('Failed to create fallback user profile:', insertError);
-      return { profile: null, error: insertError.message };
-    }
-
-    return { profile: inserted, error: null };
+    return { profile: data, error: null, missing: false };
   } catch (err) {
-    console.error('Unexpected error while loading user profile:', err);
+    console.error('Unexpected error while fetching user profile:', err);
     return {
       profile: null,
       error: err instanceof Error ? err.message : 'Unexpected profile error',
+      missing: false,
     };
   }
 }
@@ -100,22 +70,28 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<ProfileRow | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
+  const [profileMissing, setProfileMissing] = useState(false);
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
 
   const loadSessionAndProfile = useCallback(
     async (nextSession: Session | null): Promise<ProfileRow | null> => {
-      setSession(nextSession);
       if (!nextSession?.user) {
+        setSession(null);
         setProfile(null);
         setProfileError(null);
+        setProfileMissing(false);
         setLoading(false);
         return null;
       }
 
+      setLoading(true);
+      setSession(nextSession);
+
       try {
-        const result = await fetchOrCreateProfile(nextSession.user);
+        const result = await fetchProfile(nextSession.user.id);
         setProfile(result.profile);
         setProfileError(result.error);
+        setProfileMissing(result.missing);
         return result.profile;
       } finally {
         setLoading(false);
@@ -141,6 +117,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
           setSession(null);
           setProfile(null);
           setProfileError(null);
+          setProfileMissing(false);
           setLoading(false);
           return;
         }
@@ -152,13 +129,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setSession(null);
         setProfile(null);
         setProfileError(null);
+        setProfileMissing(false);
         setLoading(false);
       });
 
     const { data: authListener } = supabase.auth.onAuthStateChange(
       (_event, nextSession) => {
         if (!active) return;
-        void loadSessionAndProfile(nextSession);
+        // Defer query outside the auth lock callback to avoid contention.
+        window.setTimeout(() => {
+          if (active) {
+            void loadSessionAndProfile(nextSession);
+          }
+        }, 0);
       },
     );
 
@@ -172,11 +155,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (!session?.user) {
       setProfile(null);
       setProfileError(null);
+      setProfileMissing(false);
       return;
     }
-    const result = await fetchOrCreateProfile(session.user);
-    setProfile(result.profile);
-    setProfileError(result.error);
+    setLoading(true);
+    try {
+      const result = await fetchProfile(session.user.id);
+      setProfile(result.profile);
+      setProfileError(result.error);
+      setProfileMissing(result.missing);
+    } finally {
+      setLoading(false);
+    }
   }, [session?.user]);
 
   const signIn = useCallback(
@@ -246,6 +236,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setSession(null);
       setProfile(null);
       setProfileError(null);
+      setProfileMissing(false);
       return { error: null };
     }
 
@@ -257,6 +248,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setSession(null);
     setProfile(null);
     setProfileError(null);
+    setProfileMissing(false);
     return { error: null };
   }, []);
 
@@ -266,6 +258,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       user: session?.user ?? null,
       profile,
       profileError,
+      profileMissing,
       role: profile?.role ?? null,
       loading,
       isConfigured: isSupabaseConfigured,
@@ -278,6 +271,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       session,
       profile,
       profileError,
+      profileMissing,
       loading,
       signIn,
       signUp,

@@ -69,7 +69,8 @@
     "signedInAs": "Signed in as {{name}} ({{role}}).",
     "unknownUser": "Signed-in user",
     "profileMissingBadge": "Profile error",
-    "profileLoadError": "Could not load your profile ({{error}}). Try signing out and back in."
+    "profileLoadError": "Could not load your profile ({{error}}). Try signing out and back in.",
+    "profileNotReady": "Your profile is not ready. Please sign out and sign in again, or contact support."
   },
   "library": {
     "subtitle": "Browse approved open lessons you can watch anytime.",

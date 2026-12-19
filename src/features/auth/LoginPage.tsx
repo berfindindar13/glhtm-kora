@@ -22,6 +22,7 @@ export function LoginPage() {
     session,
     profile,
     profileError,
+    profileMissing,
     role,
     isConfigured,
     signIn,
@@ -133,9 +134,11 @@ export function LoginPage() {
           </p>
         ) : (
           <p className="mt-2 text-sm text-rose-800">
-            {t('auth.profileLoadError', {
-              error: profileError ?? 'Profile unavailable',
-            })}
+            {profileMissing
+              ? t('auth.profileNotReady')
+              : t('auth.profileLoadError', {
+                  error: profileError ?? 'UNKNOWN',
+                })}
           </p>
         )}
 
@@ -217,12 +220,6 @@ export function LoginPage() {
           ? t('auth.signInSubtitle')
           : t('auth.registerSubtitle')}
       </p>
-
-      {redirectState?.from && !redirectState.roleMismatch && (
-        <p className="mt-3 rounded-lg border border-sky-200 bg-sky-50 ps-3 pe-3 py-2 text-xs text-sky-900">
-          {t('auth.signInRequiredNotice')}
-        </p>
-      )}
 
       {errorMessage && (
         <p

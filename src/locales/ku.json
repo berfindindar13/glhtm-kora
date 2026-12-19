@@ -69,7 +69,8 @@
     "signedInAs": "Tu wek {{name}} ({{role}}) têketî yî.",
     "unknownUser": "Bikarhênerê têketî",
     "profileMissingBadge": "Çewtiya profîlê",
-    "profileLoadError": "Profîla te nehat barkirin ({{error}}). Derkeve û dîsa têkeve."
+    "profileLoadError": "Profîla te nehat barkirin ({{error}}). Derkeve û dîsa têkeve.",
+    "profileNotReady": "Profîla te hîn ne amade ye. Ji kerema xwe derkeve û dîsa têkeve, an bi piştgiriyê re têkilî dayne."
   },
   "library": {
     "subtitle": "Li dersên pejirandî bigere û kengî bixwazî temaşe bike.",

@@ -23,6 +23,7 @@ export interface AuthContextValue {
   user: User | null;
   profile: ProfileRow | null;
   profileError: string | null;
+  profileMissing: boolean;
   role: UserRole | null;
   loading: boolean;
   isConfigured: boolean;
