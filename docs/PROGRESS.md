@@ -105,3 +105,21 @@
   - `ku`: `"downloads.storageTitle"` (`"Cihê hilanînê yê cîhazê"`), `"downloads.deviceUsed"` (`"Cihê gerokê yê bikarhatî"` — "gerok" for browser), `"watch.offlineCopyBadge"` (`"Kopiya bêînternet"`).
   - `ar`: `"downloads.deviceUsed"` (`"مساحة المتصفح المستخدمة"`), `"watch.resumedFrom"` (`"تم الاستئناف من {{time}}"`).
   - `ru`: `"watch.resumedFrom"` (`"Продолжено с {{time}}"` vs `"Воспроизведение продолжено с {{time}}"`).
+
+
+## 2026-12-19 — Hackathon Demo Polish (Home, PWA Install, Icons, i18n, A11y, Errors, Demo Script)
+- **Done:**
+  - Built landing page (`src/components/HomePage.tsx`) answering "Who is left out?" with hero, 4 served-group cards, 3 primary actions ("Browse library", "My downloads", and "Teach with Kora" for signed-out users pre-selecting teacher signup), and a 3-step "How it works" strip across all 5 locales, RTL-safe and readable at 360px.
+  - Added PWA install & offline-ready module (`src/features/offline/pwaInstall.ts`, wired in `src/main.tsx`, `src/App.tsx`, and `HomePage.tsx`): captures `beforeinstallprompt`, shows translated "Install app" in header and Home, shows iOS Safari "Share -> Add to Home Screen" hint on iOS, hides when `display-mode: standalone`, and displays "Ready for offline use" once the service worker is active/cached.
+  - Generated crisp anti-aliased vector-based "K" PNG icons (`public/icon-192.png`, `public/icon-512.png`, `public/icon-maskable-512.png`, `public/apple-touch-icon.png`), updated `vite.config.ts` manifest (`any` + dedicated `maskable` icon), and added Open Graph / Twitter meta tags with absolute `https://kora-three-lemon.vercel.app/icon-512.png` URLs in `index.html`.
+  - Upgraded first-visit language resolution in `src/i18n.ts` to scan `navigator.languages` (mapping `ckb` and `kmr` to `ku`, falling back to `en`) without ever overriding a saved `kora:lang` choice.
+  - Applied accessibility & low-end phone polish: global `:focus-visible` outline and `prefers-reduced-motion` in `src/index.css`, `<noscript>` fallback in `index.html`, 44px (`min-h-11`) minimum touch targets across interactive controls, AA text/badge contrast improvements, translated nav `aria-label`, `lang` attributes on locale options, and stabilized header heights to prevent layout shift.
+  - Replaced all user-facing raw English/Supabase error strings with translated messages via `src/lib/errorMessages.ts` and clear next-step actions (retry, go to downloads, sign out, back to library/queue) while keeping full `console.error` logging and leaving download, offline storage, library cache, and auth/session logic unchanged.
+  - Created `docs/DEMO.md` with a 4-minute Turkish hackathon demo script, pre-demo checklist, and honest jury Q&A using placeholder accounts only.
+- **Remains:**
+  - Final phone re-test on deployed HTTPS build (install flow, icons, offline airplane-mode playback, RTL switch, and translated error states).
+- **Known issues:**
+  - None blocking the hackathon demo.
+- **Translations to review:**
+  - `ku`: `"pwa.iosHint"` (`"li Parve bike bitikîne, paşê li Ekrana Sereke Zêde Bike hilbijêre"`), `"home.actions.teachWithKora"` (`"Bi Kora re hîn bike"`).
+  - `ar`: `"home.whoIsLeftOutTitle"` (`"من يُستبعد من التعليم — ولمن صُممت كورا؟"`).
