@@ -1,0 +1,37 @@
+{
+  "_meta": {
+    "code": "ar",
+    "nativeName": "العربية",
+    "dir": "rtl"
+  },
+  "app": {
+    "name": "كورا",
+    "tagline": "تعليم مفتوح يعمل دون إنترنت للجميع."
+  },
+  "language": {
+    "label": "اللغة"
+  },
+  "nav": {
+    "home": "الرئيسية",
+    "library": "المكتبة المفتوحة",
+    "downloads": "التنزيلات",
+    "upload": "رفع درس",
+    "moderate": "المراجعة",
+    "login": "تسجيل الدخول"
+  },
+  "status": {
+    "offline": "وضع عدم الاتصال",
+    "online": "متصل",
+    "foundationNotice": "البنية الأساسية جاهزة. سيتم إضافة الميزات في الخطوات التالية."
+  },
+  "routes": {
+    "homeTitle": "مرحبًا بك في كورا",
+    "libraryTitle": "المكتبة المفتوحة",
+    "watchTitle": "مشاهدة الدرس",
+    "loginTitle": "تسجيل الدخول",
+    "uploadTitle": "رفع المعلم",
+    "moderateTitle": "لوحة المراجعة",
+    "downloadsTitle": "التنزيلات دون إنترنت",
+    "placeholder": "صفحة مؤقتة — بانتظار تنفيذ الميزة."
+  }
+}

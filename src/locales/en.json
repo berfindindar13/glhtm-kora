@@ -1,0 +1,37 @@
+{
+  "_meta": {
+    "code": "en",
+    "nativeName": "English",
+    "dir": "ltr"
+  },
+  "app": {
+    "name": "Kora",
+    "tagline": "Offline-first open education for everyone."
+  },
+  "language": {
+    "label": "Language"
+  },
+  "nav": {
+    "home": "Home",
+    "library": "Open Library",
+    "downloads": "Downloads",
+    "upload": "Upload",
+    "moderate": "Moderate",
+    "login": "Sign in"
+  },
+  "status": {
+    "offline": "Offline mode",
+    "online": "Online",
+    "foundationNotice": "Foundation shell ready. Feature modules will be added next."
+  },
+  "routes": {
+    "homeTitle": "Welcome to Kora",
+    "libraryTitle": "Open Library",
+    "watchTitle": "Watch Lesson",
+    "loginTitle": "Sign In",
+    "uploadTitle": "Teacher Upload",
+    "moderateTitle": "Moderator Review",
+    "downloadsTitle": "Offline Downloads",
+    "placeholder": "Placeholder route — feature implementation pending."
+  }
+}

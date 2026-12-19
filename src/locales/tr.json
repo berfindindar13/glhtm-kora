@@ -1,0 +1,37 @@
+{
+  "_meta": {
+    "code": "tr",
+    "nativeName": "Türkçe",
+    "dir": "ltr"
+  },
+  "app": {
+    "name": "Kora",
+    "tagline": "Herkes için çevrimdışı öncelikli açık eğitim."
+  },
+  "language": {
+    "label": "Dil"
+  },
+  "nav": {
+    "home": "Ana Sayfa",
+    "library": "Açık Kütüphane",
+    "downloads": "İndirilenler",
+    "upload": "Yükle",
+    "moderate": "Moderasyon",
+    "login": "Giriş"
+  },
+  "status": {
+    "offline": "Çevrimdışı mod",
+    "online": "Çevrimiçi",
+    "foundationNotice": "Temel iskelet hazır. Özellik modülleri sıradaki adımlarda eklenecek."
+  },
+  "routes": {
+    "homeTitle": "Kora'ya Hoş Geldiniz",
+    "libraryTitle": "Açık Kütüphane",
+    "watchTitle": "Dersi İzle",
+    "loginTitle": "Giriş Yap",
+    "uploadTitle": "Öğretmen Yükleme",
+    "moderateTitle": "Moderatör İncelemesi",
+    "downloadsTitle": "Çevrimdışı İndirilenler",
+    "placeholder": "Yer tutucu sayfa — özellik geliştirmesi beklemede."
+  }
+}

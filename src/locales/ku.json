@@ -1,0 +1,37 @@
+{
+  "_meta": {
+    "code": "ku",
+    "nativeName": "Kurdî (Kurmancî)",
+    "dir": "ltr"
+  },
+  "app": {
+    "name": "Kora",
+    "tagline": "Perwerdehiya vekirî û bêînternet ji bo her kesî."
+  },
+  "language": {
+    "label": "Ziman"
+  },
+  "nav": {
+    "home": "Sereke",
+    "library": "Pirtûkxaneya Vekirî",
+    "downloads": "Daxistî",
+    "upload": "Bar bike",
+    "moderate": "Çavdêrî",
+    "login": "Têkeve"
+  },
+  "status": {
+    "offline": "Moda bêînternet",
+    "online": "Girêdayî",
+    "foundationNotice": "Bingeha sepanê amade ye. Taybetmendî dê di gava bê de werin zêdekirin."
+  },
+  "routes": {
+    "homeTitle": "Bi xêr hatî Kora",
+    "libraryTitle": "Pirtûkxaneya Vekirî",
+    "watchTitle": "Dersê Temaşe Bike",
+    "loginTitle": "Têketin",
+    "uploadTitle": "Barkirina Mamosteyan",
+    "moderateTitle": "Nirxandina Çavdêran",
+    "downloadsTitle": "Daxistinên Bêînternet",
+    "placeholder": "Rûpela cihgir — pêşxistina taybetmendiyê li bendê ye."
+  }
+}
