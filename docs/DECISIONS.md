@@ -31,3 +31,7 @@
 ## ADR-008: Strict Hackathon Scope Discipline
 - **Decision:** Defer live classes, payments, native apps, and auto-subtitles (stretch goal only).
 - **Rationale:** Maximizes the chance of shipping a complete, demonstrable offline-first + multilingual + moderated MVP before the 12:00 deadline.
+
+## ADR-009: Exposing `storage_path` in `public_videos.qualities`
+- **Decision:** Include `storage_path` inside each item of `public_videos.qualities` so anonymous and signed-in students can request 1-hour signed playback URLs (and offline downloads) directly from the `'videos'` bucket without granting `SELECT` on `public.video_files`.
+- **Trade-off:** `storage_path` in `public_videos.qualities` contains the teacher's uid folder prefix; accepted for the hackathon.

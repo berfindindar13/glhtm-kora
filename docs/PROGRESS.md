@@ -33,3 +33,20 @@
   - `ku`: `"auth.notConfiguredTitle"` (`"Rajêr nehatiye sazkirin"` — "rajêr" for backend/server), `"library.clearFilters"` (`"Parzûnan paqij bike"`), `"topics.digital_skills"` (`"Jêhatiyên Dîjîtal"`), `"topics.life_skills"` (`"Jêhatiyên Jiyanê"`).
   - `ar`: `"auth.roleLabel"` (`"انضم بصفتي"` — phrasing for "I am joining as"), `"roles.moderator"` (`"مراجع"` vs `"مشرف"`).
   - `ru`: `"roles.student"` (`"Ученик"` vs `"Студент"` depending on target age group).
+
+
+## 2026-12-19 — Full Online Video Lifecycle (Upload, Moderation, Watch)
+- **Done:**
+  - Created and applied `supabase/migrations/0002_fixes.sql`: tightened `video_files` insert policy (`storage_path` prefix + parent video `pending`), allowed teachers to delete own `pending`/`rejected` videos and update/delete objects in own folders of `'videos'` and `'thumbnails'`, allowed moderators to delete any video and read all `moderation_reviews`, and added `storage_path` to `public_videos.qualities` (recorded as ADR-009 in `docs/DECISIONS.md`).
+  - Implemented teacher workflow (`src/features/upload/`): `/upload` form with `VIDEO_LANGUAGES`, `TOPICS`, license (`CC BY` default, `CC BY-SA`, `CC0`), main video + optional lower-quality (`240p`/`360p`) video + optional thumbnail, client-side validation (`video/*`, 50 MB max per file), zero-dependency canvas auto-thumbnail generator (`thumbnailGenerator.ts`), XHR upload progress bar, best-effort rollback on failure, and `/my-videos` dashboard with status badges, rejection reasons, and delete for `pending`/`rejected`.
+  - Implemented moderator workflow (`src/features/moderation/`): `/moderate` and `/moderate/:id` oldest-first pending/in-review queue + recently reviewed tab, 1-hour signed-URL playback, guarded `pending -> in_review` transition (`.eq('status', 'pending')`), 3-item checklist (accuracy, copyright, suitability), guarded approve/reject decision (`.in('status', ['pending', 'in_review'])` with already-decided conflict handling), surfaced audit-log warning if `moderation_reviews` insert fails, and instant local queue updates without full page reload.
+  - Implemented student watch flow (`src/features/library/`): extracted reusable `libraryService.ts`, built `/watch/:id` with `public_videos` fetch, quality picker with sizes, 1-hour signed playback URL, metadata display, disabled "Download for offline" placeholder ("coming next"), error/not-found/unconfigured states, and `VideoCard` broken-image fallback.
+  - Added full translations across all five locales (`ku`, `tr`, `ar`, `en`, `ru`) with RTL-safe Tailwind logical utilities and 360px mobile layout.
+- **Remains:**
+  - Implement offline video download (`src/features/offline/`): Dexie IndexedDB Blob storage, download progress/delete UI on `/watch/:id` and `/downloads`, storage meter, and offline action sync queue.
+- **Known issues:**
+  - Video thumbnail auto-generation depends on browser codec support for the selected video file; if a browser cannot decode a frame within 6 seconds, upload continues gracefully without a thumbnail.
+- **Translations to review:**
+  - `ku`: `"upload.stages.preparing"` / `"upload.thumbnailLabel"` (`"wêneyê bergê"` for thumbnail image), `"moderation.auditWarning"` (`"qeyda çavdêriyê"` for moderation audit log).
+  - `ar`: `"moderation.reviewedTab"` (`"المراجعة مؤخرًا"` vs `"تمت مراجعتها مؤخرًا"`).
+  - `ru`: `"moderation.checkSuitability"` (`"Уместность"` vs `"Безопасность и соответствие"`).
