@@ -1,0 +1,324 @@
+import { useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link, useLocation, useNavigate } from 'react-router';
+import type { SignUpRole } from './authContext';
+import type { LoginRedirectState } from './RequireRole';
+import { useAuth } from './useAuth';
+
+type AuthMode = 'signin' | 'signup';
+
+export function LoginPage() {
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { session, profile, role, isConfigured, signIn, signUp, signOut } =
+    useAuth();
+
+  const redirectState = (location.state as LoginRedirectState | null) ?? null;
+
+  const [mode, setMode] = useState<AuthMode>('signin');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [displayName, setDisplayName] = useState('');
+  const [selectedRole, setSelectedRole] = useState<SignUpRole>('student');
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [infoMessage, setInfoMessage] = useState<string | null>(null);
+
+  if (!isConfigured) {
+    return (
+      <section className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-start shadow-xs">
+        <h1 className="text-xl font-semibold text-amber-950">
+          {t('auth.notConfiguredTitle')}
+        </h1>
+        <p className="mt-2 text-sm text-amber-900">
+          {t('auth.notConfiguredBody')}
+        </p>
+      </section>
+    );
+  }
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setErrorMessage(null);
+    setInfoMessage(null);
+    setSubmitting(true);
+
+    if (mode === 'signin') {
+      const result = await signIn(email, password);
+      setSubmitting(false);
+
+      if (result.error) {
+        setErrorMessage(
+          result.error === 'SUPABASE_NOT_CONFIGURED'
+            ? t('auth.notConfiguredBody')
+            : result.error,
+        );
+        return;
+      }
+
+      const target =
+        redirectState?.from && redirectState.from !== '/login'
+          ? redirectState.from
+          : '/library';
+      void navigate(target, { replace: true });
+      return;
+    }
+
+    const result = await signUp({
+      email,
+      password,
+      displayName,
+      role: selectedRole,
+      preferredLanguage: i18n.language,
+    });
+    setSubmitting(false);
+
+    if (result.error) {
+      setErrorMessage(
+        result.error === 'SUPABASE_NOT_CONFIGURED'
+          ? t('auth.notConfiguredBody')
+          : result.error,
+      );
+      return;
+    }
+
+    if (result.needsEmailConfirmation) {
+      setInfoMessage(t('auth.checkEmailNotice'));
+      return;
+    }
+
+    const target =
+      redirectState?.from && redirectState.from !== '/login'
+        ? redirectState.from
+        : '/library';
+    void navigate(target, { replace: true });
+  };
+
+  const handleSignOut = async () => {
+    setErrorMessage(null);
+    const result = await signOut();
+    if (result.error) {
+      setErrorMessage(result.error);
+    }
+  };
+
+  if (session && profile) {
+    return (
+      <section className="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-5 text-start shadow-xs">
+        <h1 className="text-xl font-semibold text-slate-900">
+          {t('auth.alreadySignedInTitle')}
+        </h1>
+        <p className="mt-2 text-sm text-slate-600">
+          {t('auth.signedInAs', {
+            name: profile.display_name,
+            role: role ? t(`roles.${role}`) : '',
+          })}
+        </p>
+
+        {redirectState?.roleMismatch && (
+          <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 ps-3 pe-3 py-2 text-xs text-amber-900">
+            {t('auth.roleMismatchNotice')}
+          </p>
+        )}
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link
+            to="/library"
+            className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-slate-800"
+          >
+            {t('nav.library')}
+          </Link>
+          <button
+            type="button"
+            onClick={() => void handleSignOut()}
+            className="min-h-11 rounded-lg border border-slate-300 bg-white ps-4 pe-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            {t('auth.signOut')}
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-5 text-start shadow-xs">
+      <div className="flex gap-2 rounded-lg bg-slate-100 p-1" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'signin'}
+          onClick={() => {
+            setMode('signin');
+            setErrorMessage(null);
+            setInfoMessage(null);
+          }}
+          className={[
+            'min-h-10 flex-1 rounded-md ps-3 pe-3 text-sm font-medium transition-colors',
+            mode === 'signin'
+              ? 'bg-white text-slate-900 shadow-xs'
+              : 'text-slate-600 hover:text-slate-900',
+          ].join(' ')}
+        >
+          {t('auth.signInTab')}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'signup'}
+          onClick={() => {
+            setMode('signup');
+            setErrorMessage(null);
+            setInfoMessage(null);
+          }}
+          className={[
+            'min-h-10 flex-1 rounded-md ps-3 pe-3 text-sm font-medium transition-colors',
+            mode === 'signup'
+              ? 'bg-white text-slate-900 shadow-xs'
+              : 'text-slate-600 hover:text-slate-900',
+          ].join(' ')}
+        >
+          {t('auth.registerTab')}
+        </button>
+      </div>
+
+      <h1 className="mt-4 text-xl font-semibold text-slate-900">
+        {mode === 'signin' ? t('auth.signInTitle') : t('auth.registerTitle')}
+      </h1>
+      <p className="mt-1 text-sm text-slate-600">
+        {mode === 'signin'
+          ? t('auth.signInSubtitle')
+          : t('auth.registerSubtitle')}
+      </p>
+
+      {redirectState?.from && !redirectState.roleMismatch && (
+        <p className="mt-3 rounded-lg border border-sky-200 bg-sky-50 ps-3 pe-3 py-2 text-xs text-sky-900">
+          {t('auth.signInRequiredNotice')}
+        </p>
+      )}
+
+      {errorMessage && (
+        <p
+          role="alert"
+          className="mt-3 rounded-lg border border-rose-200 bg-rose-50 ps-3 pe-3 py-2 text-xs text-rose-800"
+        >
+          {errorMessage}
+        </p>
+      )}
+
+      {infoMessage && (
+        <p className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 ps-3 pe-3 py-2 text-xs text-emerald-900">
+          {infoMessage}
+        </p>
+      )}
+
+      <form onSubmit={(event) => void handleSubmit(event)} className="mt-4 space-y-4">
+        {mode === 'signup' && (
+          <div>
+            <label
+              htmlFor="auth-display-name"
+              className="block text-sm font-medium text-slate-700"
+            >
+              {t('auth.displayNameLabel')}
+            </label>
+            <input
+              id="auth-display-name"
+              type="text"
+              required
+              autoComplete="name"
+              value={displayName}
+              onChange={(event) => setDisplayName(event.target.value)}
+              placeholder={t('auth.displayNamePlaceholder')}
+              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+            />
+          </div>
+        )}
+
+        <div>
+          <label
+            htmlFor="auth-email"
+            className="block text-sm font-medium text-slate-700"
+          >
+            {t('auth.emailLabel')}
+          </label>
+          <input
+            id="auth-email"
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder={t('auth.emailPlaceholder')}
+            className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="auth-password"
+            className="block text-sm font-medium text-slate-700"
+          >
+            {t('auth.passwordLabel')}
+          </label>
+          <input
+            id="auth-password"
+            type="password"
+            required
+            minLength={6}
+            autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            placeholder={t('auth.passwordPlaceholder')}
+            className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+          />
+        </div>
+
+        {mode === 'signup' && (
+          <fieldset>
+            <legend className="block text-sm font-medium text-slate-700">
+              {t('auth.roleLabel')}
+            </legend>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {(['student', 'teacher'] as const).map((roleOption) => {
+                const isSelected = selectedRole === roleOption;
+                return (
+                  <label
+                    key={roleOption}
+                    className={[
+                      'flex min-h-11 cursor-pointer items-center justify-center rounded-lg border ps-3 pe-3 text-sm font-medium transition-colors',
+                      isSelected
+                        ? 'border-slate-900 bg-slate-900 text-white'
+                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50',
+                    ].join(' ')}
+                  >
+                    <input
+                      type="radio"
+                      name="role"
+                      value={roleOption}
+                      checked={isSelected}
+                      onChange={() => setSelectedRole(roleOption)}
+                      className="sr-only"
+                    />
+                    {t(`roles.${roleOption}`)}
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="min-h-11 w-full rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+        >
+          {submitting
+            ? t('auth.submitting')
+            : mode === 'signin'
+              ? t('auth.signInButton')
+              : t('auth.registerButton')}
+        </button>
+      </form>
+    </section>
+  );
+}
