@@ -1,5 +1,18 @@
 import { useTranslation } from 'react-i18next';
-import { BrowserRouter, NavLink, Route, Routes, useParams } from 'react-router';
+import {
+  BrowserRouter,
+  Link,
+  NavLink,
+  Route,
+  Routes,
+  useNavigate,
+  useParams,
+} from 'react-router';
+import { AuthProvider } from './features/auth/AuthProvider';
+import { LoginPage } from './features/auth/LoginPage';
+import { RequireRole } from './features/auth/RequireRole';
+import { useAuth } from './features/auth/useAuth';
+import { LibraryPage } from './features/library/LibraryPage';
 import { SUPPORTED_LOCALES } from './i18n';
 
 interface PlaceholderPageProps {
@@ -21,53 +34,135 @@ function PlaceholderPage({ titleKey, detail }: PlaceholderPageProps) {
   );
 }
 
-function WatchPlaceholder() {
-  const { id } = useParams();
-  return <PlaceholderPage titleKey="routes.watchTitle" detail={id ? `ID: ${id}` : undefined} />;
+function HomePage() {
+  const { t } = useTranslation();
+  const { session } = useAuth();
+
+  return (
+    <section className="rounded-xl border border-slate-200 bg-white p-5 text-start shadow-xs">
+      <h1 className="text-xl font-semibold text-slate-900">
+        {t('routes.homeTitle')}
+      </h1>
+      <p className="mt-2 text-sm text-slate-600">{t('app.tagline')}</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Link
+          to="/library"
+          className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-slate-800"
+        >
+          {t('nav.library')}
+        </Link>
+        {!session && (
+          <Link
+            to="/login"
+            className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white ps-4 pe-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            {t('nav.login')}
+          </Link>
+        )}
+      </div>
+    </section>
+  );
 }
 
-const NAV_ITEMS = [
-  { to: '/', key: 'nav.home', end: true },
-  { to: '/library', key: 'nav.library', end: false },
-  { to: '/downloads', key: 'nav.downloads', end: false },
-  { to: '/upload', key: 'nav.upload', end: false },
-  { to: '/moderate', key: 'nav.moderate', end: false },
-  { to: '/login', key: 'nav.login', end: false },
-] as const;
+function WatchPlaceholder() {
+  const { id } = useParams();
+  return (
+    <PlaceholderPage
+      titleKey="routes.watchTitle"
+      detail={id ? `ID: ${id}` : undefined}
+    />
+  );
+}
+
+interface NavItem {
+  to: string;
+  key: string;
+  end: boolean;
+}
 
 function AppShell() {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const { session, profile, role, isConfigured, signOut } = useAuth();
+
+  const navItems: NavItem[] = [
+    { to: '/', key: 'nav.home', end: true },
+    { to: '/library', key: 'nav.library', end: false },
+  ];
+
+  if (session) {
+    navItems.push({ to: '/downloads', key: 'nav.downloads', end: false });
+  }
+  if (role === 'teacher') {
+    navItems.push({ to: '/upload', key: 'nav.upload', end: false });
+  }
+  if (role === 'moderator') {
+    navItems.push({ to: '/moderate', key: 'nav.moderate', end: false });
+  }
+  if (!session) {
+    navItems.push({ to: '/login', key: 'nav.login', end: false });
+  }
+
+  const handleSignOut = async () => {
+    await signOut();
+    void navigate('/');
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="text-start">
-            <span className="text-lg font-bold tracking-tight text-slate-900">
+            <Link
+              to="/"
+              className="text-lg font-bold tracking-tight text-slate-900"
+            >
               {t('app.name')}
-            </span>
+            </Link>
             <p className="text-xs text-slate-600">{t('app.tagline')}</p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <label
-              htmlFor="language-picker"
-              className="text-xs font-medium text-slate-600"
-            >
-              {t('language.label')}
-            </label>
-            <select
-              id="language-picker"
-              value={i18n.language}
-              onChange={(event) => void i18n.changeLanguage(event.target.value)}
-              className="min-h-11 rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm font-medium text-slate-900"
-            >
-              {SUPPORTED_LOCALES.map((locale) => (
-                <option key={locale.code} value={locale.code}>
-                  {locale.nativeName}
-                </option>
-              ))}
-            </select>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor="language-picker"
+                className="text-xs font-medium text-slate-600"
+              >
+                {t('language.label')}
+              </label>
+              <select
+                id="language-picker"
+                value={i18n.language}
+                onChange={(event) => void i18n.changeLanguage(event.target.value)}
+                className="min-h-11 rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm font-medium text-slate-900"
+              >
+                {SUPPORTED_LOCALES.map((locale) => (
+                  <option key={locale.code} value={locale.code}>
+                    {locale.nativeName}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {session && profile && (
+              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 ps-3 pe-2 py-1.5">
+                <span className="max-w-32 truncate text-xs font-semibold text-slate-900">
+                  {profile.display_name}
+                </span>
+                {role && (
+                  <span className="rounded-full bg-slate-900 ps-2 pe-2 py-0.5 text-[11px] font-medium text-white">
+                    {t(`roles.${role}`)}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void handleSignOut()}
+                  className="min-h-8 rounded-md border border-slate-300 bg-white ps-2.5 pe-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  {t('auth.signOut')}
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
@@ -75,7 +170,7 @@ function AppShell() {
           aria-label="Primary"
           className="mx-auto flex max-w-3xl gap-1 overflow-x-auto px-4 pb-2"
         >
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -96,32 +191,40 @@ function AppShell() {
       </header>
 
       <main className="mx-auto max-w-3xl px-4 py-5">
-        <p className="mb-4 rounded-lg border border-sky-200 bg-sky-50 ps-3 pe-3 py-2 text-start text-xs text-sky-900">
-          {t('status.foundationNotice')}
-        </p>
+        {!isConfigured && (
+          <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 ps-3 pe-3 py-2 text-start text-xs text-amber-900">
+            {t('auth.notConfiguredBody')}
+          </p>
+        )}
 
         <Routes>
-          <Route path="/" element={<PlaceholderPage titleKey="routes.homeTitle" />} />
-          <Route
-            path="/library"
-            element={<PlaceholderPage titleKey="routes.libraryTitle" />}
-          />
+          <Route path="/" element={<HomePage />} />
+          <Route path="/library" element={<LibraryPage />} />
           <Route path="/watch/:id" element={<WatchPlaceholder />} />
-          <Route
-            path="/login"
-            element={<PlaceholderPage titleKey="routes.loginTitle" />}
-          />
+          <Route path="/login" element={<LoginPage />} />
           <Route
             path="/upload"
-            element={<PlaceholderPage titleKey="routes.uploadTitle" />}
+            element={
+              <RequireRole allowedRoles={['teacher']}>
+                <PlaceholderPage titleKey="routes.uploadTitle" />
+              </RequireRole>
+            }
           />
           <Route
             path="/moderate"
-            element={<PlaceholderPage titleKey="routes.moderateTitle" />}
+            element={
+              <RequireRole allowedRoles={['moderator']}>
+                <PlaceholderPage titleKey="routes.moderateTitle" />
+              </RequireRole>
+            }
           />
           <Route
             path="/downloads"
-            element={<PlaceholderPage titleKey="routes.downloadsTitle" />}
+            element={
+              <RequireRole>
+                <PlaceholderPage titleKey="routes.downloadsTitle" />
+              </RequireRole>
+            }
           />
         </Routes>
       </main>
@@ -132,7 +235,9 @@ function AppShell() {
 export default function App() {
   return (
     <BrowserRouter>
-      <AppShell />
+      <AuthProvider>
+        <AppShell />
+      </AuthProvider>
     </BrowserRouter>
   );
 }
