@@ -19,6 +19,11 @@
     "moderate": "Moderate",
     "login": "Sign in"
   },
+  "roles": {
+    "student": "Student",
+    "teacher": "Teacher",
+    "moderator": "Moderator"
+  },
   "status": {
     "offline": "Offline mode",
     "online": "Online",
@@ -33,5 +38,63 @@
     "moderateTitle": "Moderator Review",
     "downloadsTitle": "Offline Downloads",
     "placeholder": "Placeholder route — feature implementation pending."
+  },
+  "auth": {
+    "loadingSession": "Checking your session...",
+    "notConfiguredTitle": "Backend not configured",
+    "notConfiguredBody": "Supabase credentials are not configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.local to enable sign in and the live library.",
+    "signInTab": "Sign in",
+    "registerTab": "Create account",
+    "signInTitle": "Sign in to Kora",
+    "signInSubtitle": "Access your downloads, uploads, or moderation queue.",
+    "registerTitle": "Create your account",
+    "registerSubtitle": "Students can also watch Open Library lessons without an account.",
+    "displayNameLabel": "Display name",
+    "displayNamePlaceholder": "Your name",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@example.com",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "At least 6 characters",
+    "roleLabel": "I am joining as",
+    "signInButton": "Sign in",
+    "registerButton": "Create account",
+    "submitting": "Please wait...",
+    "signOut": "Sign out",
+    "checkEmailNotice": "Account created. Please check your email to confirm your address before signing in.",
+    "signInRequiredNotice": "Please sign in to access this page.",
+    "roleMismatchNotice": "Your current account role does not have access to that page. Sign out to switch accounts.",
+    "alreadySignedInTitle": "You are signed in",
+    "signedInAs": "Signed in as {{name}} ({{role}})."
+  },
+  "library": {
+    "subtitle": "Browse approved open lessons you can watch anytime.",
+    "searchLabel": "Search",
+    "searchPlaceholder": "Search by lesson title...",
+    "languageFilterLabel": "Lesson language",
+    "allLanguages": "All languages",
+    "topicFilterLabel": "Topic",
+    "allTopics": "All topics",
+    "clearFilters": "Clear filters",
+    "loading": "Loading lessons...",
+    "errorTitle": "Could not load the Open Library",
+    "retry": "Try again",
+    "emptyTitle": "No lessons published yet",
+    "emptySubtitle": "Approved lessons will appear here as soon as teachers upload and moderators approve them.",
+    "noMatchesTitle": "No matching lessons",
+    "noMatchesSubtitle": "Try a different title, language, or topic filter.",
+    "byTeacher": "By {{name}}",
+    "noFileYet": "Size unavailable"
+  },
+  "topics": {
+    "math": "Mathematics",
+    "science": "Science",
+    "languages": "Languages",
+    "literacy": "Reading & Writing",
+    "history": "History",
+    "digital_skills": "Digital Skills",
+    "health": "Health",
+    "arts": "Arts",
+    "life_skills": "Life Skills",
+    "other": "Other"
   }
 }

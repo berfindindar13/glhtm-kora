@@ -19,6 +19,11 @@
     "moderate": "Модерация",
     "login": "Войти"
   },
+  "roles": {
+    "student": "Ученик",
+    "teacher": "Учитель",
+    "moderator": "Модератор"
+  },
   "status": {
     "offline": "Офлайн-режим",
     "online": "В сети",
@@ -33,5 +38,63 @@
     "moderateTitle": "Панель модерации",
     "downloadsTitle": "Офлайн-загрузки",
     "placeholder": "Страница-заглушка — реализация функции впереди."
+  },
+  "auth": {
+    "loadingSession": "Проверка сеанса...",
+    "notConfiguredTitle": "Сервер не настроен",
+    "notConfiguredBody": "Параметры Supabase ещё не настроены. Добавьте VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY в .env.local, чтобы включить вход и библиотеку.",
+    "signInTab": "Вход",
+    "registerTab": "Регистрация",
+    "signInTitle": "Вход в Kora",
+    "signInSubtitle": "Доступ к загрузкам, вашим урокам или очереди модерации.",
+    "registerTitle": "Создать аккаунт",
+    "registerSubtitle": "Ученики также могут смотреть уроки Открытой библиотеки без аккаунта.",
+    "displayNameLabel": "Отображаемое имя",
+    "displayNamePlaceholder": "Ваше имя",
+    "emailLabel": "Электронная почта",
+    "emailPlaceholder": "you@example.com",
+    "passwordLabel": "Пароль",
+    "passwordPlaceholder": "Не менее 6 символов",
+    "roleLabel": "Ваша роль",
+    "signInButton": "Войти",
+    "registerButton": "Создать аккаунт",
+    "submitting": "Подождите...",
+    "signOut": "Выйти",
+    "checkEmailNotice": "Аккаунт создан. Подтвердите электронную почту перед входом.",
+    "signInRequiredNotice": "Войдите, чтобы открыть эту страницу.",
+    "roleMismatchNotice": "Ваша текущая роль не даёт доступа к этой странице. Выйдите, чтобы сменить аккаунт.",
+    "alreadySignedInTitle": "Вы вошли в систему",
+    "signedInAs": "Вы вошли как {{name}} ({{role}})."
+  },
+  "library": {
+    "subtitle": "Смотрите одобренные открытые уроки в любое время.",
+    "searchLabel": "Поиск",
+    "searchPlaceholder": "Поиск по названию урока...",
+    "languageFilterLabel": "Язык урока",
+    "allLanguages": "Все языки",
+    "topicFilterLabel": "Тема",
+    "allTopics": "Все темы",
+    "clearFilters": "Сбросить фильтры",
+    "loading": "Загрузка уроков...",
+    "errorTitle": "Не удалось загрузить Открытую библиотеку",
+    "retry": "Повторить",
+    "emptyTitle": "Опубликованных уроков пока нет",
+    "emptySubtitle": "Одобренные уроки появятся здесь, как только учителя загрузят их, а модераторы проверят.",
+    "noMatchesTitle": "Подходящих уроков не найдено",
+    "noMatchesSubtitle": "Попробуйте изменить название, язык или тему.",
+    "byTeacher": "Учитель: {{name}}",
+    "noFileYet": "Размер недоступен"
+  },
+  "topics": {
+    "math": "Математика",
+    "science": "Естественные науки",
+    "languages": "Языки",
+    "literacy": "Чтение и письмо",
+    "history": "История",
+    "digital_skills": "Цифровые навыки",
+    "health": "Здоровье",
+    "arts": "Искусство",
+    "life_skills": "Жизненные навыки",
+    "other": "Другое"
   }
 }

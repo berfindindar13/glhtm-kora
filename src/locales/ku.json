@@ -19,6 +19,11 @@
     "moderate": "Çavdêrî",
     "login": "Têkeve"
   },
+  "roles": {
+    "student": "Xwendekar",
+    "teacher": "Mamoste",
+    "moderator": "Çavdêr"
+  },
   "status": {
     "offline": "Moda bêînternet",
     "online": "Girêdayî",
@@ -33,5 +38,63 @@
     "moderateTitle": "Nirxandina Çavdêran",
     "downloadsTitle": "Daxistinên Bêînternet",
     "placeholder": "Rûpela cihgir — pêşxistina taybetmendiyê li bendê ye."
+  },
+  "auth": {
+    "loadingSession": "Danişîna te tê kontrolkirin...",
+    "notConfiguredTitle": "Rajêr nehatiye sazkirin",
+    "notConfiguredBody": "Agahiyên Supabase hîn nehatine sazkirin. Ji bo têketin û pirtûkxaneya zindî VITE_SUPABASE_URL û VITE_SUPABASE_ANON_KEY li .env.local zêde bike.",
+    "signInTab": "Têkeve",
+    "registerTab": "Hesab çêbike",
+    "signInTitle": "Têkeve Kora",
+    "signInSubtitle": "Bigihîje daxistî, barkirin an rêza çavdêriya xwe.",
+    "registerTitle": "Hesabê xwe çêbike",
+    "registerSubtitle": "Xwendekar bêyî hesab jî dikarin dersên Pirtûkxaneya Vekirî temaşe bikin.",
+    "displayNameLabel": "Navê xuyayî",
+    "displayNamePlaceholder": "Navê te",
+    "emailLabel": "E-name",
+    "emailPlaceholder": "tu@minak.com",
+    "passwordLabel": "Şîfre",
+    "passwordPlaceholder": "Herî kêm 6 tîp",
+    "roleLabel": "Rola te",
+    "signInButton": "Têkeve",
+    "registerButton": "Hesab çêbike",
+    "submitting": "Ji kerema xwe bisekine...",
+    "signOut": "Derkeve",
+    "checkEmailNotice": "Hesab hat çêkirin. Berî têketinê ji kerema xwe e-nameya xwe piştrast bike.",
+    "signInRequiredNotice": "Ji bo dîtina vê rûpelê ji kerema xwe têkeve.",
+    "roleMismatchNotice": "Rola hesabê te destûra vê rûpelê nade. Ji bo guhertina hesabî derkeve.",
+    "alreadySignedInTitle": "Tu têketî yî",
+    "signedInAs": "Tu wek {{name}} ({{role}}) têketî yî."
+  },
+  "library": {
+    "subtitle": "Li dersên pejirandî bigere û kengî bixwazî temaşe bike.",
+    "searchLabel": "Lêgerîn",
+    "searchPlaceholder": "Li gorî sernavê dersê bigere...",
+    "languageFilterLabel": "Zimanê dersê",
+    "allLanguages": "Hemû ziman",
+    "topicFilterLabel": "Mijar",
+    "allTopics": "Hemû mijar",
+    "clearFilters": "Parzûnan paqij bike",
+    "loading": "Ders tên barkirin...",
+    "errorTitle": "Pirtûkxaneya Vekirî nehat barkirin",
+    "retry": "Dîsa biceribîne",
+    "emptyTitle": "Hîn tu ders nehatiye weşandin",
+    "emptySubtitle": "Gava mamoste dersan bar bikin û çavdêr bipejirînin, dê li vir xuya bibin.",
+    "noMatchesTitle": "Tu ders nehat dîtin",
+    "noMatchesSubtitle": "Sernav, ziman an mijareke din biceribîne.",
+    "byTeacher": "Mamoste: {{name}}",
+    "noFileYet": "Mezinahî tune ye"
+  },
+  "topics": {
+    "math": "Matematîk",
+    "science": "Zanist",
+    "languages": "Ziman",
+    "literacy": "Xwendin û Nivîsandin",
+    "history": "Dîrok",
+    "digital_skills": "Jêhatiyên Dîjîtal",
+    "health": "Tenduristî",
+    "arts": "Huner",
+    "life_skills": "Jêhatiyên Jiyanê",
+    "other": "Yên din"
   }
 }

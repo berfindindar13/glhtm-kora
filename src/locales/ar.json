@@ -19,6 +19,11 @@
     "moderate": "المراجعة",
     "login": "تسجيل الدخول"
   },
+  "roles": {
+    "student": "طالب",
+    "teacher": "معلم",
+    "moderator": "مراجع"
+  },
   "status": {
     "offline": "وضع عدم الاتصال",
     "online": "متصل",
@@ -33,5 +38,63 @@
     "moderateTitle": "لوحة المراجعة",
     "downloadsTitle": "التنزيلات دون إنترنت",
     "placeholder": "صفحة مؤقتة — بانتظار تنفيذ الميزة."
+  },
+  "auth": {
+    "loadingSession": "جارٍ التحقق من الجلسة...",
+    "notConfiguredTitle": "لم يتم إعداد الخادم",
+    "notConfiguredBody": "لم يتم إعداد بيانات Supabase بعد. أضف VITE_SUPABASE_URL و VITE_SUPABASE_ANON_KEY إلى ملف .env.local لتفعيل تسجيل الدخول والمكتبة المباشرة.",
+    "signInTab": "تسجيل الدخول",
+    "registerTab": "إنشاء حساب",
+    "signInTitle": "تسجيل الدخول إلى كورا",
+    "signInSubtitle": "الوصول إلى تنزيلاتك أو دروسك المرفوعة أو قائمة المراجعة.",
+    "registerTitle": "إنشاء حساب جديد",
+    "registerSubtitle": "يمكن للطلاب أيضًا مشاهدة دروس المكتبة المفتوحة دون حساب.",
+    "displayNameLabel": "الاسم المعروض",
+    "displayNamePlaceholder": "اسمك",
+    "emailLabel": "البريد الإلكتروني",
+    "emailPlaceholder": "you@example.com",
+    "passwordLabel": "كلمة المرور",
+    "passwordPlaceholder": "6 أحرف على الأقل",
+    "roleLabel": "انضم بصفتي",
+    "signInButton": "تسجيل الدخول",
+    "registerButton": "إنشاء حساب",
+    "submitting": "يرجى الانتظار...",
+    "signOut": "تسجيل الخروج",
+    "checkEmailNotice": "تم إنشاء الحساب. يرجى التحقق من بريدك الإلكتروني لتأكيد العنوان قبل تسجيل الدخول.",
+    "signInRequiredNotice": "يرجى تسجيل الدخول للوصول إلى هذه الصفحة.",
+    "roleMismatchNotice": "دور حسابك الحالي لا يملك صلاحية الوصول إلى هذه الصفحة. سجّل الخروج لتبديل الحساب.",
+    "alreadySignedInTitle": "أنت مسجّل الدخول",
+    "signedInAs": "مسجّل الدخول باسم {{name}} ({{role}})."
+  },
+  "library": {
+    "subtitle": "تصفّح الدروس المفتوحة المعتمدة وشاهدها في أي وقت.",
+    "searchLabel": "بحث",
+    "searchPlaceholder": "ابحث بعنوان الدرس...",
+    "languageFilterLabel": "لغة الدرس",
+    "allLanguages": "كل اللغات",
+    "topicFilterLabel": "الموضوع",
+    "allTopics": "كل المواضيع",
+    "clearFilters": "مسح التصفية",
+    "loading": "جارٍ تحميل الدروس...",
+    "errorTitle": "تعذّر تحميل المكتبة المفتوحة",
+    "retry": "إعادة المحاولة",
+    "emptyTitle": "لا توجد دروس منشورة بعد",
+    "emptySubtitle": "ستظهر الدروس المعتمدة هنا فور رفعها من المعلمين وموافقة المراجعين عليها.",
+    "noMatchesTitle": "لا توجد دروس مطابقة",
+    "noMatchesSubtitle": "جرّب عنوانًا أو لغةً أو موضوعًا آخر.",
+    "byTeacher": "بواسطة {{name}}",
+    "noFileYet": "الحجم غير متوفر"
+  },
+  "topics": {
+    "math": "الرياضيات",
+    "science": "العلوم",
+    "languages": "اللغات",
+    "literacy": "القراءة والكتابة",
+    "history": "التاريخ",
+    "digital_skills": "المهارات الرقمية",
+    "health": "الصحة",
+    "arts": "الفنون",
+    "life_skills": "مهارات الحياة",
+    "other": "أخرى"
   }
 }

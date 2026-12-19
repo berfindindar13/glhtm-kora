@@ -19,6 +19,11 @@
     "moderate": "Moderasyon",
     "login": "Giriş"
   },
+  "roles": {
+    "student": "Öğrenci",
+    "teacher": "Öğretmen",
+    "moderator": "Moderatör"
+  },
   "status": {
     "offline": "Çevrimdışı mod",
     "online": "Çevrimiçi",
@@ -33,5 +38,63 @@
     "moderateTitle": "Moderatör İncelemesi",
     "downloadsTitle": "Çevrimdışı İndirilenler",
     "placeholder": "Yer tutucu sayfa — özellik geliştirmesi beklemede."
+  },
+  "auth": {
+    "loadingSession": "Oturum kontrol ediliyor...",
+    "notConfiguredTitle": "Sunucu yapılandırılmadı",
+    "notConfiguredBody": "Supabase bilgileri henüz yapılandırılmadı. Giriş ve canlı kütüphane için .env.local dosyasına VITE_SUPABASE_URL ve VITE_SUPABASE_ANON_KEY ekleyin.",
+    "signInTab": "Giriş yap",
+    "registerTab": "Hesap oluştur",
+    "signInTitle": "Kora'ya giriş yap",
+    "signInSubtitle": "İndirilenlerinize, yüklemelerinize veya moderasyon kuyruğuna erişin.",
+    "registerTitle": "Hesap oluştur",
+    "registerSubtitle": "Öğrenciler hesap açmadan da Açık Kütüphane derslerini izleyebilir.",
+    "displayNameLabel": "Görünen ad",
+    "displayNamePlaceholder": "Adınız",
+    "emailLabel": "E-posta",
+    "emailPlaceholder": "ornek@eposta.com",
+    "passwordLabel": "Şifre",
+    "passwordPlaceholder": "En az 6 karakter",
+    "roleLabel": "Katılım rolü",
+    "signInButton": "Giriş yap",
+    "registerButton": "Hesap oluştur",
+    "submitting": "Lütfen bekleyin...",
+    "signOut": "Çıkış",
+    "checkEmailNotice": "Hesap oluşturuldu. Giriş yapmadan önce e-posta adresinizi doğrulayın.",
+    "signInRequiredNotice": "Bu sayfaya erişmek için lütfen giriş yapın.",
+    "roleMismatchNotice": "Mevcut hesap rolünüz bu sayfaya erişemiyor. Hesap değiştirmek için çıkış yapın.",
+    "alreadySignedInTitle": "Oturumunuz açık",
+    "signedInAs": "{{name}} ({{role}}) olarak giriş yaptınız."
+  },
+  "library": {
+    "subtitle": "Onaylanmış açık derslere göz atın ve dilediğiniz zaman izleyin.",
+    "searchLabel": "Ara",
+    "searchPlaceholder": "Ders başlığına göre ara...",
+    "languageFilterLabel": "Ders dili",
+    "allLanguages": "Tüm diller",
+    "topicFilterLabel": "Konu",
+    "allTopics": "Tüm konular",
+    "clearFilters": "Filtreleri temizle",
+    "loading": "Dersler yükleniyor...",
+    "errorTitle": "Açık Kütüphane yüklenemedi",
+    "retry": "Tekrar dene",
+    "emptyTitle": "Henüz yayınlanmış ders yok",
+    "emptySubtitle": "Öğretmenler ders yükleyip moderatörler onayladığında burada görünecek.",
+    "noMatchesTitle": "Eşleşen ders bulunamadı",
+    "noMatchesSubtitle": "Farklı bir başlık, dil veya konu filtresi deneyin.",
+    "byTeacher": "Öğretmen: {{name}}",
+    "noFileYet": "Boyut bilgisi yok"
+  },
+  "topics": {
+    "math": "Matematik",
+    "science": "Fen Bilimleri",
+    "languages": "Diller",
+    "literacy": "Okuma ve Yazma",
+    "history": "Tarih",
+    "digital_skills": "Dijital Beceriler",
+    "health": "Sağlık",
+    "arts": "Sanat",
+    "life_skills": "Yaşam Becerileri",
+    "other": "Diğer"
   }
 }
