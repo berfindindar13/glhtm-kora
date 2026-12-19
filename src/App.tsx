@@ -14,32 +14,16 @@ import { useAuth } from './features/auth/useAuth';
 import { LibraryPage } from './features/library/LibraryPage';
 import { WatchPage } from './features/library/WatchPage';
 import { ModeratePage } from './features/moderation/ModeratePage';
+import { DownloadsPage } from './features/offline/DownloadsPage';
+import { OfflineBanner } from './features/offline/OfflineBanner';
 import { MyVideosPage } from './features/upload/MyVideosPage';
 import { UploadPage } from './features/upload/UploadPage';
 import { SUPPORTED_LOCALES } from './i18n';
 
-interface PlaceholderPageProps {
-  titleKey: string;
-  detail?: string;
-}
-
-function PlaceholderPage({ titleKey, detail }: PlaceholderPageProps) {
-  const { t } = useTranslation();
-
-  return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 text-start shadow-xs">
-      <h1 className="text-xl font-semibold text-slate-900">{t(titleKey)}</h1>
-      {detail && (
-        <p className="mt-1 text-sm font-mono text-slate-500">{detail}</p>
-      )}
-      <p className="mt-2 text-sm text-slate-600">{t('routes.placeholder')}</p>
-    </section>
-  );
-}
-
 function HomePage() {
   const { t } = useTranslation();
-  const { session } = useAuth();
+  const { session, role } = useAuth();
+  const showDownloads = !session || role === 'student';
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-5 text-start shadow-xs">
@@ -54,6 +38,14 @@ function HomePage() {
         >
           {t('nav.library')}
         </Link>
+        {showDownloads && (
+          <Link
+            to="/downloads"
+            className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white ps-4 pe-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            {t('nav.downloads')}
+          </Link>
+        )}
         {!session && (
           <Link
             to="/login"
@@ -91,7 +83,8 @@ function AppShell() {
     { to: '/library', key: 'nav.library', end: false },
   ];
 
-  if (role === 'student') {
+  // Downloads is public for signed-out users and students; hidden for teachers & moderators.
+  if (!session || role === 'student') {
     navItems.push({ to: '/downloads', key: 'nav.downloads', end: false });
   }
   if (role === 'teacher') {
@@ -192,6 +185,8 @@ function AppShell() {
         </nav>
       </header>
 
+      <OfflineBanner />
+
       <main className="mx-auto max-w-3xl px-4 py-5">
         {!isConfigured && (
           <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 ps-3 pe-3 py-2 text-start text-xs text-amber-900">
@@ -214,6 +209,7 @@ function AppShell() {
           <Route path="/" element={<HomePage />} />
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/watch/:id" element={<WatchPage />} />
+          <Route path="/downloads" element={<DownloadsPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route
             path="/upload"
@@ -244,14 +240,6 @@ function AppShell() {
             element={
               <RequireRole allowedRoles={['moderator']}>
                 <ModeratePage />
-              </RequireRole>
-            }
-          />
-          <Route
-            path="/downloads"
-            element={
-              <RequireRole allowedRoles={['student']}>
-                <PlaceholderPage titleKey="routes.downloadsTitle" />
               </RequireRole>
             }
           />
