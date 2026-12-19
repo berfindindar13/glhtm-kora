@@ -1,6 +1,18 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
+import {
+  Alert,
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  Field,
+  Icon,
+  Input,
+  KoraLogoMark,
+  type IconName,
+} from '../../components/ui';
 import type { UserRole } from '../../lib/database.types';
 import { mapAuthErrorKey } from '../../lib/errorMessages';
 import { useOnlineStatus } from '../offline/useOnlineStatus';
@@ -9,6 +21,29 @@ import type { LoginRedirectState } from './RequireRole';
 import { useAuth } from './useAuth';
 
 type AuthMode = 'signin' | 'signup';
+
+interface FieldErrors {
+  displayName?: string;
+  email?: string;
+  password?: string;
+}
+
+const ROLE_CARDS: readonly {
+  id: SignUpRole;
+  icon: IconName;
+  descKey: string;
+}[] = [
+  {
+    id: 'student',
+    icon: 'graduation-cap',
+    descKey: 'auth.roleStudentDesc',
+  },
+  {
+    id: 'teacher',
+    icon: 'upload',
+    descKey: 'auth.roleTeacherDesc',
+  },
+];
 
 function getDefaultRouteForRole(role: UserRole | null | undefined): string {
   if (role === 'teacher') return '/my-videos';
@@ -49,30 +84,56 @@ export function LoginPage() {
   const [selectedRole, setSelectedRole] = useState<SignUpRole>(
     redirectState?.initialRole ?? 'student',
   );
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
 
   if (!isConfigured) {
     return (
-      <section className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-start shadow-xs">
-        <h1 className="text-xl font-semibold text-amber-950">
-          {t('auth.notConfiguredTitle')}
-        </h1>
-        <p className="mt-2 text-sm text-amber-900">
+      <div className="mx-auto max-w-md py-2 sm:py-6">
+        <Alert
+          variant="warning"
+          title={t('auth.notConfiguredTitle')}
+          actions={
+            <ButtonLink to="/downloads" variant="primary" size="sm">
+              <Icon name="download" size={15} />
+              <span>{t('nav.downloads')}</span>
+            </ButtonLink>
+          }
+        >
           {t('auth.notConfiguredBody')}
-        </p>
-        <div className="mt-4">
-          <Link
-            to="/downloads"
-            className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-slate-800"
-          >
-            {t('nav.downloads')}
-          </Link>
-        </div>
-      </section>
+        </Alert>
+      </div>
     );
   }
+
+  const validateFields = (): boolean => {
+    const nextErrors: FieldErrors = {};
+
+    if (mode === 'signup' && !displayName.trim()) {
+      nextErrors.displayName = t('auth.displayNameRequired');
+    }
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      nextErrors.email = t('auth.errors.invalidEmail');
+    }
+
+    if (password.length < 6) {
+      nextErrors.password = t('auth.errors.weakPassword');
+    }
+
+    setFieldErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  };
+
+  const switchMode = (nextMode: AuthMode) => {
+    setMode(nextMode);
+    setErrorMessage(null);
+    setInfoMessage(null);
+    setFieldErrors({});
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -81,6 +142,10 @@ export function LoginPage() {
 
     if (!isOnline) {
       setErrorMessage(t('offline.needsInternetLogin'));
+      return;
+    }
+
+    if (!validateFields()) {
       return;
     }
 
@@ -142,241 +207,297 @@ export function LoginPage() {
 
   if (session) {
     return (
-      <section className="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-5 text-start shadow-xs">
-        <h1 className="text-xl font-semibold text-slate-900">
-          {t('auth.alreadySignedInTitle')}
-        </h1>
-        {profile ? (
-          <p className="mt-2 text-sm text-slate-600">
-            {t('auth.signedInAs', {
-              name: profile.display_name,
-              role: role ? t(`roles.${role}`) : '',
-            })}
-          </p>
-        ) : (
-          <p className="mt-2 text-sm text-rose-800">
-            {profileMissing
-              ? t('auth.profileNotReady')
-              : t('auth.profileLoadError')}
-          </p>
-        )}
+      <div className="mx-auto max-w-md py-2 sm:py-6">
+        <Card padding="lg" className="space-y-5">
+          <div className="flex items-center gap-3">
+            <KoraLogoMark size={36} />
+            <div className="min-w-0">
+              <h1 className="text-xl font-bold text-ink">
+                {t('auth.alreadySignedInTitle')}
+              </h1>
+              {role && (
+                <Badge variant="accent" className="mt-1">
+                  {t(`roles.${role}`)}
+                </Badge>
+              )}
+            </div>
+          </div>
 
-        {redirectState?.roleMismatch && (
-          <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 ps-3 pe-3 py-2 text-xs text-amber-900">
-            {t('auth.roleMismatchNotice')}
-          </p>
-        )}
+          {profile ? (
+            <p className="text-sm leading-relaxed text-muted">
+              {t('auth.signedInAs', {
+                name: profile.display_name,
+                role: role ? t(`roles.${role}`) : '',
+              })}
+            </p>
+          ) : (
+            <Alert variant="danger">
+              {profileMissing
+                ? t('auth.profileNotReady')
+                : t('auth.profileLoadError')}
+            </Alert>
+          )}
 
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Link
-            to={getDefaultRouteForRole(role)}
-            className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-slate-800"
-          >
-            {role === 'teacher'
-              ? t('nav.myVideos')
-              : role === 'moderator'
-                ? t('nav.moderate')
-                : t('nav.library')}
-          </Link>
-          <button
-            type="button"
-            onClick={() => void handleSignOut()}
-            className="min-h-11 rounded-lg border border-slate-300 bg-white ps-4 pe-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            {t('auth.signOut')}
-          </button>
-        </div>
-      </section>
+          {redirectState?.roleMismatch && (
+            <Alert variant="warning">{t('auth.roleMismatchNotice')}</Alert>
+          )}
+
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <ButtonLink
+              to={getDefaultRouteForRole(role)}
+              variant="primary"
+              size="md"
+            >
+              {role === 'teacher'
+                ? t('nav.myVideos')
+                : role === 'moderator'
+                  ? t('nav.moderate')
+                  : t('nav.library')}
+            </ButtonLink>
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={() => void handleSignOut()}
+            >
+              <Icon name="log-out" size={16} />
+              <span>{t('auth.signOut')}</span>
+            </Button>
+          </div>
+        </Card>
+      </div>
     );
   }
 
   return (
-    <section className="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-5 text-start shadow-xs">
-      <div className="flex gap-2 rounded-lg bg-slate-100 p-1" role="tablist">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === 'signin'}
-          onClick={() => {
-            setMode('signin');
-            setErrorMessage(null);
-            setInfoMessage(null);
-          }}
-          className={[
-            'min-h-11 flex-1 rounded-md ps-3 pe-3 text-sm font-medium transition-colors',
-            mode === 'signin'
-              ? 'bg-white text-slate-900 shadow-xs'
-              : 'text-slate-700 hover:text-slate-900',
-          ].join(' ')}
-        >
-          {t('auth.signInTab')}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === 'signup'}
-          onClick={() => {
-            setMode('signup');
-            setErrorMessage(null);
-            setInfoMessage(null);
-          }}
-          className={[
-            'min-h-11 flex-1 rounded-md ps-3 pe-3 text-sm font-medium transition-colors',
-            mode === 'signup'
-              ? 'bg-white text-slate-900 shadow-xs'
-              : 'text-slate-700 hover:text-slate-900',
-          ].join(' ')}
-        >
-          {t('auth.registerTab')}
-        </button>
-      </div>
-
-      <h1 className="mt-4 text-xl font-semibold text-slate-900">
-        {mode === 'signin' ? t('auth.signInTitle') : t('auth.registerTitle')}
-      </h1>
-      <p className="mt-1 text-sm text-slate-600">
-        {mode === 'signin'
-          ? t('auth.signInSubtitle')
-          : t('auth.registerSubtitle')}
-      </p>
-
-      {!isOnline && (
-        <div
-          role="alert"
-          className="mt-3 space-y-2 rounded-lg border border-amber-200 bg-amber-50 ps-3 pe-3 py-2.5 text-xs text-amber-950"
-        >
-          <p>{t('offline.needsInternetLogin')}</p>
-          <Link
-            to="/downloads"
-            className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 ps-3.5 pe-3.5 text-xs font-semibold text-white hover:bg-slate-800"
-          >
-            {t('nav.downloads')}
-          </Link>
-        </div>
-      )}
-
-      {errorMessage && (
-        <p
-          role="alert"
-          className="mt-3 rounded-lg border border-rose-200 bg-rose-50 ps-3 pe-3 py-2 text-xs text-rose-800"
-        >
-          {errorMessage}
-        </p>
-      )}
-
-      {infoMessage && (
-        <p className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 ps-3 pe-3 py-2 text-xs text-emerald-900">
-          {infoMessage}
-        </p>
-      )}
-
-      <form onSubmit={(event) => void handleSubmit(event)} className="mt-4 space-y-4">
-        {mode === 'signup' && (
-          <div>
-            <label
-              htmlFor="auth-display-name"
-              className="block text-sm font-medium text-slate-700"
-            >
-              {t('auth.displayNameLabel')}
-            </label>
-            <input
-              id="auth-display-name"
-              type="text"
-              required
-              autoComplete="name"
-              value={displayName}
-              onChange={(event) => setDisplayName(event.target.value)}
-              placeholder={t('auth.displayNamePlaceholder')}
-              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-sky-600 focus:outline-none"
-            />
+    <div className="mx-auto max-w-md py-2 sm:py-6">
+      <Card padding="lg" className="space-y-6">
+        {/* Brand header */}
+        <div className="flex items-center gap-3">
+          <KoraLogoMark size={36} />
+          <div className="min-w-0">
+            <h1 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+              {mode === 'signin'
+                ? t('auth.signInTitle')
+                : t('auth.registerTitle')}
+            </h1>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted sm:text-sm">
+              {mode === 'signin'
+                ? t('auth.signInSubtitle')
+                : t('auth.registerSubtitle')}
+            </p>
           </div>
-        )}
-
-        <div>
-          <label
-            htmlFor="auth-email"
-            className="block text-sm font-medium text-slate-700"
-          >
-            {t('auth.emailLabel')}
-          </label>
-          <input
-            id="auth-email"
-            type="email"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder={t('auth.emailPlaceholder')}
-            className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-sky-600 focus:outline-none"
-          />
         </div>
 
-        <div>
-          <label
-            htmlFor="auth-password"
-            className="block text-sm font-medium text-slate-700"
-          >
-            {t('auth.passwordLabel')}
-          </label>
-          <input
-            id="auth-password"
-            type="password"
-            required
-            minLength={6}
-            autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            placeholder={t('auth.passwordPlaceholder')}
-            className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-sky-600 focus:outline-none"
-          />
-        </div>
-
-        {mode === 'signup' && (
-          <fieldset>
-            <legend className="block text-sm font-medium text-slate-700">
-              {t('auth.roleLabel')}
-            </legend>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              {(['student', 'teacher'] as const).map((roleOption) => {
-                const isSelected = selectedRole === roleOption;
-                return (
-                  <label
-                    key={roleOption}
-                    className={[
-                      'flex min-h-11 cursor-pointer items-center justify-center rounded-lg border ps-3 pe-3 text-sm font-medium transition-colors focus-within:ring-2 focus-within:ring-sky-600',
-                      isSelected
-                        ? 'border-slate-900 bg-slate-900 text-white'
-                        : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
-                    ].join(' ')}
-                  >
-                    <input
-                      type="radio"
-                      name="role"
-                      value={roleOption}
-                      checked={isSelected}
-                      onChange={() => setSelectedRole(roleOption)}
-                      className="sr-only"
-                    />
-                    {t(`roles.${roleOption}`)}
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-        )}
-
-        <button
-          type="submit"
-          disabled={submitting || !isOnline}
-          className="min-h-11 w-full rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+        {/* Segmented sign in / register switch */}
+        <div
+          className="grid grid-cols-2 gap-1.5 rounded-xl border border-border bg-bg p-1"
+          role="tablist"
         >
-          {submitting
-            ? t('auth.submitting')
-            : mode === 'signin'
-              ? t('auth.signInButton')
-              : t('auth.registerButton')}
-        </button>
-      </form>
-    </section>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'signin'}
+            onClick={() => switchMode('signin')}
+            className={[
+              'min-h-11 rounded-lg ps-3 pe-3 text-sm font-bold transition-colors',
+              mode === 'signin'
+                ? 'bg-accent text-on-accent'
+                : 'text-muted hover:bg-raised hover:text-ink',
+            ].join(' ')}
+          >
+            {t('auth.signInTab')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'signup'}
+            onClick={() => switchMode('signup')}
+            className={[
+              'min-h-11 rounded-lg ps-3 pe-3 text-sm font-bold transition-colors',
+              mode === 'signup'
+                ? 'bg-accent text-on-accent'
+                : 'text-muted hover:bg-raised hover:text-ink',
+            ].join(' ')}
+          >
+            {t('auth.registerTab')}
+          </button>
+        </div>
+
+        {!isOnline && (
+          <Alert
+            variant="warning"
+            icon="wifi-off"
+            actions={
+              <ButtonLink to="/downloads" variant="primary" size="sm">
+                <Icon name="download" size={15} />
+                <span>{t('nav.downloads')}</span>
+              </ButtonLink>
+            }
+          >
+            {t('offline.needsInternetLogin')}
+          </Alert>
+        )}
+
+        {errorMessage && <Alert variant="danger">{errorMessage}</Alert>}
+
+        {infoMessage && <Alert variant="success">{infoMessage}</Alert>}
+
+        <form
+          noValidate
+          onSubmit={(event) => void handleSubmit(event)}
+          className="space-y-4"
+        >
+          {mode === 'signup' && (
+            <Field
+              label={t('auth.displayNameLabel')}
+              htmlFor="auth-display-name"
+              error={fieldErrors.displayName}
+            >
+              <Input
+                id="auth-display-name"
+                type="text"
+                required
+                autoComplete="name"
+                value={displayName}
+                invalid={Boolean(fieldErrors.displayName)}
+                onChange={(event) => {
+                  setDisplayName(event.target.value);
+                  if (fieldErrors.displayName) {
+                    setFieldErrors((prev) => ({
+                      ...prev,
+                      displayName: undefined,
+                    }));
+                  }
+                }}
+                placeholder={t('auth.displayNamePlaceholder')}
+              />
+            </Field>
+          )}
+
+          <Field
+            label={t('auth.emailLabel')}
+            htmlFor="auth-email"
+            error={fieldErrors.email}
+          >
+            <Input
+              id="auth-email"
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              invalid={Boolean(fieldErrors.email)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                if (fieldErrors.email) {
+                  setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                }
+              }}
+              placeholder={t('auth.emailPlaceholder')}
+            />
+          </Field>
+
+          <Field
+            label={t('auth.passwordLabel')}
+            htmlFor="auth-password"
+            error={fieldErrors.password}
+          >
+            <Input
+              id="auth-password"
+              type="password"
+              required
+              minLength={6}
+              autoComplete={
+                mode === 'signin' ? 'current-password' : 'new-password'
+              }
+              value={password}
+              invalid={Boolean(fieldErrors.password)}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                if (fieldErrors.password) {
+                  setFieldErrors((prev) => ({ ...prev, password: undefined }));
+                }
+              }}
+              placeholder={t('auth.passwordPlaceholder')}
+            />
+          </Field>
+
+          {/* Role selection as two big selectable cards */}
+          {mode === 'signup' && (
+            <fieldset className="space-y-2 pt-1">
+              <legend className="block text-sm font-semibold text-ink">
+                {t('auth.roleLabel')}
+              </legend>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {ROLE_CARDS.map((option) => {
+                  const isSelected = selectedRole === option.id;
+                  return (
+                    <label
+                      key={option.id}
+                      className={[
+                        'relative flex min-h-24 cursor-pointer flex-col justify-between gap-2 rounded-2xl border p-4 text-start transition-colors focus-within:ring-2 focus-within:ring-accent',
+                        isSelected
+                          ? 'border-accent bg-accent-soft text-ink'
+                          : 'border-border-strong bg-bg text-ink hover:bg-raised',
+                      ].join(' ')}
+                    >
+                      <input
+                        type="radio"
+                        name="role"
+                        value={option.id}
+                        checked={isSelected}
+                        onChange={() => setSelectedRole(option.id)}
+                        className="sr-only"
+                      />
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={[
+                            'flex h-9 w-9 items-center justify-center rounded-xl',
+                            isSelected
+                              ? 'bg-accent text-on-accent'
+                              : 'bg-raised text-muted',
+                          ].join(' ')}
+                        >
+                          <Icon name={option.icon} size={18} />
+                        </span>
+                        {isSelected && (
+                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-on-accent">
+                            <Icon name="check" size={14} />
+                          </span>
+                        )}
+                      </div>
+                      <div className="space-y-0.5">
+                        <span className="block text-sm font-bold text-ink">
+                          {t(`roles.${option.id}`)}
+                        </span>
+                        <span className="block text-xs leading-snug text-muted">
+                          {t(option.descKey)}
+                        </span>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
+
+          <div className="pt-2">
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              fullWidth
+              loading={submitting}
+              disabled={!isOnline}
+            >
+              {submitting
+                ? t('auth.submitting')
+                : mode === 'signin'
+                  ? t('auth.signInButton')
+                  : t('auth.registerButton')}
+            </Button>
+          </div>
+        </form>
+      </Card>
+    </div>
   );
 }
