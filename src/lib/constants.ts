@@ -31,6 +31,18 @@ export const TOPICS = [
 
 export type TopicId = (typeof TOPICS)[number];
 
+export const VIDEO_LICENSES = ['CC BY', 'CC BY-SA', 'CC0'] as const;
+
+export type VideoLicense = (typeof VIDEO_LICENSES)[number];
+
+export const SECONDARY_VIDEO_QUALITIES = ['240p', '360p'] as const;
+
+export type SecondaryVideoQuality = (typeof SECONDARY_VIDEO_QUALITIES)[number];
+
+export const MAX_VIDEO_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB per file
+
+export const MAX_THUMBNAIL_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB per thumbnail
+
 const languageMap = new Map(
   VIDEO_LANGUAGES.map((lang) => [lang.code, lang.nativeName]),
 );

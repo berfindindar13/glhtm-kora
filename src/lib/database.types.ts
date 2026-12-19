@@ -15,6 +15,13 @@ export type VideoQuality = '240p' | '360p' | '720p' | 'original';
 export interface PublicVideoQuality {
   quality: VideoQuality;
   size_bytes: number;
+  storage_path: string;
+}
+
+export interface ModerationChecklist {
+  accuracy: boolean;
+  copyright: boolean;
+  suitability: boolean;
 }
 
 export interface ProfileRow {
