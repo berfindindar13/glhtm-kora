@@ -4,6 +4,11 @@ import { formatBytes, getVideoLanguageLabel } from '../../lib/constants';
 import type { ModerationChecklist } from '../../lib/database.types';
 import { useAuth } from '../auth/useAuth';
 import {
+  isLikelyNetworkError,
+  reportNetworkOffline,
+  useOnlineStatus,
+} from '../offline/useOnlineStatus';
+import {
   createSignedModerationUrls,
   markVideoInReview,
   submitModerationDecision,
@@ -29,6 +34,7 @@ export function ReviewPanel({
 }: ReviewPanelProps) {
   const { t, i18n } = useTranslation();
   const { session } = useAuth();
+  const { isOnline } = useOnlineStatus();
 
   const [signedFiles, setSignedFiles] = useState<SignedVideoFile[]>([]);
   const [selectedQuality, setSelectedQuality] = useState<string>('');
@@ -131,6 +137,11 @@ export function ReviewPanel({
     if (!session?.user.id) return;
     setActionError(null);
 
+    if (!isOnline) {
+      setActionError(t('offline.needsInternetModerate'));
+      return;
+    }
+
     if (decision === 'approved' && !allChecklistChecked) {
       setActionError(t('moderation.checklistRequiredError'));
       return;
@@ -167,11 +178,16 @@ export function ReviewPanel({
 
       onDecisionComplete(updated, result.auditWarning);
     } catch (error) {
-      setActionError(
-        error instanceof Error
-          ? `${t('moderation.decisionError')} (${error.message})`
-          : t('moderation.decisionError'),
-      );
+      if (isLikelyNetworkError(error)) {
+        reportNetworkOffline();
+        setActionError(t('offline.needsInternetModerate'));
+      } else {
+        setActionError(
+          error instanceof Error
+            ? `${t('moderation.decisionError')} (${error.message})`
+            : t('moderation.decisionError'),
+        );
+      }
     } finally {
       setSubmitting(false);
     }
@@ -328,6 +344,15 @@ export function ReviewPanel({
             ))}
           </div>
 
+          {!isOnline && (
+            <div
+              role="alert"
+              className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950"
+            >
+              {t('offline.needsInternetModerate')}
+            </div>
+          )}
+
           {actionError && (
             <div
               role="alert"
@@ -340,7 +365,7 @@ export function ReviewPanel({
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
               type="button"
-              disabled={!allChecklistChecked || submitting}
+              disabled={!allChecklistChecked || submitting || !isOnline}
               onClick={() => void handleDecision('approved')}
               className="min-h-11 rounded-lg bg-emerald-700 ps-4 pe-4 text-sm font-medium text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
@@ -368,7 +393,7 @@ export function ReviewPanel({
             />
             <button
               type="button"
-              disabled={!rejectionReason.trim() || submitting}
+              disabled={!rejectionReason.trim() || submitting || !isOnline}
               onClick={() => void handleDecision('rejected')}
               className="min-h-11 rounded-lg bg-rose-700 ps-4 pe-4 text-sm font-medium text-white hover:bg-rose-800 disabled:cursor-not-allowed disabled:opacity-50"
             >

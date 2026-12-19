@@ -1,12 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { formatBytes, getVideoLanguageLabel } from '../../lib/constants';
 import type { PublicVideoQuality, PublicVideoRow } from '../../lib/database.types';
+import { BlobThumbnail } from '../offline/BlobThumbnail';
+import { useOnlineStatus } from '../offline/useOnlineStatus';
 import { getThumbnailPublicUrl } from './libraryService';
 
 interface VideoCardProps {
   video: PublicVideoRow;
+  isDownloaded?: boolean;
+  localThumbnailBlob?: Blob | null;
 }
 
 function getSmallestQuality(
@@ -18,17 +22,30 @@ function getSmallestQuality(
   qualities[0]);
 }
 
-export function VideoCard({ video }: VideoCardProps) {
+export function VideoCard({
+  video,
+  isDownloaded = false,
+  localThumbnailBlob = null,
+}: VideoCardProps) {
   const { t } = useTranslation();
+  const { isOnline } = useOnlineStatus();
   const [imgFailed, setImgFailed] = useState(false);
+
+  // Retry remote thumbnails automatically when connection returns.
+  useEffect(() => {
+    if (isOnline) {
+      setImgFailed(false);
+    }
+  }, [isOnline, video.thumbnail_path]);
 
   const smallest = getSmallestQuality(video.qualities);
   const languageLabel = getVideoLanguageLabel(video.language);
   const topicLabel = t(`topics.${video.topic}`, { defaultValue: video.topic });
 
-  const thumbnailUrl = !imgFailed
-    ? getThumbnailPublicUrl(video.thumbnail_path)
-    : null;
+  const remoteThumbnailUrl =
+    !localThumbnailBlob && isOnline && !imgFailed
+      ? getThumbnailPublicUrl(video.thumbnail_path)
+      : null;
 
   return (
     <Link
@@ -36,9 +53,15 @@ export function VideoCard({ video }: VideoCardProps) {
       className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-start shadow-xs transition-colors hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900"
     >
       <div className="relative aspect-video w-full bg-slate-100">
-        {thumbnailUrl ? (
+        {localThumbnailBlob ? (
+          <BlobThumbnail
+            blob={localThumbnailBlob}
+            alt={video.title}
+            fallbackLabel={video.language}
+          />
+        ) : remoteThumbnailUrl ? (
           <img
-            src={thumbnailUrl}
+            src={remoteThumbnailUrl}
             alt={video.title}
             loading="lazy"
             onError={() => setImgFailed(true)}
@@ -51,6 +74,13 @@ export function VideoCard({ video }: VideoCardProps) {
             </span>
           </div>
         )}
+
+        {isDownloaded && (
+          <span className="absolute top-2 start-2 rounded-md bg-emerald-700/95 ps-2 pe-2 py-0.5 text-xs font-medium text-white shadow-xs">
+            {t('offline.badgeDownloaded')}
+          </span>
+        )}
+
         <span className="absolute top-2 end-2 rounded-md bg-slate-900/85 ps-2 pe-2 py-0.5 text-xs font-medium text-white">
           {languageLabel}
         </span>

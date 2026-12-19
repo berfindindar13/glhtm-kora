@@ -5,6 +5,12 @@ import { getVideoLanguageLabel } from '../../lib/constants';
 import type { VideoStatus } from '../../lib/database.types';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import {
+  isLikelyNetworkError,
+  reportNetworkOffline,
+  reportNetworkOnline,
+  useOnlineStatus,
+} from '../offline/useOnlineStatus';
+import {
   fetchModerationQueue,
   fetchRecentlyReviewed,
   fetchVideoForModeration,
@@ -25,6 +31,7 @@ export function ModeratePage() {
   const { t, i18n } = useTranslation();
   const { id: routeVideoId } = useParams();
   const navigate = useNavigate();
+  const { isOnline } = useOnlineStatus();
 
   const [tab, setTab] = useState<ModerationTab>('queue');
   const [queue, setQueue] = useState<ModerationVideoItem[]>([]);
@@ -43,6 +50,12 @@ export function ModeratePage() {
       return;
     }
 
+    if (!isOnline) {
+      setLoading(false);
+      setErrorMessage(null);
+      return;
+    }
+
     setLoading(true);
     setErrorMessage(null);
 
@@ -51,16 +64,22 @@ export function ModeratePage() {
         fetchModerationQueue(),
         fetchRecentlyReviewed(),
       ]);
+      reportNetworkOnline();
       setQueue(queueItems);
       setReviewed(reviewedItems);
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : t('moderation.loadError'),
-      );
+      if (isLikelyNetworkError(error)) {
+        reportNetworkOffline();
+        setErrorMessage(null);
+      } else {
+        setErrorMessage(
+          error instanceof Error ? error.message : t('moderation.loadError'),
+        );
+      }
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, [isOnline, t]);
 
   useEffect(() => {
     void loadLists();
@@ -76,7 +95,13 @@ export function ModeratePage() {
   useEffect(() => {
     let cancelled = false;
 
-    if (!routeVideoId || selectedFromLists || loading || !isSupabaseConfigured) {
+    if (
+      !routeVideoId ||
+      selectedFromLists ||
+      loading ||
+      !isSupabaseConfigured ||
+      !isOnline
+    ) {
       setDirectVideo(null);
       return;
     }
@@ -98,7 +123,7 @@ export function ModeratePage() {
     return () => {
       cancelled = true;
     };
-  }, [routeVideoId, selectedFromLists, loading]);
+  }, [routeVideoId, selectedFromLists, loading, isOnline]);
 
   const activeVideo = selectedFromLists ?? directVideo;
 
@@ -143,6 +168,19 @@ export function ModeratePage() {
         </h1>
         <p className="mt-2 text-sm text-amber-900">
           {t('auth.notConfiguredBody')}
+        </p>
+      </section>
+    );
+  }
+
+  if (!isOnline && !activeVideo) {
+    return (
+      <section className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-start shadow-xs">
+        <h1 className="text-xl font-semibold text-amber-950">
+          {t('offline.needsInternetTitle')}
+        </h1>
+        <p className="mt-2 text-sm text-amber-900">
+          {t('offline.needsInternetModerate')}
         </p>
       </section>
     );
@@ -203,7 +241,7 @@ export function ModeratePage() {
 
         <button
           type="button"
-          disabled={loading}
+          disabled={loading || !isOnline}
           onClick={() => void loadLists()}
           className="min-h-10 rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
         >

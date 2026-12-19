@@ -1,42 +1,115 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { TOPICS, VIDEO_LANGUAGES } from '../../lib/constants';
 import type { PublicVideoRow } from '../../lib/database.types';
 import { isSupabaseConfigured } from '../../lib/supabase';
+import type { DownloadedVideoRecord } from '../offline/offlineDb';
+import {
+  listDownloadedVideos,
+  readLibraryCache,
+  saveLibraryCache,
+} from '../offline/offlineStorage';
+import {
+  isLikelyNetworkError,
+  reportNetworkOffline,
+  useOnlineStatus,
+} from '../offline/useOnlineStatus';
 import { fetchPublicVideos } from './libraryService';
 import { VideoCard } from './VideoCard';
 
 export function LibraryPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { isOnline } = useOnlineStatus();
 
   const [videos, setVideos] = useState<PublicVideoRow[]>([]);
-  const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
+  const [downloadsMap, setDownloadsMap] = useState<
+    Map<string, DownloadedVideoRecord>
+  >(() => new Map());
+  const [loading, setLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isFromCache, setIsFromCache] = useState(false);
+  const [cacheUpdatedAt, setCacheUpdatedAt] = useState<string | null>(null);
+  const [offlineEmpty, setOfflineEmpty] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLanguage, setSelectedLanguage] = useState('');
   const [selectedTopic, setSelectedTopic] = useState('');
 
+  const loadDownloads = useCallback(async () => {
+    try {
+      const records = await listDownloadedVideos();
+      setDownloadsMap(new Map(records.map((item) => [item.id, item])));
+    } catch {
+      // Ignore Dexie read failure when displaying online catalog.
+    }
+  }, []);
+
+  const applyCacheFallback = useCallback(async (): Promise<boolean> => {
+    const cached = await readLibraryCache();
+    if (cached && cached.videos.length > 0) {
+      setVideos(cached.videos);
+      setIsFromCache(true);
+      setCacheUpdatedAt(cached.fetched_at);
+      setErrorMessage(null);
+      setOfflineEmpty(false);
+      return true;
+    }
+    return false;
+  }, []);
+
   const fetchVideos = useCallback(async () => {
+    setLoading(true);
+    setErrorMessage(null);
+    setOfflineEmpty(false);
+
+    await loadDownloads();
+
     if (!isSupabaseConfigured) {
+      const usedCache = await applyCacheFallback();
+      if (!usedCache) {
+        setVideos([]);
+      }
       setLoading(false);
       return;
     }
 
-    setLoading(true);
-    setErrorMessage(null);
+    if (!isOnline) {
+      const usedCache = await applyCacheFallback();
+      if (!usedCache) {
+        setVideos([]);
+        setIsFromCache(false);
+        setCacheUpdatedAt(null);
+        setOfflineEmpty(true);
+      }
+      setLoading(false);
+      return;
+    }
 
     try {
       const normalized = await fetchPublicVideos();
       setVideos(normalized);
+      setIsFromCache(false);
+      setCacheUpdatedAt(null);
+      void saveLibraryCache(normalized);
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : t('library.errorTitle'),
-      );
+      if (isLikelyNetworkError(error)) {
+        reportNetworkOffline();
+      }
+      const usedCache = await applyCacheFallback();
+      if (!usedCache) {
+        if (isLikelyNetworkError(error)) {
+          setOfflineEmpty(true);
+        } else {
+          setErrorMessage(
+            error instanceof Error ? error.message : t('library.errorTitle'),
+          );
+        }
+      }
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, [applyCacheFallback, isOnline, loadDownloads, t]);
 
   useEffect(() => {
     void fetchVideos();
@@ -68,7 +141,16 @@ export function LibraryPage() {
     setSelectedTopic('');
   };
 
-  if (!isSupabaseConfigured) {
+  const formattedCacheTime = cacheUpdatedAt
+    ? new Date(cacheUpdatedAt).toLocaleString(i18n.language, {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : null;
+
+  if (!isSupabaseConfigured && !isFromCache) {
     return (
       <section className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-start shadow-xs">
         <h1 className="text-xl font-semibold text-amber-950">
@@ -89,6 +171,31 @@ export function LibraryPage() {
         </h1>
         <p className="mt-1 text-sm text-slate-600">{t('library.subtitle')}</p>
       </div>
+
+      {isFromCache && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 ps-4 pe-4 py-3 text-xs text-amber-950"
+        >
+          <div className="space-y-0.5">
+            <p className="font-semibold">{t('offline.cachedLibraryNotice')}</p>
+            {formattedCacheTime && (
+              <p className="text-amber-900">
+                {t('offline.lastUpdated', { time: formattedCacheTime })}
+              </p>
+            )}
+          </div>
+          {isOnline && (
+            <button
+              type="button"
+              onClick={() => void fetchVideos()}
+              className="min-h-9 rounded-lg border border-amber-300 bg-white ps-3 pe-3 text-xs font-medium text-amber-950 hover:bg-amber-100"
+            >
+              {t('library.retry')}
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -186,6 +293,32 @@ export function LibraryPage() {
         </div>
       )}
 
+      {!loading && offlineEmpty && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-start">
+          <h2 className="text-base font-semibold text-amber-950">
+            {t('offline.needsInternetTitle')}
+          </h2>
+          <p className="mt-1 text-sm text-amber-900">
+            {t('offline.libraryNoCacheBody')}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              to="/downloads"
+              className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-slate-800"
+            >
+              {t('nav.downloads')}
+            </Link>
+            <button
+              type="button"
+              onClick={() => void fetchVideos()}
+              className="min-h-11 rounded-lg border border-amber-300 bg-white ps-4 pe-4 text-sm font-medium text-amber-950 hover:bg-amber-100"
+            >
+              {t('library.retry')}
+            </button>
+          </div>
+        </div>
+      )}
+
       {!loading && errorMessage && (
         <div
           role="alert"
@@ -205,7 +338,7 @@ export function LibraryPage() {
         </div>
       )}
 
-      {!loading && !errorMessage && videos.length === 0 && (
+      {!loading && !errorMessage && !offlineEmpty && videos.length === 0 && (
         <div className="rounded-xl border border-slate-200 bg-white p-6 text-start shadow-xs">
           <h2 className="text-base font-semibold text-slate-900">
             {t('library.emptyTitle')}
@@ -218,6 +351,7 @@ export function LibraryPage() {
 
       {!loading &&
         !errorMessage &&
+        !offlineEmpty &&
         videos.length > 0 &&
         filteredVideos.length === 0 && (
           <div className="rounded-xl border border-slate-200 bg-white p-6 text-start shadow-xs">
@@ -237,13 +371,24 @@ export function LibraryPage() {
           </div>
         )}
 
-      {!loading && !errorMessage && filteredVideos.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {filteredVideos.map((video) => (
-            <VideoCard key={video.id} video={video} />
-          ))}
-        </div>
-      )}
+      {!loading &&
+        !errorMessage &&
+        !offlineEmpty &&
+        filteredVideos.length > 0 && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {filteredVideos.map((video) => {
+              const downloaded = downloadsMap.get(video.id);
+              return (
+                <VideoCard
+                  key={video.id}
+                  video={video}
+                  isDownloaded={Boolean(downloaded)}
+                  localThumbnailBlob={downloaded?.thumbnail ?? null}
+                />
+              );
+            })}
+          </div>
+        )}
     </section>
   );
 }

@@ -6,6 +6,12 @@ import type { VideoStatus } from '../../lib/database.types';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { useAuth } from '../auth/useAuth';
 import {
+  isLikelyNetworkError,
+  reportNetworkOffline,
+  reportNetworkOnline,
+  useOnlineStatus,
+} from '../offline/useOnlineStatus';
+import {
   deleteMyVideo,
   fetchMyVideos,
   type TeacherVideoItem,
@@ -21,6 +27,7 @@ const STATUS_STYLES: Record<VideoStatus, string> = {
 export function MyVideosPage() {
   const { t, i18n } = useTranslation();
   const { session } = useAuth();
+  const { isOnline } = useOnlineStatus();
 
   const [videos, setVideos] = useState<TeacherVideoItem[]>([]);
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
@@ -36,20 +43,32 @@ export function MyVideosPage() {
       return;
     }
 
+    if (!isOnline) {
+      setLoading(false);
+      setErrorMessage(null);
+      return;
+    }
+
     setLoading(true);
     setErrorMessage(null);
 
     try {
       const items = await fetchMyVideos(teacherId);
+      reportNetworkOnline();
       setVideos(items);
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error ? error.message : t('myVideos.errorTitle'),
-      );
+      if (isLikelyNetworkError(error)) {
+        reportNetworkOffline();
+        setErrorMessage(null);
+      } else {
+        setErrorMessage(
+          error instanceof Error ? error.message : t('myVideos.errorTitle'),
+        );
+      }
     } finally {
       setLoading(false);
     }
-  }, [teacherId, t]);
+  }, [isOnline, teacherId, t]);
 
   useEffect(() => {
     void loadVideos();
@@ -105,6 +124,18 @@ export function MyVideosPage() {
         </Link>
       </div>
 
+      {!isOnline && (
+        <div
+          role="alert"
+          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-start text-sm text-amber-950"
+        >
+          <p className="font-semibold">{t('offline.needsInternetTitle')}</p>
+          <p className="mt-1 text-xs text-amber-900">
+            {t('offline.needsInternetBody')}
+          </p>
+        </div>
+      )}
+
       {errorMessage && (
         <div
           role="alert"
@@ -135,7 +166,7 @@ export function MyVideosPage() {
         </div>
       )}
 
-      {!loading && videos.length === 0 && !errorMessage && (
+      {!loading && isOnline && videos.length === 0 && !errorMessage && (
         <div className="rounded-xl border border-slate-200 bg-white p-6 text-start shadow-xs">
           <h2 className="text-base font-semibold text-slate-900">
             {t('myVideos.emptyTitle')}

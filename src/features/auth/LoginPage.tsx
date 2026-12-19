@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
 import type { UserRole } from '../../lib/database.types';
+import { useOnlineStatus } from '../offline/useOnlineStatus';
 import type { SignUpRole } from './authContext';
 import type { LoginRedirectState } from './RequireRole';
 import { useAuth } from './useAuth';
@@ -18,6 +19,7 @@ export function LoginPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
+  const { isOnline } = useOnlineStatus();
   const {
     session,
     profile,
@@ -58,6 +60,12 @@ export function LoginPage() {
     event.preventDefault();
     setErrorMessage(null);
     setInfoMessage(null);
+
+    if (!isOnline) {
+      setErrorMessage(t('offline.needsInternetLogin'));
+      return;
+    }
+
     setSubmitting(true);
 
     if (mode === 'signin') {
@@ -68,7 +76,9 @@ export function LoginPage() {
         setErrorMessage(
           result.error === 'SUPABASE_NOT_CONFIGURED'
             ? t('auth.notConfiguredBody')
-            : result.error,
+            : result.error === 'OFFLINE'
+              ? t('offline.needsInternetLogin')
+              : result.error,
         );
         return;
       }
@@ -94,7 +104,9 @@ export function LoginPage() {
       setErrorMessage(
         result.error === 'SUPABASE_NOT_CONFIGURED'
           ? t('auth.notConfiguredBody')
-          : result.error,
+          : result.error === 'OFFLINE'
+            ? t('offline.needsInternetLogin')
+            : result.error,
       );
       return;
     }
@@ -221,6 +233,15 @@ export function LoginPage() {
           : t('auth.registerSubtitle')}
       </p>
 
+      {!isOnline && (
+        <p
+          role="alert"
+          className="mt-3 rounded-lg border border-amber-200 bg-amber-50 ps-3 pe-3 py-2 text-xs text-amber-950"
+        >
+          {t('offline.needsInternetLogin')}
+        </p>
+      )}
+
       {errorMessage && (
         <p
           role="alert"
@@ -333,8 +354,8 @@ export function LoginPage() {
 
         <button
           type="submit"
-          disabled={submitting}
-          className="min-h-11 w-full rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+          disabled={submitting || !isOnline}
+          className="min-h-11 w-full rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {submitting
             ? t('auth.submitting')

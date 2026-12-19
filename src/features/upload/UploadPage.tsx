@@ -16,6 +16,11 @@ import {
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { useAuth } from '../auth/useAuth';
 import {
+  isLikelyNetworkError,
+  reportNetworkOffline,
+  useOnlineStatus,
+} from '../offline/useOnlineStatus';
+import {
   uploadLesson,
   type UploadProgressState,
 } from './uploadService';
@@ -31,6 +36,7 @@ function isValidImageFile(file: File): boolean {
 export function UploadPage() {
   const { t } = useTranslation();
   const { session } = useAuth();
+  const { isOnline } = useOnlineStatus();
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -118,6 +124,11 @@ export function UploadPage() {
     setUploadError(null);
     setSubmittedTitle(null);
 
+    if (!isOnline) {
+      setUploadError(t('offline.needsInternetUpload'));
+      return;
+    }
+
     const err = validate();
     if (err) {
       setValidationError(err);
@@ -156,12 +167,17 @@ export function UploadPage() {
       setSubmittedTitle(currentTitle);
       resetForm();
     } catch (error) {
-      const detail = error instanceof Error ? error.message : '';
-      setUploadError(
-        detail
-          ? `${t('upload.errors.uploadFailed')} (${detail})`
-          : t('upload.errors.uploadFailed'),
-      );
+      if (isLikelyNetworkError(error)) {
+        reportNetworkOffline();
+        setUploadError(t('offline.needsInternetUpload'));
+      } else {
+        const detail = error instanceof Error ? error.message : '';
+        setUploadError(
+          detail
+            ? `${t('upload.errors.uploadFailed')} (${detail})`
+            : t('upload.errors.uploadFailed'),
+        );
+      }
     } finally {
       setUploading(false);
       setProgress(null);
@@ -184,6 +200,18 @@ export function UploadPage() {
           {t('nav.myVideos')}
         </Link>
       </div>
+
+      {!isOnline && (
+        <div
+          role="alert"
+          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-start text-sm text-amber-950"
+        >
+          <p className="font-semibold">{t('offline.needsInternetTitle')}</p>
+          <p className="mt-1 text-xs text-amber-900">
+            {t('offline.needsInternetUpload')}
+          </p>
+        </div>
+      )}
 
       {submittedTitle && (
         <div
@@ -497,8 +525,8 @@ export function UploadPage() {
 
         <button
           type="submit"
-          disabled={uploading}
-          className="min-h-11 w-full rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60 sm:w-auto"
+          disabled={uploading || !isOnline}
+          className="min-h-11 w-full rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           {uploading ? t('upload.submitting') : t('upload.submitButton')}
         </button>
