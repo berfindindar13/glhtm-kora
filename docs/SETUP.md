@@ -11,14 +11,13 @@ VITE_SUPABASE_ANON_KEY=<your-anon-public-key>
 
 Never commit `.env.local` (it is already listed in `.gitignore`).
 
-## 2. Run the Initial SQL Migration
+## 2. Run the SQL Migrations (in Order)
 
 1. Open your Supabase dashboard and go to **SQL Editor**.
-2. Click **New query**.
-3. Copy the full contents of [`supabase/migrations/0001_init.sql`](../supabase/migrations/0001_init.sql) and paste it into the editor.
-4. Click **Run**.
-
-This creates all enums, tables (`profiles`, `videos`, `video_files`, `moderation_reviews`), the `handle_new_user` signup trigger, the `public_videos` view, RLS policies, indexes, and the `videos` / `thumbnails` storage buckets.
+2. Click **New query** and run the migration files **in order**:
+   - [`supabase/migrations/0001_init.sql`](../supabase/migrations/0001_init.sql) — enums, tables (`profiles`, `videos`, `video_files`, `moderation_reviews`), `handle_new_user` signup trigger, `public_videos` view, RLS policies, indexes, and storage buckets.
+   - [`supabase/migrations/0002_fixes.sql`](../supabase/migrations/0002_fixes.sql) — tightened `video_files` insert policy, delete/storage policies for teachers and moderators, and `storage_path` in `public_videos.qualities`.
+   - [`supabase/migrations/0003_grants.sql`](../supabase/migrations/0003_grants.sql) — explicit schema and table `GRANT`s for `anon` and `authenticated` API roles (required on new Supabase projects to avoid `42501 permission denied for table` errors).
 
 ## 3. Storage Limits (Supabase Free Tier)
 

@@ -73,3 +73,13 @@
   - Offline downloads & sync queue (`src/features/offline/`).
 - **Known issues:**
   - Users created before `0001_init.sql` (without a `public.profiles` row) see `auth.profileNotReady` until their profile row is created in Supabase.
+
+
+## 2026-12-19 — Explicit API Role Grants Migration (`0003_grants.sql`)
+- **Done:**
+  - Added `supabase/migrations/0003_grants.sql` with explicit schema and table grants for `anon` and `authenticated` roles (fixing PostgreSQL `42501 permission denied for table` on new Supabase projects).
+  - Updated `docs/SETUP.md` (run `0001`, `0002`, `0003` in order) and recorded ADR-010 in `docs/DECISIONS.md`.
+- **Remains:**
+  - Offline downloads & sync queue (`src/features/offline/`).
+- **Known issues:**
+  - None.
