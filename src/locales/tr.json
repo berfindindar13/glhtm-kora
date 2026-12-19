@@ -107,7 +107,10 @@
     "noMatchesTitle": "Eşleşen ders bulunamadı",
     "noMatchesSubtitle": "Farklı bir başlık, dil veya konu filtresi deneyin.",
     "byTeacher": "Öğretmen: {{name}}",
-    "noFileYet": "Boyut bilgisi yok"
+    "noFileYet": "Boyut bilgisi yok",
+    "moreLanguages": "Diğer diller",
+    "resultsCount": "{{count}} ders",
+    "clearSearchAriaLabel": "Aramayı temizle"
   },
   "topics": {
     "math": "Matematik",

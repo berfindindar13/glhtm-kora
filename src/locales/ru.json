@@ -107,7 +107,10 @@
     "noMatchesTitle": "Подходящих уроков не найдено",
     "noMatchesSubtitle": "Попробуйте изменить название, язык или тему.",
     "byTeacher": "Учитель: {{name}}",
-    "noFileYet": "Размер недоступен"
+    "noFileYet": "Размер недоступен",
+    "moreLanguages": "Другие языки",
+    "resultsCount": "{{count}} уроков",
+    "clearSearchAriaLabel": "Очистить поиск"
   },
   "topics": {
     "math": "Математика",

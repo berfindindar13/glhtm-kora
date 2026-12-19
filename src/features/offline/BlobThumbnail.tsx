@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 interface BlobThumbnailProps {
   blob: Blob | null;
   alt: string;
   fallbackLabel: string;
+  fallback?: ReactNode;
   className?: string;
 }
 
@@ -11,6 +12,7 @@ export function BlobThumbnail({
   blob,
   alt,
   fallbackLabel,
+  fallback,
   className = 'h-full w-full object-cover',
 }: BlobThumbnailProps) {
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
@@ -31,6 +33,9 @@ export function BlobThumbnail({
   }, [blob]);
 
   if (!objectUrl || failed) {
+    if (fallback) {
+      return <>{fallback}</>;
+    }
     return (
       <div className="flex h-full w-full items-center justify-center bg-slate-100 text-slate-400">
         <span className="text-xs font-semibold uppercase tracking-wide">

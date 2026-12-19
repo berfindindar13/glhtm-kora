@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import {
+  Alert,
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  EmptyState,
+  Icon,
+  SectionLabel,
+  Skeleton,
+} from '../../components/ui';
 import { TOPICS, VIDEO_LANGUAGES } from '../../lib/constants';
 import type { PublicVideoRow } from '../../lib/database.types';
 import { isSupabaseConfigured } from '../../lib/supabase';
@@ -17,6 +27,14 @@ import {
 } from '../offline/useOnlineStatus';
 import { fetchPublicVideos } from './libraryService';
 import { VideoCard } from './VideoCard';
+
+const CORE_LANGUAGE_CODES = new Set(['ku', 'tr', 'ar', 'en', 'ru']);
+const CORE_VIDEO_LANGUAGES = VIDEO_LANGUAGES.filter((l) =>
+  CORE_LANGUAGE_CODES.has(l.code),
+);
+const EXTRA_VIDEO_LANGUAGES = VIDEO_LANGUAGES.filter(
+  (l) => !CORE_LANGUAGE_CODES.has(l.code),
+);
 
 export function LibraryPage() {
   const { t, i18n } = useTranslation();
@@ -134,6 +152,9 @@ export function LibraryPage() {
     searchQuery.trim() || selectedLanguage || selectedTopic,
   );
 
+  const isExtraLanguageSelected =
+    Boolean(selectedLanguage) && !CORE_LANGUAGE_CODES.has(selectedLanguage);
+
   const clearFilters = () => {
     setSearchQuery('');
     setSelectedLanguage('');
@@ -151,238 +172,323 @@ export function LibraryPage() {
 
   if (!isSupabaseConfigured && !isFromCache) {
     return (
-      <section className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-start shadow-xs">
-        <h1 className="text-xl font-semibold text-amber-950">
-          {t('routes.libraryTitle')}
-        </h1>
-        <p className="mt-2 text-sm text-amber-900">
-          {t('auth.notConfiguredBody')}
-        </p>
-      </section>
+      <Alert variant="warning" title={t('routes.libraryTitle')}>
+        {t('auth.notConfiguredBody')}
+      </Alert>
     );
   }
 
   return (
-    <section className="space-y-4 text-start">
-      <div>
-        <h1 className="text-xl font-semibold text-slate-900">
-          {t('routes.libraryTitle')}
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">{t('library.subtitle')}</p>
-      </div>
-
-      {isFromCache && (
-        <div
-          role="status"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 ps-4 pe-4 py-3 text-xs text-amber-950"
-        >
-          <div className="space-y-0.5">
-            <p className="font-semibold">{t('offline.cachedLibraryNotice')}</p>
-            {formattedCacheTime && (
-              <p className="text-amber-900">
-                {t('offline.lastUpdated', { time: formattedCacheTime })}
-              </p>
-            )}
-          </div>
-          {isOnline && (
-            <button
-              type="button"
-              onClick={() => void fetchVideos()}
-              className="min-h-11 rounded-lg border border-amber-300 bg-white ps-3 pe-3 text-xs font-medium text-amber-950 hover:bg-amber-100"
-            >
-              {t('library.retry')}
-            </button>
-          )}
-        </div>
-      )}
-
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="sm:col-span-1">
-            <label
-              htmlFor="library-search"
-              className="block text-xs font-medium text-slate-600"
-            >
-              {t('library.searchLabel')}
-            </label>
-            <input
-              id="library-search"
-              type="search"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder={t('library.searchPlaceholder')}
-              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-sky-600 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="library-language"
-              className="block text-xs font-medium text-slate-600"
-            >
-              {t('library.languageFilterLabel')}
-            </label>
-            <select
-              id="library-language"
-              value={selectedLanguage}
-              onChange={(event) => setSelectedLanguage(event.target.value)}
-              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-sky-600 focus:outline-none"
-            >
-              <option value="">{t('library.allLanguages')}</option>
-              {VIDEO_LANGUAGES.map((lang) => (
-                <option key={lang.code} value={lang.code}>
-                  {lang.nativeName}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="library-topic"
-              className="block text-xs font-medium text-slate-600"
-            >
-              {t('library.topicFilterLabel')}
-            </label>
-            <select
-              id="library-topic"
-              value={selectedTopic}
-              onChange={(event) => setSelectedTopic(event.target.value)}
-              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-sky-600 focus:outline-none"
-            >
-              <option value="">{t('library.allTopics')}</option>
-              {TOPICS.map((topic) => (
-                <option key={topic} value={topic}>
-                  {t(`topics.${topic}`)}
-                </option>
-              ))}
-            </select>
-          </div>
+    <section className="space-y-6 text-start">
+      {/* Page header */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="space-y-1.5">
+          <SectionLabel>{t('app.name')}</SectionLabel>
+          <h1 className="heading-page text-ink">{t('routes.libraryTitle')}</h1>
+          <p className="text-sm text-muted sm:text-base">
+            {t('library.subtitle')}
+          </p>
         </div>
 
-        {hasActiveFilters && (
-          <div className="mt-3 flex justify-end">
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="min-h-11 rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-xs font-medium text-slate-800 hover:bg-slate-50"
-            >
-              {t('library.clearFilters')}
-            </button>
-          </div>
+        {!loading && !errorMessage && !offlineEmpty && videos.length > 0 && (
+          <Badge variant="neutral">
+            {t('library.resultsCount', { count: filteredVideos.length })}
+          </Badge>
         )}
       </div>
 
+      {/* Offline cache banner */}
+      {isFromCache && (
+        <Alert
+          variant="warning"
+          icon="clock"
+          title={t('offline.cachedLibraryNotice')}
+          actions={
+            isOnline ? (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => void fetchVideos()}
+              >
+                {t('library.retry')}
+              </Button>
+            ) : undefined
+          }
+        >
+          {formattedCacheTime
+            ? t('offline.lastUpdated', { time: formattedCacheTime })
+            : undefined}
+        </Alert>
+      )}
+
+      {/* Sticky search + scrollable filter chips (uses --header-h, solid opaque bg) */}
+      <div className="sticky top-[var(--header-h)] z-30 -mx-4 border-y border-border bg-bg px-4 py-3 sm:-mx-6 sm:px-6">
+        <div className="space-y-3">
+          {/* Search input row */}
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <label htmlFor="library-search" className="sr-only">
+                {t('library.searchLabel')}
+              </label>
+              <Icon
+                name="search"
+                size={17}
+                className="pointer-events-none absolute top-1/2 start-3.5 -translate-y-1/2 text-muted"
+              />
+              <input
+                id="library-search"
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder={t('library.searchPlaceholder')}
+                className="block min-h-11 w-full rounded-xl border border-border-strong bg-surface ps-10 pe-10 text-sm text-ink placeholder:text-muted/80 focus:border-accent focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label={t('library.clearSearchAriaLabel')}
+                  className="absolute top-1/2 end-1 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted hover:bg-raised hover:text-ink"
+                >
+                  <Icon name="x" size={16} />
+                </button>
+              )}
+            </div>
+
+            {hasActiveFilters && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={clearFilters}
+                className="shrink-0"
+              >
+                <Icon name="x" size={14} />
+                <span className="hidden sm:inline">
+                  {t('library.clearFilters')}
+                </span>
+              </Button>
+            )}
+          </div>
+
+          {/* Language filter chips + extra languages select */}
+          <div
+            role="group"
+            aria-label={t('library.languageFilterLabel')}
+            className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5"
+          >
+            <button
+              type="button"
+              aria-pressed={selectedLanguage === ''}
+              onClick={() => setSelectedLanguage('')}
+              className={[
+                'min-h-11 shrink-0 rounded-full border ps-3.5 pe-3.5 text-xs font-semibold transition-colors',
+                selectedLanguage === ''
+                  ? 'border-transparent bg-accent text-on-accent font-bold'
+                  : 'border-border bg-surface text-ink hover:border-border-strong hover:bg-raised',
+              ].join(' ')}
+            >
+              {t('library.allLanguages')}
+            </button>
+
+            {CORE_VIDEO_LANGUAGES.map((lang) => {
+              const active = selectedLanguage === lang.code;
+              return (
+                <button
+                  key={lang.code}
+                  type="button"
+                  lang={lang.code}
+                  aria-pressed={active}
+                  onClick={() =>
+                    setSelectedLanguage(active ? '' : lang.code)
+                  }
+                  className={[
+                    'min-h-11 shrink-0 rounded-full border ps-3.5 pe-3.5 text-xs font-semibold transition-colors',
+                    active
+                      ? 'border-transparent bg-accent text-on-accent font-bold'
+                      : 'border-border bg-surface text-ink hover:border-border-strong hover:bg-raised',
+                  ].join(' ')}
+                >
+                  {lang.nativeName}
+                </button>
+              );
+            })}
+
+            {EXTRA_VIDEO_LANGUAGES.length > 0 && (
+              <div className="relative shrink-0">
+                <select
+                  aria-label={t('library.moreLanguages')}
+                  value={isExtraLanguageSelected ? selectedLanguage : ''}
+                  onChange={(event) => setSelectedLanguage(event.target.value)}
+                  className={[
+                    'min-h-11 appearance-none rounded-full border ps-3.5 pe-8 text-xs font-semibold transition-colors',
+                    isExtraLanguageSelected
+                      ? 'border-transparent bg-accent text-on-accent font-bold'
+                      : 'border-border bg-surface text-muted hover:border-border-strong hover:text-ink',
+                  ].join(' ')}
+                >
+                  <option value="">{t('library.moreLanguages')}</option>
+                  {EXTRA_VIDEO_LANGUAGES.map((lang) => (
+                    <option key={lang.code} value={lang.code} lang={lang.code}>
+                      {lang.nativeName}
+                    </option>
+                  ))}
+                </select>
+                <Icon
+                  name="chevron-down"
+                  size={14}
+                  className="pointer-events-none absolute top-1/2 end-2.5 -translate-y-1/2 opacity-80"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Topic filter chips */}
+          <div
+            role="group"
+            aria-label={t('library.topicFilterLabel')}
+            className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5"
+          >
+            <button
+              type="button"
+              aria-pressed={selectedTopic === ''}
+              onClick={() => setSelectedTopic('')}
+              className={[
+                'min-h-11 shrink-0 rounded-full border ps-3.5 pe-3.5 text-xs font-semibold transition-colors',
+                selectedTopic === ''
+                  ? 'border-accent-border bg-accent-soft text-accent'
+                  : 'border-border bg-surface text-muted hover:border-border-strong hover:text-ink',
+              ].join(' ')}
+            >
+              {t('library.allTopics')}
+            </button>
+
+            {TOPICS.map((topic) => {
+              const active = selectedTopic === topic;
+              return (
+                <button
+                  key={topic}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedTopic(active ? '' : topic)}
+                  className={[
+                    'min-h-11 shrink-0 rounded-full border ps-3.5 pe-3.5 text-xs font-semibold transition-colors',
+                    active
+                      ? 'border-accent-border bg-accent-soft text-accent'
+                      : 'border-border bg-surface text-muted hover:border-border-strong hover:text-ink',
+                  ].join(' ')}
+                >
+                  {t(`topics.${topic}`)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Loading skeleton grid */}
       {loading && (
         <div
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
           aria-busy="true"
           aria-label={t('library.loading')}
         >
-          {[0, 1, 2, 3].map((idx) => (
-            <div
-              key={idx}
-              className="overflow-hidden rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
-            >
-              <div className="aspect-video w-full animate-pulse rounded-lg bg-slate-200" />
-              <div className="mt-3 h-4 w-3/4 animate-pulse rounded bg-slate-200" />
-              <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-slate-100" />
-            </div>
+          {[0, 1, 2, 3, 4, 5].map((idx) => (
+            <Card key={idx} padding="none" className="overflow-hidden">
+              <Skeleton className="aspect-video w-full rounded-none" />
+              <div className="space-y-3 p-4">
+                <Skeleton className="h-5 w-4/5" />
+                <Skeleton className="h-3.5 w-1/2" />
+                <div className="flex items-center justify-between pt-2">
+                  <Skeleton className="h-6 w-24 rounded-full" />
+                  <Skeleton className="h-4 w-20" />
+                </div>
+              </div>
+            </Card>
           ))}
         </div>
       )}
 
+      {/* Offline with no cache */}
       {!loading && offlineEmpty && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-start">
-          <h2 className="text-base font-semibold text-amber-950">
-            {t('offline.needsInternetTitle')}
-          </h2>
-          <p className="mt-1 text-sm text-amber-900">
-            {t('offline.libraryNoCacheBody')}
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Link
-              to="/downloads"
-              className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-slate-800"
-            >
-              {t('nav.downloads')}
-            </Link>
-            <button
-              type="button"
-              onClick={() => void fetchVideos()}
-              className="min-h-11 rounded-lg border border-amber-300 bg-white ps-4 pe-4 text-sm font-medium text-amber-950 hover:bg-amber-100"
-            >
-              {t('library.retry')}
-            </button>
-          </div>
-        </div>
+        <EmptyState
+          icon="wifi-off"
+          title={t('offline.needsInternetTitle')}
+          description={t('offline.libraryNoCacheBody')}
+          actions={
+            <>
+              <ButtonLink to="/downloads" variant="primary" size="md">
+                <Icon name="download" size={16} />
+                <span>{t('nav.downloads')}</span>
+              </ButtonLink>
+              <Button
+                variant="secondary"
+                size="md"
+                onClick={() => void fetchVideos()}
+              >
+                {t('library.retry')}
+              </Button>
+            </>
+          }
+        />
       )}
 
+      {/* Error */}
       {!loading && errorMessage && (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 p-5 text-start"
+        <Alert
+          variant="danger"
+          title={t('library.errorTitle')}
+          actions={
+            <>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => void fetchVideos()}
+              >
+                {t('library.retry')}
+              </Button>
+              <ButtonLink to="/downloads" variant="secondary" size="sm">
+                {t('nav.downloads')}
+              </ButtonLink>
+            </>
+          }
         >
-          <h2 className="text-base font-semibold text-rose-900">
-            {t('library.errorTitle')}
-          </h2>
-          <p className="mt-1 text-sm text-rose-800">{errorMessage}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => void fetchVideos()}
-              className="min-h-11 rounded-lg bg-rose-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-rose-800"
-            >
-              {t('library.retry')}
-            </button>
-            <Link
-              to="/downloads"
-              className="inline-flex min-h-11 items-center rounded-lg border border-rose-300 bg-white ps-4 pe-4 text-sm font-medium text-rose-900 hover:bg-rose-100"
-            >
-              {t('nav.downloads')}
-            </Link>
-          </div>
-        </div>
+          {errorMessage}
+        </Alert>
       )}
 
+      {/* Empty catalog */}
       {!loading && !errorMessage && !offlineEmpty && videos.length === 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 text-start shadow-xs">
-          <h2 className="text-base font-semibold text-slate-900">
-            {t('library.emptyTitle')}
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            {t('library.emptySubtitle')}
-          </p>
-        </div>
+        <EmptyState
+          icon="library"
+          title={t('library.emptyTitle')}
+          description={t('library.emptySubtitle')}
+        />
       )}
 
+      {/* No filter matches */}
       {!loading &&
         !errorMessage &&
         !offlineEmpty &&
         videos.length > 0 &&
         filteredVideos.length === 0 && (
-          <div className="rounded-xl border border-slate-200 bg-white p-6 text-start shadow-xs">
-            <h2 className="text-base font-semibold text-slate-900">
-              {t('library.noMatchesTitle')}
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              {t('library.noMatchesSubtitle')}
-            </p>
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="mt-3 min-h-11 rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-slate-800"
-            >
-              {t('library.clearFilters')}
-            </button>
-          </div>
+          <EmptyState
+            icon="search"
+            title={t('library.noMatchesTitle')}
+            description={t('library.noMatchesSubtitle')}
+            actions={
+              <Button variant="primary" size="md" onClick={clearFilters}>
+                {t('library.clearFilters')}
+              </Button>
+            }
+          />
         )}
 
+      {/* Responsive video grid */}
       {!loading &&
         !errorMessage &&
         !offlineEmpty &&
         filteredVideos.length > 0 && (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filteredVideos.map((video) => {
               const downloaded = downloadsMap.get(video.id);
               return (

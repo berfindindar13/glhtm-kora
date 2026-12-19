@@ -107,7 +107,10 @@
     "noMatchesTitle": "No matching lessons",
     "noMatchesSubtitle": "Try a different title, language, or topic filter.",
     "byTeacher": "By {{name}}",
-    "noFileYet": "Size unavailable"
+    "noFileYet": "Size unavailable",
+    "moreLanguages": "More languages",
+    "resultsCount": "{{count}} lessons",
+    "clearSearchAriaLabel": "Clear search"
   },
   "topics": {
     "math": "Mathematics",

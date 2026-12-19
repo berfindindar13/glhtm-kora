@@ -107,7 +107,10 @@
     "noMatchesTitle": "Tu ders nehat dîtin",
     "noMatchesSubtitle": "Sernav, ziman an mijareke din biceribîne.",
     "byTeacher": "Mamoste: {{name}}",
-    "noFileYet": "Mezinahî tune ye"
+    "noFileYet": "Mezinahî tune ye",
+    "moreLanguages": "Zimanên din",
+    "resultsCount": "{{count}} ders",
+    "clearSearchAriaLabel": "Lêgerînê paqij bike"
   },
   "topics": {
     "math": "Matematîk",

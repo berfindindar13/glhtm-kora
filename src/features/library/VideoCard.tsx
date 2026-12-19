@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { Badge, Icon } from '../../components/ui';
 import { formatBytes, getVideoLanguageLabel } from '../../lib/constants';
 import type { PublicVideoQuality, PublicVideoRow } from '../../lib/database.types';
 import { BlobThumbnail } from '../offline/BlobThumbnail';
 import { useOnlineStatus } from '../offline/useOnlineStatus';
 import { getThumbnailPublicUrl } from './libraryService';
+import { getTitleGradient } from './titleGradient';
 
 interface VideoCardProps {
   video: PublicVideoRow;
@@ -47,17 +49,32 @@ export function VideoCard({
       ? getThumbnailPublicUrl(video.thumbnail_path)
       : null;
 
+  const gradientFallback = (
+    <div
+      style={{ background: getTitleGradient(video.title) }}
+      className="relative flex h-full w-full items-center justify-center overflow-hidden p-4"
+    >
+      <div
+        aria-hidden="true"
+        className="flex h-12 w-12 items-center justify-center rounded-full border border-[#f5c400]/40 bg-[#111113]/75 text-[#f5c400] transition-transform duration-150 group-hover:scale-105"
+      >
+        <Icon name="play" size={18} className="ms-0.5" />
+      </div>
+    </div>
+  );
+
   return (
     <Link
       to={`/watch/${video.id}`}
-      className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-start shadow-xs transition-colors hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900"
+      className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface text-start transition-colors hover:border-accent-border active:scale-[0.99]"
     >
-      <div className="relative aspect-video w-full bg-slate-100">
+      <div className="relative aspect-video w-full overflow-hidden bg-raised">
         {localThumbnailBlob ? (
           <BlobThumbnail
             blob={localThumbnailBlob}
             alt={video.title}
             fallbackLabel={video.language}
+            fallback={gradientFallback}
           />
         ) : remoteThumbnailUrl ? (
           <img
@@ -68,39 +85,45 @@ export function VideoCard({
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-slate-100 text-slate-600">
-            <span className="text-xs font-semibold uppercase tracking-wide">
-              {video.language}
-            </span>
-          </div>
+          gradientFallback
         )}
 
         {isDownloaded && (
-          <span className="absolute top-2 start-2 rounded-md bg-emerald-700/95 ps-2 pe-2 py-0.5 text-xs font-medium text-white shadow-xs">
-            {t('offline.badgeDownloaded')}
-          </span>
+          <Badge
+            variant="accent"
+            className="absolute top-2.5 start-2.5 shadow-sm"
+          >
+            <Icon name="check" size={12} />
+            <span>{t('offline.badgeDownloaded')}</span>
+          </Badge>
         )}
 
-        <span className="absolute top-2 end-2 rounded-md bg-slate-900/85 ps-2 pe-2 py-0.5 text-xs font-medium text-white">
+        <Badge
+          variant="overlay"
+          className="absolute top-2.5 end-2.5"
+        >
           {languageLabel}
-        </span>
+        </Badge>
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
-        <h2 className="line-clamp-2 text-base font-semibold text-slate-900 group-hover:underline">
-          {video.title}
-        </h2>
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <div className="space-y-1.5">
+          <h2 className="line-clamp-2 text-base font-bold leading-snug text-ink group-hover:text-accent">
+            {video.title}
+          </h2>
 
-        <p className="mt-1 truncate text-xs text-slate-600">
-          {t('library.byTeacher', { name: video.teacher_name })}
-        </p>
+          <p className="flex items-center gap-1.5 truncate text-xs text-muted">
+            <Icon name="user" size={13} className="shrink-0" />
+            <span className="truncate">
+              {t('library.byTeacher', { name: video.teacher_name })}
+            </span>
+          </p>
+        </div>
 
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
-          <span className="inline-flex items-center rounded-full bg-slate-100 ps-2.5 pe-2.5 py-0.5 text-xs font-medium text-slate-700">
-            {topicLabel}
-          </span>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+          <Badge variant="neutral">{topicLabel}</Badge>
 
-          <span className="text-xs font-medium text-slate-600">
+          <span className="text-xs font-semibold text-muted">
             {smallest
               ? `${smallest.quality} · ${formatBytes(smallest.size_bytes)}`
               : t('library.noFileYet')}

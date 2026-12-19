@@ -107,7 +107,10 @@
     "noMatchesTitle": "لا توجد دروس مطابقة",
     "noMatchesSubtitle": "جرّب عنوانًا أو لغةً أو موضوعًا آخر.",
     "byTeacher": "بواسطة {{name}}",
-    "noFileYet": "الحجم غير متوفر"
+    "noFileYet": "الحجم غير متوفر",
+    "moreLanguages": "لغات أخرى",
+    "resultsCount": "{{count}} دروس",
+    "clearSearchAriaLabel": "مسح البحث"
   },
   "topics": {
     "math": "الرياضيات",
