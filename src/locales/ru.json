@@ -247,6 +247,10 @@
     "deleteAndRedownload": "Удалить и скачать заново",
     "redownloading": "Запуск скачивания...",
     "licenseLabel": "Лицензия",
+    "downloadCardKicker": "Офлайн-доступ",
+    "downloadCardHint": "Сохраните этот урок на устройство, чтобы смотреть его позже без интернета.",
+    "moreLessonsKicker": "Продолжайте учиться",
+    "moreLessonsTitle": "Другие уроки",
     "downloadErrors": {
       "offline": "Вы не в сети. Подключитесь к интернету, чтобы скачать этот урок.",
       "insufficientSpace": "На устройстве недостаточно свободного места для сохранения видео.",

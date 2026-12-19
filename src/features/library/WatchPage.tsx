@@ -1,6 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
+import {
+  Alert,
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  EmptyState,
+  Icon,
+  ProgressBar,
+  SectionLabel,
+  Skeleton,
+} from '../../components/ui';
 import { formatBytes, getVideoLanguageLabel } from '../../lib/constants';
 import type { PublicVideoRow, VideoQuality } from '../../lib/database.types';
 import { isSupabaseConfigured } from '../../lib/supabase';
@@ -11,10 +23,13 @@ import {
   useDownloadTask,
   type DownloadTaskState,
 } from '../offline/downloadService';
+import type { DownloadedVideoRecord } from '../offline/offlineDb';
 import {
   deleteDownloadedVideo,
   getDownloadedVideoWithBlob,
   getPlaybackProgress,
+  listDownloadedVideos,
+  readLibraryCache,
   savePlaybackProgress,
   type DownloadedVideoWithBlob,
 } from '../offline/offlineStorage';
@@ -28,6 +43,7 @@ import {
   fetchPublicVideoById,
   getThumbnailPublicUrl,
 } from './libraryService';
+import { VideoCard } from './VideoCard';
 
 function formatTime(seconds: number): string {
   const safe = Math.max(0, Math.floor(seconds));
@@ -70,6 +86,12 @@ export function WatchPage() {
   const [redownloadError, setRedownloadError] = useState<string | null>(null);
   const [resumedAtSeconds, setResumedAtSeconds] = useState<number | null>(null);
 
+  // Read-only cached library & downloaded records for "More lessons" strip (zero new queries).
+  const [cachedLibrary, setCachedLibrary] = useState<PublicVideoRow[]>([]);
+  const [downloadsMap, setDownloadsMap] = useState<
+    Map<string, DownloadedVideoRecord>
+  >(() => new Map());
+
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const savedProgressRef = useRef<number>(0);
   const appliedResumeSrcRef = useRef<string | null>(null);
@@ -78,15 +100,32 @@ export function WatchPage() {
   const latestSecondsRef = useRef<number>(0);
   const activeVideoIdRef = useRef<string | undefined>(id);
 
+  // Fully reset lesson state, playback refs, and localCopy (which revokes previous object URLs) on id change.
   useEffect(() => {
     activeVideoIdRef.current = id;
+    savedProgressRef.current = 0;
     appliedResumeSrcRef.current = null;
     lastSavedAtRef.current = 0;
     lastSavedSecondsRef.current = -1;
     latestSecondsRef.current = 0;
+
+    setLocalCopy(null);
+    setOnlineVideo(null);
+    setSelectedQuality('');
+    setSignedUrl(null);
+    setLoadingUrl(false);
+    setUrlError(null);
+    setLoading(true);
+    setNotFound(false);
+    setOfflineNotDownloaded(false);
+    setErrorMessage(null);
     setResumedAtSeconds(null);
     setLocalPlaybackFailed(false);
     setRedownloadError(null);
+
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0 });
+    }
   }, [id]);
 
   // Create and cleanly revoke object URLs for local video Blob & thumbnail Blob.
@@ -131,8 +170,31 @@ export function WatchPage() {
     };
   }, [id]);
 
+  // Read cached library & downloaded map from IndexedDB only for "More lessons".
+  useEffect(() => {
+    let cancelled = false;
+    const loadCachedStrip = async () => {
+      try {
+        const [cached, downloaded] = await Promise.all([
+          readLibraryCache(),
+          listDownloadedVideos(),
+        ]);
+        if (cancelled) return;
+        setCachedLibrary(cached?.videos ?? []);
+        setDownloadsMap(new Map(downloaded.map((item) => [item.id, item])));
+      } catch {
+        // Non-fatal: strip simply stays hidden if IndexedDB is unavailable.
+      }
+    };
+    void loadCachedStrip();
+    return () => {
+      cancelled = true;
+    };
+  }, [id, localCopy]);
+
   const loadVideo = useCallback(async () => {
-    if (!id) {
+    const targetId = id;
+    if (!targetId) {
       setLoading(false);
       setNotFound(true);
       return;
@@ -146,9 +208,11 @@ export function WatchPage() {
     // 1. Always check local IndexedDB FIRST. Never call Supabase if downloaded.
     try {
       const [local, savedPos] = await Promise.all([
-        getDownloadedVideoWithBlob(id),
-        getPlaybackProgress(id),
+        getDownloadedVideoWithBlob(targetId),
+        getPlaybackProgress(targetId),
       ]);
+
+      if (activeVideoIdRef.current !== targetId) return;
 
       savedProgressRef.current = savedPos;
 
@@ -164,17 +228,20 @@ export function WatchPage() {
 
       setLocalCopy(null);
     } catch {
+      if (activeVideoIdRef.current !== targetId) return;
       setLocalCopy(null);
     }
 
     // 2. Not downloaded locally -> require Supabase configuration + online status.
     if (!isSupabaseConfigured) {
+      if (activeVideoIdRef.current !== targetId) return;
       setOnlineVideo(null);
       setLoading(false);
       return;
     }
 
     if (!isOnline) {
+      if (activeVideoIdRef.current !== targetId) return;
       setOnlineVideo(null);
       setOfflineNotDownloaded(true);
       setLoading(false);
@@ -182,7 +249,9 @@ export function WatchPage() {
     }
 
     try {
-      const row = await fetchPublicVideoById(id);
+      const row = await fetchPublicVideoById(targetId);
+      if (activeVideoIdRef.current !== targetId) return;
+
       if (!row) {
         setOnlineVideo(null);
         setNotFound(true);
@@ -195,6 +264,7 @@ export function WatchPage() {
           : (row.qualities[0]?.quality ?? ''),
       );
     } catch (error) {
+      if (activeVideoIdRef.current !== targetId) return;
       console.error('Failed to load lesson:', error);
       if (isLikelyNetworkError(error)) {
         reportNetworkOffline();
@@ -203,7 +273,9 @@ export function WatchPage() {
         setErrorMessage(t('watch.loadErrorBody'));
       }
     } finally {
-      setLoading(false);
+      if (activeVideoIdRef.current === targetId) {
+        setLoading(false);
+      }
     }
   }, [id, isOnline, t]);
 
@@ -227,7 +299,7 @@ export function WatchPage() {
         await savePlaybackProgress(id, latestSecondsRef.current);
       }
       const local = await getDownloadedVideoWithBlob(id);
-      if (!cancelled && local) {
+      if (!cancelled && activeVideoIdRef.current === id && local) {
         setLocalCopy(local);
         setOnlineVideo(null);
         setSignedUrl(null);
@@ -250,7 +322,8 @@ export function WatchPage() {
 
   // Request signed playback URL ONLY when there is no local copy.
   const loadPlaybackUrl = useCallback(async () => {
-    if (localCopy || !activeQuality || !isOnline) {
+    const targetId = id;
+    if (localCopy || !activeQuality || !isOnline || !targetId) {
       setSignedUrl(null);
       setLoadingUrl(false);
       return;
@@ -264,8 +337,10 @@ export function WatchPage() {
         activeQuality.storage_path,
         3600,
       );
+      if (activeVideoIdRef.current !== targetId) return;
       setSignedUrl(url);
     } catch (error) {
+      if (activeVideoIdRef.current !== targetId) return;
       console.error('Failed to load playback URL:', error);
       setSignedUrl(null);
       if (isLikelyNetworkError(error)) {
@@ -275,9 +350,11 @@ export function WatchPage() {
         setUrlError(t('watch.playbackError'));
       }
     } finally {
-      setLoadingUrl(false);
+      if (activeVideoIdRef.current === targetId) {
+        setLoadingUrl(false);
+      }
     }
-  }, [localCopy, activeQuality, isOnline, t]);
+  }, [id, localCopy, activeQuality, isOnline, t]);
 
   useEffect(() => {
     void loadPlaybackUrl();
@@ -379,6 +456,7 @@ export function WatchPage() {
       setLocalPlaybackFailed(false);
 
       const freshVideo = await fetchPublicVideoById(id);
+      if (activeVideoIdRef.current !== id) return;
       if (!freshVideo || freshVideo.qualities.length === 0) {
         setNotFound(!freshVideo);
         return;
@@ -392,6 +470,7 @@ export function WatchPage() {
       setSelectedQuality(targetQuality.quality);
       void startVideoDownload(freshVideo, targetQuality);
     } catch (error) {
+      if (activeVideoIdRef.current !== id) return;
       console.error('Failed to re-download lesson:', error);
       if (isLikelyNetworkError(error)) {
         reportNetworkOffline();
@@ -400,7 +479,9 @@ export function WatchPage() {
         setRedownloadError(t('watch.downloadErrors.failed'));
       }
     } finally {
-      setRedownloading(false);
+      if (activeVideoIdRef.current === id) {
+        setRedownloading(false);
+      }
     }
   };
 
@@ -426,92 +507,6 @@ export function WatchPage() {
     return t('watch.downloadErrors.failed');
   };
 
-  if (loading) {
-    return (
-      <section className="space-y-4 text-start" aria-busy="true">
-        <div className="aspect-video w-full animate-pulse rounded-xl bg-slate-200" />
-        <div className="h-6 w-2/3 animate-pulse rounded bg-slate-200" />
-        <div className="h-4 w-1/2 animate-pulse rounded bg-slate-100" />
-      </section>
-    );
-  }
-
-  // Only show unconfigured warning when there is also no local offline copy.
-  if (!localCopy && !isSupabaseConfigured) {
-    return (
-      <section className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-start shadow-xs">
-        <h1 className="text-xl font-semibold text-amber-950">
-          {t('routes.watchTitle')}
-        </h1>
-        <p className="mt-2 text-sm text-amber-900">
-          {t('auth.notConfiguredBody')}
-        </p>
-      </section>
-    );
-  }
-
-  if (!localCopy && offlineNotDownloaded) {
-    return (
-      <section className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-start shadow-xs">
-        <h1 className="text-lg font-semibold text-amber-950">
-          {t('offline.needsInternetTitle')}
-        </h1>
-        <p className="mt-1 text-sm text-amber-900">
-          {t('offline.watchNotDownloadedBody')}
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Link
-            to="/downloads"
-            className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-slate-800"
-          >
-            {t('nav.downloads')}
-          </Link>
-          <Link
-            to="/library"
-            className="inline-flex min-h-11 items-center rounded-lg border border-amber-300 bg-white ps-4 pe-4 text-sm font-medium text-amber-950 hover:bg-amber-100"
-          >
-            {t('watch.backToLibrary')}
-          </Link>
-        </div>
-      </section>
-    );
-  }
-
-  if (!localCopy && errorMessage) {
-    return (
-      <section
-        role="alert"
-        className="rounded-xl border border-rose-200 bg-rose-50 p-5 text-start"
-      >
-        <h1 className="text-base font-semibold text-rose-900">
-          {t('watch.loadErrorTitle')}
-        </h1>
-        <p className="mt-1 text-sm text-rose-800">{errorMessage}</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => void loadVideo()}
-            className="min-h-11 rounded-lg bg-rose-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-rose-800"
-          >
-            {t('library.retry')}
-          </button>
-          <Link
-            to="/library"
-            className="inline-flex min-h-11 items-center rounded-lg border border-rose-300 bg-white ps-4 pe-4 text-sm font-medium text-rose-900 hover:bg-rose-100"
-          >
-            {t('watch.backToLibrary')}
-          </Link>
-          <Link
-            to="/downloads"
-            className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white ps-4 pe-4 text-sm font-medium text-slate-800 hover:bg-slate-50"
-          >
-            {t('nav.downloads')}
-          </Link>
-        </div>
-      </section>
-    );
-  }
-
   const displayMeta = localCopy
     ? {
         title: localCopy.record.title,
@@ -523,22 +518,119 @@ export function WatchPage() {
       }
     : onlineVideo;
 
+  const currentTopic = displayMeta?.topic ?? null;
+  const currentLanguage = displayMeta?.language ?? null;
+
+  const moreLessons = useMemo(() => {
+    if (!id || cachedLibrary.length === 0) return [];
+    const others = cachedLibrary.filter((v) => v.id !== id);
+    if (!currentTopic && !currentLanguage) return others.slice(0, 4);
+
+    // Prioritize lessons sharing topic or language while keeping order deterministic.
+    const scored = [...others].sort((a, b) => {
+      const scoreA =
+        (a.topic === currentTopic ? 2 : 0) +
+        (a.language === currentLanguage ? 1 : 0);
+      const scoreB =
+        (b.topic === currentTopic ? 2 : 0) +
+        (b.language === currentLanguage ? 1 : 0);
+      return scoreB - scoreA;
+    });
+    return scored.slice(0, 4);
+  }, [cachedLibrary, id, currentTopic, currentLanguage]);
+
+  if (loading) {
+    return (
+      <section className="space-y-5 text-start" aria-busy="true">
+        <Skeleton className="h-6 w-40" />
+        <Skeleton className="aspect-video w-full rounded-2xl" />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="space-y-3 lg:col-span-7">
+            <Skeleton className="h-8 w-3/4" />
+            <div className="flex gap-2">
+              <Skeleton className="h-6 w-24 rounded-full" />
+              <Skeleton className="h-6 w-20 rounded-full" />
+            </div>
+            <Skeleton className="h-20 w-full" />
+          </div>
+          <div className="lg:col-span-5">
+            <Skeleton className="h-44 w-full rounded-2xl" />
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // Only show unconfigured warning when there is also no local offline copy.
+  if (!localCopy && !isSupabaseConfigured) {
+    return (
+      <Alert variant="warning" title={t('routes.watchTitle')}>
+        {t('auth.notConfiguredBody')}
+      </Alert>
+    );
+  }
+
+  if (!localCopy && offlineNotDownloaded) {
+    return (
+      <EmptyState
+        icon="wifi-off"
+        title={t('offline.needsInternetTitle')}
+        description={t('offline.watchNotDownloadedBody')}
+        actions={
+          <>
+            <ButtonLink to="/downloads" variant="primary" size="md">
+              <Icon name="download" size={16} />
+              <span>{t('nav.downloads')}</span>
+            </ButtonLink>
+            <ButtonLink to="/library" variant="secondary" size="md">
+              {t('watch.backToLibrary')}
+            </ButtonLink>
+          </>
+        }
+      />
+    );
+  }
+
+  if (!localCopy && errorMessage) {
+    return (
+      <Alert
+        variant="danger"
+        title={t('watch.loadErrorTitle')}
+        actions={
+          <>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => void loadVideo()}
+            >
+              {t('library.retry')}
+            </Button>
+            <ButtonLink to="/library" variant="secondary" size="sm">
+              {t('watch.backToLibrary')}
+            </ButtonLink>
+            <ButtonLink to="/downloads" variant="ghost" size="sm">
+              {t('nav.downloads')}
+            </ButtonLink>
+          </>
+        }
+      >
+        {errorMessage}
+      </Alert>
+    );
+  }
+
   if (notFound || !displayMeta) {
     return (
-      <section className="rounded-xl border border-slate-200 bg-white p-6 text-start shadow-xs">
-        <h1 className="text-lg font-semibold text-slate-900">
-          {t('watch.notFoundTitle')}
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          {t('watch.notFoundBody')}
-        </p>
-        <Link
-          to="/library"
-          className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-slate-800"
-        >
-          {t('watch.backToLibrary')}
-        </Link>
-      </section>
+      <EmptyState
+        icon="library"
+        title={t('watch.notFoundTitle')}
+        description={t('watch.notFoundBody')}
+        actions={
+          <ButtonLink to="/library" variant="primary" size="md">
+            {t('watch.backToLibrary')}
+          </ButtonLink>
+        }
+      />
     );
   }
 
@@ -552,59 +644,72 @@ export function WatchPage() {
     downloadTask?.status === 'downloading' || downloadTask?.status === 'saving';
 
   return (
-    <section className="space-y-4 text-start">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <section className="space-y-8 text-start">
+      {/* Top breadcrumb & offline status */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to={localCopy && !isOnline ? '/downloads' : '/library'}
-          className="inline-flex min-h-11 items-center text-sm font-medium text-slate-700 hover:text-slate-900"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl text-sm font-semibold text-muted transition-colors hover:text-ink"
         >
-          {localCopy && !isOnline
-            ? t('watch.backToDownloads')
-            : t('watch.backToLibrary')}
+          <Icon name="arrow-start" size={17} className="rtl:scale-x-[-1]" />
+          <span>
+            {localCopy && !isOnline
+              ? t('watch.backToDownloads')
+              : t('watch.backToLibrary')}
+          </span>
         </Link>
 
         {localCopy && (
-          <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 ps-3 pe-3 py-1 text-xs font-semibold text-emerald-900">
-            {t('watch.offlineCopyBadge')}
-          </span>
+          <Badge variant="success">
+            <Icon name="check-circle" size={14} />
+            <span>{t('watch.offlineCopyBadge')}</span>
+          </Badge>
         )}
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-        <div className="aspect-video w-full bg-slate-950">
+      {/* Large cinematic player area */}
+      <div className="overflow-hidden rounded-2xl border border-border bg-black">
+        <div className="aspect-video w-full bg-black">
           {localCopy ? (
             localPlaybackFailed ? (
-              <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-4 text-center">
-                <p className="max-w-md text-sm text-rose-200">
+              <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-5 text-center">
+                <Icon
+                  name="alert-triangle"
+                  size={28}
+                  className="text-danger-ink"
+                />
+                <p className="max-w-md text-sm font-medium text-[#f5f5f4]">
                   {t('watch.localPlaybackError')}
                 </p>
                 {redownloadError && (
-                  <p className="text-xs text-amber-200">{redownloadError}</p>
+                  <p className="text-xs text-warning-ink">{redownloadError}</p>
                 )}
                 {!isOnline && (
-                  <p className="text-xs text-slate-300">
+                  <p className="text-xs text-[#b4b4bb]">
                     {t('watch.redownloadNeedsInternet')}
                   </p>
                 )}
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  <button
-                    type="button"
-                    disabled={!isOnline || !isSupabaseConfigured || redownloading}
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    disabled={!isOnline || !isSupabaseConfigured}
+                    loading={redownloading}
                     onClick={() => void handleDeleteAndRedownload()}
-                    className="min-h-11 rounded-lg bg-white ps-4 pe-4 text-xs font-semibold text-slate-900 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {redownloading
                       ? t('watch.redownloading')
                       : t('watch.deleteAndRedownload')}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={deletingDownload}
+                  </Button>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    loading={deletingDownload}
                     onClick={() => void handleDeleteLocalCopy()}
-                    className="min-h-11 rounded-lg border border-rose-300 bg-rose-950/60 ps-4 pe-4 text-xs font-medium text-rose-100 hover:bg-rose-900/80 disabled:opacity-50"
                   >
-                    {t('watch.deleteDownload')}
-                  </button>
+                    <Icon name="trash" size={15} />
+                    <span>{t('watch.deleteDownload')}</span>
+                  </Button>
                 </div>
               </div>
             ) : localVideoUrl ? (
@@ -624,33 +729,33 @@ export function WatchPage() {
                 className="h-full w-full"
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center text-sm text-slate-300">
+              <div className="flex h-full w-full items-center justify-center text-sm text-[#b4b4bb]">
                 {t('watch.loadingVideo')}
               </div>
             )
           ) : (
             <>
               {loadingUrl && (
-                <div className="flex h-full w-full items-center justify-center text-sm text-slate-300">
+                <div className="flex h-full w-full items-center justify-center text-sm text-[#b4b4bb]">
                   {t('watch.loadingVideo')}
                 </div>
               )}
 
               {!loadingUrl && urlError && (
-                <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-4 text-center">
-                  <p className="text-sm text-rose-200">{urlError}</p>
-                  <button
-                    type="button"
+                <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-5 text-center">
+                  <p className="max-w-md text-sm text-danger-ink">{urlError}</p>
+                  <Button
+                    variant="primary"
+                    size="sm"
                     onClick={() => void loadPlaybackUrl()}
-                    className="min-h-11 rounded-lg bg-white ps-4 pe-4 text-xs font-semibold text-slate-900 hover:bg-slate-100"
                   >
                     {t('library.retry')}
-                  </button>
+                  </Button>
                 </div>
               )}
 
               {!loadingUrl && !urlError && !signedUrl && (
-                <div className="flex h-full w-full items-center justify-center p-4 text-center text-sm text-slate-300">
+                <div className="flex h-full w-full items-center justify-center p-5 text-center text-sm text-[#b4b4bb]">
                   {!isOnline
                     ? t('offline.needsInternetBody')
                     : t('watch.noFileAvailable')}
@@ -678,148 +783,246 @@ export function WatchPage() {
         </div>
 
         {resumedAtSeconds !== null && (
-          <div className="border-t border-slate-200 bg-slate-50 ps-4 pe-4 py-1.5 text-xs text-slate-600">
-            {t('watch.resumedFrom', { time: formatTime(resumedAtSeconds) })}
+          <div className="flex items-center gap-2 border-t border-border bg-surface px-4 py-2 text-xs font-medium text-muted">
+            <Icon name="clock" size={14} className="text-accent" />
+            <span>
+              {t('watch.resumedFrom', { time: formatTime(resumedAtSeconds) })}
+            </span>
           </div>
         )}
+      </div>
 
-        {/* Download & quality controls bar */}
-        {localCopy ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-emerald-50/60 ps-4 pe-4 py-3">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-emerald-950">
-              <span className="font-semibold">{t('watch.downloadedLabel')}</span>
-              <span className="rounded-md bg-white/80 ps-2 pe-2 py-0.5 font-medium text-emerald-900 border border-emerald-200">
-                {localCopy.record.quality} ·{' '}
-                {formatBytes(localCopy.record.size_bytes)}
-              </span>
+      {/* Lesson info + Prominent Download for Offline card */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        {/* Main info column */}
+        <div className="space-y-5 lg:col-span-7">
+          <div className="space-y-3">
+            <h1 className="heading-page text-ink">{displayMeta.title}</h1>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="neutral">
+                <Icon name="user" size={13} />
+                <span>
+                  {t('library.byTeacher', { name: displayMeta.teacher_name })}
+                </span>
+              </Badge>
+              <Badge variant="neutral">
+                <Icon name="globe" size={13} />
+                <span>{getVideoLanguageLabel(displayMeta.language)}</span>
+              </Badge>
+              <Badge variant="accent">
+                {t(`topics.${displayMeta.topic}`, {
+                  defaultValue: displayMeta.topic,
+                })}
+              </Badge>
+              <Badge variant="neutral">
+                {t('watch.licenseLabel')}: {displayMeta.license}
+              </Badge>
             </div>
-
-            <button
-              type="button"
-              disabled={deletingDownload}
-              onClick={() => void handleDeleteLocalCopy()}
-              className="min-h-11 rounded-lg border border-rose-300 bg-white ps-3.5 pe-3.5 text-xs font-medium text-rose-800 hover:bg-rose-50 disabled:opacity-60"
-            >
-              {deletingDownload
-                ? t('watch.deletingDownload')
-                : t('watch.deleteDownload')}
-            </button>
-          </div>
-        ) : (
-          onlineVideo &&
-          onlineVideo.qualities.length > 0 && (
-            <div className="space-y-3 border-t border-slate-200 bg-slate-50 ps-4 pe-4 py-3">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-medium text-slate-600">
-                    {t('watch.qualityLabel')}:
-                  </span>
-                  {onlineVideo.qualities.map((item) => {
-                    const isSelected = item.quality === activeQuality?.quality;
-                    return (
-                      <button
-                        key={item.quality}
-                        type="button"
-                        disabled={isDownloading}
-                        onClick={() => setSelectedQuality(item.quality)}
-                        className={[
-                          'min-h-11 rounded-lg ps-3 pe-3 text-xs font-medium transition-colors disabled:opacity-60',
-                          isSelected
-                            ? 'bg-slate-900 text-white'
-                            : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100',
-                        ].join(' ')}
-                      >
-                        {item.quality} · {formatBytes(item.size_bytes)}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {!isDownloading && activeQuality && (
-                  <button
-                    type="button"
-                    disabled={!isOnline}
-                    onClick={handleStartDownload}
-                    className="min-h-11 rounded-lg bg-slate-900 ps-4 pe-4 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {t('watch.downloadOffline')} ({activeQuality.quality} ·{' '}
-                    {formatBytes(activeQuality.size_bytes)})
-                  </button>
-                )}
-              </div>
-
-              {isDownloading && downloadTask && (
-                <div className="space-y-2" aria-live="polite">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-700">
-                    <span>
-                      {downloadTask.status === 'saving'
-                        ? t('watch.savingOffline')
-                        : t('watch.downloadingProgress', {
-                            loaded: formatBytes(downloadTask.loaded),
-                            total: formatBytes(downloadTask.total),
-                            percent: downloadTask.percent,
-                          })}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => id && cancelVideoDownload(id)}
-                      className="min-h-11 rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-xs font-medium text-slate-800 hover:bg-slate-100"
-                    >
-                      {t('watch.cancelDownload')}
-                    </button>
-                  </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
-                    <div
-                      className="h-full rounded-full bg-slate-900 transition-all duration-150"
-                      style={{ width: `${downloadTask.percent}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {downloadTask &&
-                (downloadTask.status === 'error' ||
-                  downloadTask.status === 'cancelled') && (
-                  <p
-                    role="alert"
-                    className="rounded-lg border border-rose-200 bg-rose-50 ps-3 pe-3 py-2 text-xs text-rose-900"
-                  >
-                    {renderDownloadError(downloadTask)}
-                  </p>
-                )}
-            </div>
-          )
-        )}
-
-        <div className="space-y-3 p-5">
-          <h1 className="text-xl font-semibold text-slate-900">
-            {displayMeta.title}
-          </h1>
-
-          <div className="flex flex-wrap gap-2 text-xs">
-            <span className="rounded-full bg-slate-100 ps-2.5 pe-2.5 py-1 font-medium text-slate-800">
-              {t('library.byTeacher', { name: displayMeta.teacher_name })}
-            </span>
-            <span className="rounded-full bg-slate-100 ps-2.5 pe-2.5 py-1 font-medium text-slate-800">
-              {getVideoLanguageLabel(displayMeta.language)}
-            </span>
-            <span className="rounded-full bg-slate-100 ps-2.5 pe-2.5 py-1 font-medium text-slate-800">
-              {t(`topics.${displayMeta.topic}`, {
-                defaultValue: displayMeta.topic,
-              })}
-            </span>
-            <span className="rounded-full bg-slate-100 ps-2.5 pe-2.5 py-1 font-medium text-slate-800">
-              {t('watch.licenseLabel')}: {displayMeta.license}
-            </span>
           </div>
 
           {displayMeta.description && (
-            <p className="whitespace-pre-line pt-1 text-sm leading-relaxed text-slate-700">
-              {displayMeta.description}
-            </p>
+            <Card padding="md">
+              <p className="max-w-[65ch] whitespace-pre-line text-sm leading-relaxed text-ink/90 sm:text-base">
+                {displayMeta.description}
+              </p>
+            </Card>
+          )}
+        </div>
+
+        {/* Prominent "Download for offline" card */}
+        <div className="lg:col-span-5">
+          {localCopy ? (
+            <Card variant="raised" padding="md" className="space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <SectionLabel>{t('watch.downloadCardKicker')}</SectionLabel>
+                  <h2 className="text-base font-bold text-ink">
+                    {t('watch.downloadedLabel')}
+                  </h2>
+                </div>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-success-border bg-success-bg text-success-ink">
+                  <Icon name="check-circle" size={20} />
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="success">
+                  {localCopy.record.quality} ·{' '}
+                  {formatBytes(localCopy.record.size_bytes)}
+                </Badge>
+              </div>
+
+              <Button
+                variant="danger"
+                size="md"
+                fullWidth
+                loading={deletingDownload}
+                onClick={() => void handleDeleteLocalCopy()}
+              >
+                <Icon name="trash" size={16} />
+                <span>
+                  {deletingDownload
+                    ? t('watch.deletingDownload')
+                    : t('watch.deleteDownload')}
+                </span>
+              </Button>
+            </Card>
+          ) : (
+            onlineVideo &&
+            onlineVideo.qualities.length > 0 && (
+              <Card variant="accent" padding="md" className="space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <SectionLabel>{t('watch.downloadCardKicker')}</SectionLabel>
+                    <h2 className="text-base font-bold text-ink">
+                      {t('watch.downloadOffline')}
+                    </h2>
+                    <p className="text-xs leading-relaxed text-muted">
+                      {t('watch.downloadCardHint')}
+                    </p>
+                  </div>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent-border bg-accent-soft text-accent">
+                    <Icon name="download" size={20} />
+                  </span>
+                </div>
+
+                {/* Quality choices as segmented control */}
+                <div className="space-y-2">
+                  <span className="block text-xs font-semibold text-muted">
+                    {t('watch.qualityLabel')}
+                  </span>
+                  <div
+                    role="radiogroup"
+                    aria-label={t('watch.qualityLabel')}
+                    className="grid gap-1.5 rounded-xl border border-border bg-bg p-1"
+                    style={{
+                      gridTemplateColumns: `repeat(${Math.min(onlineVideo.qualities.length, 3)}, minmax(0, 1fr))`,
+                    }}
+                  >
+                    {onlineVideo.qualities.map((item) => {
+                      const isSelected =
+                        item.quality === activeQuality?.quality;
+                      return (
+                        <button
+                          key={item.quality}
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          disabled={isDownloading}
+                          onClick={() => setSelectedQuality(item.quality)}
+                          className={[
+                            'flex min-h-11 flex-col items-center justify-center rounded-lg px-2 py-1.5 text-center transition-colors disabled:opacity-60',
+                            isSelected
+                              ? 'bg-accent text-on-accent font-bold'
+                              : 'text-ink hover:bg-raised',
+                          ].join(' ')}
+                        >
+                          <span className="text-xs font-bold leading-tight">
+                            {item.quality}
+                          </span>
+                          <span
+                            className={[
+                              'text-[11px] leading-tight',
+                              isSelected ? 'text-on-accent/80' : 'text-muted',
+                            ].join(' ')}
+                          >
+                            {formatBytes(item.size_bytes)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {!isDownloading && activeQuality && (
+                  <Button
+                    variant="primary"
+                    size="md"
+                    fullWidth
+                    disabled={!isOnline}
+                    onClick={handleStartDownload}
+                  >
+                    <Icon name="download" size={17} />
+                    <span>
+                      {t('watch.downloadOffline')} ({activeQuality.quality} ·{' '}
+                      {formatBytes(activeQuality.size_bytes)})
+                    </span>
+                  </Button>
+                )}
+
+                {isDownloading && downloadTask && (
+                  <div className="space-y-3" aria-live="polite">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-ink">
+                      <span>
+                        {downloadTask.status === 'saving'
+                          ? t('watch.savingOffline')
+                          : t('watch.downloadingProgress', {
+                              loaded: formatBytes(downloadTask.loaded),
+                              total: formatBytes(downloadTask.total),
+                              percent: downloadTask.percent,
+                            })}
+                      </span>
+                    </div>
+
+                    <ProgressBar
+                      value={downloadTask.percent}
+                      label={t('watch.downloadOffline')}
+                    />
+
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      fullWidth
+                      onClick={() => id && cancelVideoDownload(id)}
+                    >
+                      <Icon name="x" size={15} />
+                      <span>{t('watch.cancelDownload')}</span>
+                    </Button>
+                  </div>
+                )}
+
+                {downloadTask &&
+                  (downloadTask.status === 'error' ||
+                    downloadTask.status === 'cancelled') && (
+                    <Alert variant="danger">
+                      {renderDownloadError(downloadTask)}
+                    </Alert>
+                  )}
+              </Card>
+            )
           )}
         </div>
       </div>
+
+      {/* More lessons strip — read-only from cached library */}
+      {moreLessons.length > 0 && (
+        <section
+          aria-labelledby="watch-more-heading"
+          className="space-y-4 border-t border-border pt-8"
+        >
+          <div className="space-y-1">
+            <SectionLabel>{t('watch.moreLessonsKicker')}</SectionLabel>
+            <h2 id="watch-more-heading" className="heading-section text-ink">
+              {t('watch.moreLessonsTitle')}
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {moreLessons.map((lesson) => {
+              const downloaded = downloadsMap.get(lesson.id);
+              return (
+                <VideoCard
+                  key={lesson.id}
+                  video={lesson}
+                  isDownloaded={Boolean(downloaded)}
+                  localThumbnailBlob={downloaded?.thumbnail ?? null}
+                />
+              );
+            })}
+          </div>
+        </section>
+      )}
     </section>
   );
 }

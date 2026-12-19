@@ -247,6 +247,10 @@
     "deleteAndRedownload": "Sil ve yeniden indir",
     "redownloading": "İndirme başlatılıyor...",
     "licenseLabel": "Lisans",
+    "downloadCardKicker": "Çevrimdışı erişim",
+    "downloadCardHint": "Bu dersi cihazına kaydet, internet olmadan istediğin zaman izle.",
+    "moreLessonsKicker": "Öğrenmeye devam et",
+    "moreLessonsTitle": "Diğer dersler",
     "downloadErrors": {
       "offline": "Çevrimdışısınız. Bu dersi indirmek için internete bağlanın.",
       "insufficientSpace": "Bu videoyu kaydetmek için cihazda yeterli boş alan yok.",

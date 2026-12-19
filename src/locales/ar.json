@@ -247,6 +247,10 @@
     "deleteAndRedownload": "حذف وإعادة التنزيل",
     "redownloading": "جارٍ بدء التنزيل...",
     "licenseLabel": "الترخيص",
+    "downloadCardKicker": "الوصول دون إنترنت",
+    "downloadCardHint": "احفظ هذا الدرس على جهازك لمشاهدته لاحقًا دون أي اتصال بالإنترنت.",
+    "moreLessonsKicker": "واصل التعلّم",
+    "moreLessonsTitle": "دروس أخرى",
     "downloadErrors": {
       "offline": "أنت غير متصل بالإنترنت. اتصل بالإنترنت لتنزيل هذا الدرس.",
       "insufficientSpace": "لا توجد مساحة فارغة كافية على هذا الجهاز لحفظ الفيديو.",

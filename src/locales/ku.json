@@ -247,6 +247,10 @@
     "deleteAndRedownload": "Jê bibe û dîsa daxîne",
     "redownloading": "Daxistin dest pê dike...",
     "licenseLabel": "Lîsans",
+    "downloadCardKicker": "Gihîştina bêînternet",
+    "downloadCardHint": "Vê dersê li ser cîhaza xwe tomar bike da ku paşê bê înternet temaşe bikî.",
+    "moreLessonsKicker": "Fêrbûnê bidomîne",
+    "moreLessonsTitle": "Dersên din",
     "downloadErrors": {
       "offline": "Tu bêînternet î. Ji bo daxistina vê dersê xwe bi înternetê ve girêde.",
       "insufficientSpace": "Li ser vê cîhazê ji bo tomarkirina vê vîdyoyê cihê vala têr nake.",

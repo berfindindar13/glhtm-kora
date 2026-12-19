@@ -247,6 +247,10 @@
     "deleteAndRedownload": "Delete and download again",
     "redownloading": "Starting download...",
     "licenseLabel": "License",
+    "downloadCardKicker": "Offline access",
+    "downloadCardHint": "Save this lesson on your device to watch later with zero internet.",
+    "moreLessonsKicker": "Keep learning",
+    "moreLessonsTitle": "More lessons",
     "downloadErrors": {
       "offline": "You are offline. Connect to the internet to download this lesson.",
       "insufficientSpace": "Not enough free space on this device to save this video.",
