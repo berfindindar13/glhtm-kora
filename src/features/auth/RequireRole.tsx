@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import type { UserRole } from '../../lib/database.types';
 import { useOnlineStatus } from '../offline/useOnlineStatus';
 import { useAuth } from './useAuth';
@@ -19,8 +19,16 @@ export interface LoginRedirectState {
 export function RequireRole({ allowedRoles, children }: RequireRoleProps) {
   const { t } = useTranslation();
   const { isOnline } = useOnlineStatus();
-  const { session, profile, profileError, profileMissing, role, loading } =
-    useAuth();
+  const {
+    session,
+    profile,
+    profileError,
+    profileMissing,
+    role,
+    loading,
+    refreshProfile,
+    signOut,
+  } = useAuth();
   const location = useLocation();
 
   if (
@@ -52,6 +60,20 @@ export function RequireRole({ allowedRoles, children }: RequireRoleProps) {
           <p className="mt-1 text-sm text-amber-900">
             {t('offline.needsInternetBody')}
           </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              to="/downloads"
+              className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-slate-800"
+            >
+              {t('nav.downloads')}
+            </Link>
+            <Link
+              to="/library"
+              className="inline-flex min-h-11 items-center rounded-lg border border-amber-300 bg-white ps-4 pe-4 text-sm font-medium text-amber-950 hover:bg-amber-100"
+            >
+              {t('nav.library')}
+            </Link>
+          </div>
         </section>
       );
     }
@@ -64,10 +86,30 @@ export function RequireRole({ allowedRoles, children }: RequireRoleProps) {
         <p className="text-sm text-rose-900">
           {profileMissing
             ? t('auth.profileNotReady')
-            : t('auth.profileLoadError', {
-                error: profileError ?? 'UNKNOWN',
-              })}
+            : t('auth.profileLoadError')}
         </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => void refreshProfile()}
+            className="min-h-11 rounded-lg bg-rose-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-rose-800"
+          >
+            {t('library.retry')}
+          </button>
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="min-h-11 rounded-lg border border-rose-300 bg-white ps-4 pe-4 text-sm font-medium text-rose-900 hover:bg-rose-100"
+          >
+            {t('auth.signOut')}
+          </button>
+          <Link
+            to="/downloads"
+            className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white ps-4 pe-4 text-sm font-medium text-slate-800 hover:bg-slate-50"
+          >
+            {t('nav.downloads')}
+          </Link>
+        </div>
       </section>
     );
   }

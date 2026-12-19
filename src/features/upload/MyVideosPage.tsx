@@ -57,13 +57,12 @@ export function MyVideosPage() {
       reportNetworkOnline();
       setVideos(items);
     } catch (error) {
+      console.error('Failed to load teacher videos:', error);
       if (isLikelyNetworkError(error)) {
         reportNetworkOffline();
         setErrorMessage(null);
       } else {
-        setErrorMessage(
-          error instanceof Error ? error.message : t('myVideos.errorTitle'),
-        );
+        setErrorMessage(t('myVideos.errorBody'));
       }
     } finally {
       setLoading(false);
@@ -82,11 +81,8 @@ export function MyVideosPage() {
       setVideos((prev) => prev.filter((item) => item.id !== video.id));
       setConfirmDeleteId(null);
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error
-          ? `${t('myVideos.deleteError')} (${error.message})`
-          : t('myVideos.deleteError'),
-      );
+      console.error('Failed to delete video:', error);
+      setErrorMessage(t('myVideos.deleteError'));
     } finally {
       setDeletingId(null);
     }

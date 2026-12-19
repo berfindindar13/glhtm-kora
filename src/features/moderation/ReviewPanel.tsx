@@ -105,12 +105,9 @@ export function ReviewPanel({
           setSelectedQuality(files[0]?.quality ?? '');
         }
       } catch (error) {
+        console.error('Failed to load moderation preview URLs:', error);
         if (!cancelled) {
-          setUrlError(
-            error instanceof Error
-              ? error.message
-              : t('moderation.signedUrlError'),
-          );
+          setUrlError(t('moderation.signedUrlError'));
         }
       } finally {
         if (!cancelled) {
@@ -178,15 +175,12 @@ export function ReviewPanel({
 
       onDecisionComplete(updated, result.auditWarning);
     } catch (error) {
+      console.error('Failed to save moderation decision:', error);
       if (isLikelyNetworkError(error)) {
         reportNetworkOffline();
         setActionError(t('offline.needsInternetModerate'));
       } else {
-        setActionError(
-          error instanceof Error
-            ? `${t('moderation.decisionError')} (${error.message})`
-            : t('moderation.decisionError'),
-        );
+        setActionError(t('moderation.decisionError'));
       }
     } finally {
       setSubmitting(false);
@@ -229,8 +223,15 @@ export function ReviewPanel({
           )}
 
           {!loadingUrls && urlError && (
-            <div className="flex h-full w-full items-center justify-center p-4 text-center text-sm text-rose-200">
-              {urlError}
+            <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-4 text-center">
+              <p className="text-sm text-rose-200">{urlError}</p>
+              <button
+                type="button"
+                onClick={onBack}
+                className="min-h-11 rounded-lg bg-white ps-4 pe-4 text-xs font-semibold text-slate-900 hover:bg-slate-100"
+              >
+                {t('moderation.backToQueue')}
+              </button>
             </div>
           )}
 

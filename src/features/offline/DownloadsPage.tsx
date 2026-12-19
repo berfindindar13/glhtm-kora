@@ -26,12 +26,14 @@ export function DownloadsPage() {
     available: null,
   });
   const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
   const [deletingAll, setDeletingAll] = useState(false);
 
   const loadDownloads = useCallback(async () => {
     setLoading(true);
+    setErrorMessage(null);
     try {
       const [items, usageInfo, storageEst] = await Promise.all([
         listDownloadedVideos(),
@@ -41,10 +43,13 @@ export function DownloadsPage() {
       setDownloads(items);
       setKoraUsedBytes(usageInfo.totalBytes);
       setEstimate(storageEst);
+    } catch (error) {
+      console.error('Failed to load offline downloads:', error);
+      setErrorMessage(t('downloads.loadError'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void loadDownloads();
@@ -52,10 +57,14 @@ export function DownloadsPage() {
 
   const handleDeleteOne = async (videoId: string) => {
     setDeletingId(videoId);
+    setErrorMessage(null);
     try {
       await deleteDownloadedVideo(videoId);
       clearDownloadTask(videoId);
       await loadDownloads();
+    } catch (error) {
+      console.error('Failed to delete downloaded video:', error);
+      setErrorMessage(t('downloads.deleteError'));
     } finally {
       setDeletingId(null);
     }
@@ -63,6 +72,7 @@ export function DownloadsPage() {
 
   const handleDeleteAll = async () => {
     setDeletingAll(true);
+    setErrorMessage(null);
     try {
       const ids = downloads.map((item) => item.id);
       await deleteAllDownloadedVideos();
@@ -71,6 +81,9 @@ export function DownloadsPage() {
       }
       setConfirmDeleteAll(false);
       await loadDownloads();
+    } catch (error) {
+      console.error('Failed to delete all downloaded videos:', error);
+      setErrorMessage(t('downloads.deleteError'));
     } finally {
       setDeletingAll(false);
     }
@@ -111,6 +124,30 @@ export function DownloadsPage() {
           </button>
         )}
       </div>
+
+      {errorMessage && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-start text-sm text-rose-900"
+        >
+          <p>{errorMessage}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void loadDownloads()}
+              className="min-h-11 rounded-lg bg-rose-900 ps-4 pe-4 text-xs font-medium text-white hover:bg-rose-800"
+            >
+              {t('library.retry')}
+            </button>
+            <Link
+              to="/library"
+              className="inline-flex min-h-11 items-center rounded-lg border border-rose-300 bg-white ps-4 pe-4 text-xs font-medium text-rose-900 hover:bg-rose-100"
+            >
+              {t('downloads.browseLibrary')}
+            </Link>
+          </div>
+        </div>
+      )}
 
       {confirmDeleteAll && (
         <div

@@ -70,8 +70,17 @@
     "signedInAs": "Signed in as {{name}} ({{role}}).",
     "unknownUser": "Signed-in user",
     "profileMissingBadge": "Profile error",
-    "profileLoadError": "Could not load your profile ({{error}}). Try signing out and back in.",
-    "profileNotReady": "Your profile is not ready. Please sign out and sign in again, or contact support."
+    "profileLoadError": "Could not load your profile. Try again, or sign out and sign back in.",
+    "profileNotReady": "Your profile is not ready. Please sign out and sign in again, or contact support.",
+    "errors": {
+      "invalidCredentials": "Incorrect email or password. Please check your details and try again.",
+      "emailNotConfirmed": "Please confirm your email address before signing in.",
+      "userAlreadyRegistered": "An account with this email already exists. Try signing in instead.",
+      "weakPassword": "Password must be at least 6 characters long.",
+      "invalidEmail": "Please enter a valid email address.",
+      "rateLimited": "Too many attempts. Please wait a moment and try again.",
+      "generic": "Could not complete sign-in. Please check your details and try again."
+    }
   },
   "library": {
     "subtitle": "Browse approved open lessons you can watch anytime.",
@@ -84,6 +93,7 @@
     "clearFilters": "Clear filters",
     "loading": "Loading lessons...",
     "errorTitle": "Could not load the Open Library",
+    "errorBody": "Something went wrong while loading lessons. Try again or open your saved downloads.",
     "retry": "Try again",
     "emptyTitle": "No lessons published yet",
     "emptySubtitle": "Approved lessons will appear here as soon as teachers upload and moderators approve them.",
@@ -153,6 +163,7 @@
     "subtitle": "Track the review status of lessons you have uploaded.",
     "uploadNew": "Upload lesson",
     "errorTitle": "Could not load your videos",
+    "errorBody": "Could not load your uploaded lessons. Please try again.",
     "deleteError": "Could not delete the video",
     "emptyTitle": "No uploads yet",
     "emptySubtitle": "Lessons you upload will appear here with their moderation status.",
@@ -205,6 +216,7 @@
     "backToLibrary": "Back to Open Library",
     "backToDownloads": "Back to Downloads",
     "loadErrorTitle": "Could not load this lesson",
+    "loadErrorBody": "Something went wrong while opening this lesson. Try again or return to the library.",
     "notFoundTitle": "Lesson not available",
     "notFoundBody": "This lesson could not be found or has not been approved yet.",
     "loadingVideo": "Loading video...",
@@ -262,7 +274,9 @@
     "deleteAllButton": "Delete all",
     "confirmDeleteAllPrompt": "Delete all {{count}} downloaded lessons from this device?",
     "confirmDeleteAllButton": "Yes, delete all",
-    "cancelButton": "Cancel"
+    "cancelButton": "Cancel",
+    "loadError": "Could not read your saved downloads on this device. Please try again.",
+    "deleteError": "Could not remove the downloaded lesson. Please try again."
   },
   "pwa": {
     "installButton": "Install app",

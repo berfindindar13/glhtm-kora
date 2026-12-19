@@ -167,16 +167,12 @@ export function UploadPage() {
       setSubmittedTitle(currentTitle);
       resetForm();
     } catch (error) {
+      console.error('Lesson upload failed:', error);
       if (isLikelyNetworkError(error)) {
         reportNetworkOffline();
         setUploadError(t('offline.needsInternetUpload'));
       } else {
-        const detail = error instanceof Error ? error.message : '';
-        setUploadError(
-          detail
-            ? `${t('upload.errors.uploadFailed')} (${detail})`
-            : t('upload.errors.uploadFailed'),
-        );
+        setUploadError(t('upload.errors.uploadFailed'));
       }
     } finally {
       setUploading(false);
@@ -210,6 +206,14 @@ export function UploadPage() {
           <p className="mt-1 text-xs text-amber-900">
             {t('offline.needsInternetUpload')}
           </p>
+          <div className="mt-3">
+            <Link
+              to="/library"
+              className="inline-flex min-h-11 items-center rounded-lg border border-amber-300 bg-white ps-4 pe-4 text-xs font-medium text-amber-950 hover:bg-amber-100"
+            >
+              {t('nav.library')}
+            </Link>
+          </div>
         </div>
       )}
 

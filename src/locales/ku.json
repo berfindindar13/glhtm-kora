@@ -70,8 +70,17 @@
     "signedInAs": "Tu wek {{name}} ({{role}}) têketî yî.",
     "unknownUser": "Bikarhênerê têketî",
     "profileMissingBadge": "Çewtiya profîlê",
-    "profileLoadError": "Profîla te nehat barkirin ({{error}}). Derkeve û dîsa têkeve.",
-    "profileNotReady": "Profîla te hîn ne amade ye. Ji kerema xwe derkeve û dîsa têkeve, an bi piştgiriyê re têkilî dayne."
+    "profileLoadError": "Profîla te nehat barkirin. Dîsa biceribîne, an derkeve û dîsa têkeve.",
+    "profileNotReady": "Profîla te hîn ne amade ye. Ji kerema xwe derkeve û dîsa têkeve, an bi piştgiriyê re têkilî dayne.",
+    "errors": {
+      "invalidCredentials": "E-name an şîfre şaş e. Agahiyên xwe kontrol bike û dîsa biceribîne.",
+      "emailNotConfirmed": "Berî têketinê ji kerema xwe e-nameya xwe piştrast bike.",
+      "userAlreadyRegistered": "Bi vê e-nameyê hesabek jixwe heye. Têketinê biceribîne.",
+      "weakPassword": "Şîfre divê herî kêm 6 tîp be.",
+      "invalidEmail": "Ji kerema xwe navnîşaneke e-nameyê ya derbasdar binivîse.",
+      "rateLimited": "Gelek hewldan hatin kirin. Ji kerema xwe hinekî bisekine û dîsa biceribîne.",
+      "generic": "Têketin bi ser neket. Agahiyên xwe kontrol bike û dîsa biceribîne."
+    }
   },
   "library": {
     "subtitle": "Li dersên pejirandî bigere û kengî bixwazî temaşe bike.",
@@ -84,6 +93,7 @@
     "clearFilters": "Parzûnan paqij bike",
     "loading": "Ders tên barkirin...",
     "errorTitle": "Pirtûkxaneya Vekirî nehat barkirin",
+    "errorBody": "Di barkirina dersan de çewtiyek çêbû. Dîsa biceribîne an here daxistiyên xwe.",
     "retry": "Dîsa biceribîne",
     "emptyTitle": "Hîn tu ders nehatiye weşandin",
     "emptySubtitle": "Gava mamoste dersan bar bikin û çavdêr bipejirînin, dê li vir xuya bibin.",
@@ -153,6 +163,7 @@
     "subtitle": "Rewşa nirxandina dersên ku te bar kirine bişopîne.",
     "uploadNew": "Derseke nû bar bike",
     "errorTitle": "Vîdyoyên te nehatin barkirin",
+    "errorBody": "Dersên te yên barkirî nehatin barkirin. Ji kerema xwe dîsa biceribîne.",
     "deleteError": "Vîdyo nehat jêbirin",
     "emptyTitle": "Hîn tu barkirin tune ye",
     "emptySubtitle": "Dersên ku tu bar bikî dê bi rewşa çavdêriyê li vir xuya bibin.",
@@ -205,6 +216,7 @@
     "backToLibrary": "Vegere Pirtûkxaneya Vekirî",
     "backToDownloads": "Vegere Daxistiyan",
     "loadErrorTitle": "Ev ders nehat barkirin",
+    "loadErrorBody": "Di vekirina vê dersê de çewtiyek çêbû. Dîsa biceribîne an vegere pirtûkxaneyê.",
     "notFoundTitle": "Ders ne berdest e",
     "notFoundBody": "Ev ders nehat dîtin an jî hîn nehatiye pejirandin.",
     "loadingVideo": "Vîdyo tê barkirin...",
@@ -262,7 +274,9 @@
     "deleteAllButton": "Hemûyan jê bibe",
     "confirmDeleteAllPrompt": "Hemû {{count}} dersên daxistî ji vê cîhazê werin jêbirin?",
     "confirmDeleteAllButton": "Erê, hemûyan jê bibe",
-    "cancelButton": "Betal bike"
+    "cancelButton": "Betal bike",
+    "loadError": "Daxistiyên li ser vê cîhazê nehatin xwendin. Ji kerema xwe dîsa biceribîne.",
+    "deleteError": "Dersa daxistî nehat jêbirin. Ji kerema xwe dîsa biceribîne."
   },
   "pwa": {
     "installButton": "Sepanê saz bike",

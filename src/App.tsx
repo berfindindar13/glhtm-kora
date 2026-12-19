@@ -40,6 +40,7 @@ function AppShell() {
     role,
     isConfigured,
     signOut,
+    refreshProfile,
   } = useAuth();
 
   const navItems: NavItem[] = [
@@ -173,14 +174,31 @@ function AppShell() {
         )}
 
         {session && (profileError || profileMissing) && (
-          <p
+          <div
             role="alert"
-            className="mb-4 rounded-lg border border-rose-200 bg-rose-50 ps-3 pe-3 py-2 text-start text-xs text-rose-900"
+            className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50 ps-3 pe-3 py-2 text-start text-xs text-rose-900"
           >
-            {profileMissing
-              ? t('auth.profileNotReady')
-              : t('auth.profileLoadError', { error: profileError })}
-          </p>
+            <p>
+              {profileMissing
+                ? t('auth.profileNotReady')
+                : t('auth.profileLoadError')}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void refreshProfile()}
+                className="min-h-11 rounded-md border border-rose-300 bg-white ps-3 pe-3 text-xs font-medium text-rose-900 hover:bg-rose-100"
+              >
+                {t('library.retry')}
+              </button>
+              <Link
+                to="/downloads"
+                className="inline-flex min-h-11 items-center rounded-md bg-rose-900 ps-3 pe-3 text-xs font-medium text-white hover:bg-rose-800"
+              >
+                {t('nav.downloads')}
+              </Link>
+            </div>
+          </div>
         )}
 
         <Routes>

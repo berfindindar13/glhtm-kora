@@ -68,13 +68,12 @@ export function ModeratePage() {
       setQueue(queueItems);
       setReviewed(reviewedItems);
     } catch (error) {
+      console.error('Failed to load moderation queue:', error);
       if (isLikelyNetworkError(error)) {
         reportNetworkOffline();
         setErrorMessage(null);
       } else {
-        setErrorMessage(
-          error instanceof Error ? error.message : t('moderation.loadError'),
-        );
+        setErrorMessage(t('moderation.loadError'));
       }
     } finally {
       setLoading(false);
@@ -150,11 +149,10 @@ export function ModeratePage() {
           ? t('moderation.approvedNotice', { title: updatedVideo.title })
           : t('moderation.rejectedNotice', { title: updatedVideo.title }),
       );
-      setWarningMessage(
-        auditWarning
-          ? `${t('moderation.auditWarning')} (${auditWarning})`
-          : null,
-      );
+      if (auditWarning) {
+        console.error('Moderation audit log warning:', auditWarning);
+      }
+      setWarningMessage(auditWarning ? t('moderation.auditWarning') : null);
       void navigate('/moderate');
     },
     [navigate, t],

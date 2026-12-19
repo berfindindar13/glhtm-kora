@@ -93,6 +93,7 @@ export function LibraryPage() {
       setCacheUpdatedAt(null);
       void saveLibraryCache(normalized);
     } catch (error) {
+      console.error('Failed to load Open Library:', error);
       if (isLikelyNetworkError(error)) {
         reportNetworkOffline();
       }
@@ -101,9 +102,7 @@ export function LibraryPage() {
         if (isLikelyNetworkError(error)) {
           setOfflineEmpty(true);
         } else {
-          setErrorMessage(
-            error instanceof Error ? error.message : t('library.errorTitle'),
-          );
+          setErrorMessage(t('library.errorBody'));
         }
       }
     } finally {
@@ -328,13 +327,21 @@ export function LibraryPage() {
             {t('library.errorTitle')}
           </h2>
           <p className="mt-1 text-sm text-rose-800">{errorMessage}</p>
-          <button
-            type="button"
-            onClick={() => void fetchVideos()}
-            className="mt-3 min-h-11 rounded-lg bg-rose-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-rose-800"
-          >
-            {t('library.retry')}
-          </button>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void fetchVideos()}
+              className="min-h-11 rounded-lg bg-rose-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-rose-800"
+            >
+              {t('library.retry')}
+            </button>
+            <Link
+              to="/downloads"
+              className="inline-flex min-h-11 items-center rounded-lg border border-rose-300 bg-white ps-4 pe-4 text-sm font-medium text-rose-900 hover:bg-rose-100"
+            >
+              {t('nav.downloads')}
+            </Link>
+          </div>
         </div>
       )}
 

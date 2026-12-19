@@ -195,13 +195,12 @@ export function WatchPage() {
           : (row.qualities[0]?.quality ?? ''),
       );
     } catch (error) {
+      console.error('Failed to load lesson:', error);
       if (isLikelyNetworkError(error)) {
         reportNetworkOffline();
         setOfflineNotDownloaded(true);
       } else {
-        setErrorMessage(
-          error instanceof Error ? error.message : t('watch.loadErrorTitle'),
-        );
+        setErrorMessage(t('watch.loadErrorBody'));
       }
     } finally {
       setLoading(false);
@@ -267,14 +266,13 @@ export function WatchPage() {
       );
       setSignedUrl(url);
     } catch (error) {
+      console.error('Failed to load playback URL:', error);
       setSignedUrl(null);
       if (isLikelyNetworkError(error)) {
         reportNetworkOffline();
         setUrlError(t('offline.needsInternetBody'));
       } else {
-        setUrlError(
-          error instanceof Error ? error.message : t('watch.playbackError'),
-        );
+        setUrlError(t('watch.playbackError'));
       }
     } finally {
       setLoadingUrl(false);
@@ -394,13 +392,12 @@ export function WatchPage() {
       setSelectedQuality(targetQuality.quality);
       void startVideoDownload(freshVideo, targetQuality);
     } catch (error) {
+      console.error('Failed to re-download lesson:', error);
       if (isLikelyNetworkError(error)) {
         reportNetworkOffline();
         setOfflineNotDownloaded(true);
       } else {
-        setRedownloadError(
-          error instanceof Error ? error.message : t('watch.downloadErrors.failed'),
-        );
+        setRedownloadError(t('watch.downloadErrors.failed'));
       }
     } finally {
       setRedownloading(false);
@@ -503,6 +500,12 @@ export function WatchPage() {
             className="inline-flex min-h-11 items-center rounded-lg border border-rose-300 bg-white ps-4 pe-4 text-sm font-medium text-rose-900 hover:bg-rose-100"
           >
             {t('watch.backToLibrary')}
+          </Link>
+          <Link
+            to="/downloads"
+            className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white ps-4 pe-4 text-sm font-medium text-slate-800 hover:bg-slate-50"
+          >
+            {t('nav.downloads')}
           </Link>
         </div>
       </section>

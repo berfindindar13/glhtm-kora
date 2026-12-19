@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
 import type { UserRole } from '../../lib/database.types';
+import { mapAuthErrorKey } from '../../lib/errorMessages';
 import { useOnlineStatus } from '../offline/useOnlineStatus';
 import type { SignUpRole } from './authContext';
 import type { LoginRedirectState } from './RequireRole';
@@ -23,7 +24,6 @@ export function LoginPage() {
   const {
     session,
     profile,
-    profileError,
     profileMissing,
     role,
     isConfigured,
@@ -62,6 +62,14 @@ export function LoginPage() {
         <p className="mt-2 text-sm text-amber-900">
           {t('auth.notConfiguredBody')}
         </p>
+        <div className="mt-4">
+          <Link
+            to="/downloads"
+            className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-slate-800"
+          >
+            {t('nav.downloads')}
+          </Link>
+        </div>
       </section>
     );
   }
@@ -83,13 +91,8 @@ export function LoginPage() {
       setSubmitting(false);
 
       if (result.error) {
-        setErrorMessage(
-          result.error === 'SUPABASE_NOT_CONFIGURED'
-            ? t('auth.notConfiguredBody')
-            : result.error === 'OFFLINE'
-              ? t('offline.needsInternetLogin')
-              : result.error,
-        );
+        console.error('Sign-in failed:', result.error);
+        setErrorMessage(t(mapAuthErrorKey(result.error)));
         return;
       }
 
@@ -111,13 +114,8 @@ export function LoginPage() {
     setSubmitting(false);
 
     if (result.error) {
-      setErrorMessage(
-        result.error === 'SUPABASE_NOT_CONFIGURED'
-          ? t('auth.notConfiguredBody')
-          : result.error === 'OFFLINE'
-            ? t('offline.needsInternetLogin')
-            : result.error,
-      );
+      console.error('Sign-up failed:', result.error);
+      setErrorMessage(t(mapAuthErrorKey(result.error)));
       return;
     }
 
@@ -137,7 +135,8 @@ export function LoginPage() {
     setErrorMessage(null);
     const result = await signOut();
     if (result.error) {
-      setErrorMessage(result.error);
+      console.error('Sign-out failed:', result.error);
+      setErrorMessage(t(mapAuthErrorKey(result.error)));
     }
   };
 
@@ -158,9 +157,7 @@ export function LoginPage() {
           <p className="mt-2 text-sm text-rose-800">
             {profileMissing
               ? t('auth.profileNotReady')
-              : t('auth.profileLoadError', {
-                  error: profileError ?? 'UNKNOWN',
-                })}
+              : t('auth.profileLoadError')}
           </p>
         )}
 
@@ -244,12 +241,18 @@ export function LoginPage() {
       </p>
 
       {!isOnline && (
-        <p
+        <div
           role="alert"
-          className="mt-3 rounded-lg border border-amber-200 bg-amber-50 ps-3 pe-3 py-2 text-xs text-amber-950"
+          className="mt-3 space-y-2 rounded-lg border border-amber-200 bg-amber-50 ps-3 pe-3 py-2.5 text-xs text-amber-950"
         >
-          {t('offline.needsInternetLogin')}
-        </p>
+          <p>{t('offline.needsInternetLogin')}</p>
+          <Link
+            to="/downloads"
+            className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 ps-3.5 pe-3.5 text-xs font-semibold text-white hover:bg-slate-800"
+          >
+            {t('nav.downloads')}
+          </Link>
+        </div>
       )}
 
       {errorMessage && (
