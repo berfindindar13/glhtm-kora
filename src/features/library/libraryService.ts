@@ -4,6 +4,11 @@ import type {
   VideoQuality,
 } from '../../lib/database.types';
 import { supabase } from '../../lib/supabase';
+import {
+  isLikelyNetworkError,
+  reportNetworkOffline,
+  reportNetworkOnline,
+} from '../offline/useOnlineStatus';
 
 const VALID_QUALITIES = new Set<VideoQuality>([
   '240p',
@@ -42,23 +47,34 @@ export async function fetchPublicVideos(): Promise<PublicVideoRow[]> {
     throw new Error('Supabase is not configured.');
   }
 
-  const { data, error } = await supabase
-    .from('public_videos')
-    .select(
-      'id, title, description, language, topic, license, thumbnail_path, created_at, teacher_name, qualities',
-    )
-    .order('created_at', { ascending: false })
-    .limit(100)
-    .returns<PublicVideoRow[]>();
+  try {
+    const { data, error } = await supabase
+      .from('public_videos')
+      .select(
+        'id, title, description, language, topic, license, thumbnail_path, created_at, teacher_name, qualities',
+      )
+      .order('created_at', { ascending: false })
+      .limit(100)
+      .returns<PublicVideoRow[]>();
 
-  if (error) {
-    throw new Error(error.message);
+    if (error) {
+      if (isLikelyNetworkError(error)) {
+        reportNetworkOffline();
+      }
+      throw new Error(error.message);
+    }
+
+    reportNetworkOnline();
+    return (data ?? []).map((row) => ({
+      ...row,
+      qualities: normalizeQualities(row.qualities),
+    }));
+  } catch (error) {
+    if (isLikelyNetworkError(error)) {
+      reportNetworkOffline();
+    }
+    throw error;
   }
-
-  return (data ?? []).map((row) => ({
-    ...row,
-    qualities: normalizeQualities(row.qualities),
-  }));
 }
 
 export async function fetchPublicVideoById(
@@ -68,26 +84,37 @@ export async function fetchPublicVideoById(
     throw new Error('Supabase is not configured.');
   }
 
-  const { data, error } = await supabase
-    .from('public_videos')
-    .select(
-      'id, title, description, language, topic, license, thumbnail_path, created_at, teacher_name, qualities',
-    )
-    .eq('id', videoId)
-    .maybeSingle<PublicVideoRow>();
+  try {
+    const { data, error } = await supabase
+      .from('public_videos')
+      .select(
+        'id, title, description, language, topic, license, thumbnail_path, created_at, teacher_name, qualities',
+      )
+      .eq('id', videoId)
+      .maybeSingle<PublicVideoRow>();
 
-  if (error) {
-    throw new Error(error.message);
+    if (error) {
+      if (isLikelyNetworkError(error)) {
+        reportNetworkOffline();
+      }
+      throw new Error(error.message);
+    }
+
+    reportNetworkOnline();
+    if (!data) {
+      return null;
+    }
+
+    return {
+      ...data,
+      qualities: normalizeQualities(data.qualities),
+    };
+  } catch (error) {
+    if (isLikelyNetworkError(error)) {
+      reportNetworkOffline();
+    }
+    throw error;
   }
-
-  if (!data) {
-    return null;
-  }
-
-  return {
-    ...data,
-    qualities: normalizeQualities(data.qualities),
-  };
 }
 
 export async function createSignedPlaybackUrl(
@@ -98,13 +125,24 @@ export async function createSignedPlaybackUrl(
     throw new Error('Supabase is not configured.');
   }
 
-  const { data, error } = await supabase.storage
-    .from('videos')
-    .createSignedUrl(storagePath, expiresInSeconds);
+  try {
+    const { data, error } = await supabase.storage
+      .from('videos')
+      .createSignedUrl(storagePath, expiresInSeconds);
 
-  if (error || !data?.signedUrl) {
-    throw new Error(error?.message ?? 'Could not create playback URL.');
+    if (error || !data?.signedUrl) {
+      if (isLikelyNetworkError(error)) {
+        reportNetworkOffline();
+      }
+      throw new Error(error?.message ?? 'Could not create playback URL.');
+    }
+
+    reportNetworkOnline();
+    return data.signedUrl;
+  } catch (error) {
+    if (isLikelyNetworkError(error)) {
+      reportNetworkOffline();
+    }
+    throw error;
   }
-
-  return data.signedUrl;
 }
