@@ -32,13 +32,23 @@ export function LoginPage() {
     signOut,
   } = useAuth();
 
-  const redirectState = (location.state as LoginRedirectState | null) ?? null;
+  const redirectState =
+    (location.state as
+      | (LoginRedirectState & {
+          initialMode?: AuthMode;
+          initialRole?: SignUpRole;
+        })
+      | null) ?? null;
 
-  const [mode, setMode] = useState<AuthMode>('signin');
+  const [mode, setMode] = useState<AuthMode>(
+    redirectState?.initialMode ?? 'signin',
+  );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
-  const [selectedRole, setSelectedRole] = useState<SignUpRole>('student');
+  const [selectedRole, setSelectedRole] = useState<SignUpRole>(
+    redirectState?.initialRole ?? 'student',
+  );
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);

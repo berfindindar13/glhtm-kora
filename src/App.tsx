@@ -7,6 +7,7 @@ import {
   Routes,
   useNavigate,
 } from 'react-router';
+import { HomePage } from './components/HomePage';
 import { AuthProvider } from './features/auth/AuthProvider';
 import { LoginPage } from './features/auth/LoginPage';
 import { RequireRole } from './features/auth/RequireRole';
@@ -16,48 +17,10 @@ import { WatchPage } from './features/library/WatchPage';
 import { ModeratePage } from './features/moderation/ModeratePage';
 import { DownloadsPage } from './features/offline/DownloadsPage';
 import { OfflineBanner } from './features/offline/OfflineBanner';
+import { usePwaInstall } from './features/offline/pwaInstall';
 import { MyVideosPage } from './features/upload/MyVideosPage';
 import { UploadPage } from './features/upload/UploadPage';
 import { SUPPORTED_LOCALES } from './i18n';
-
-function HomePage() {
-  const { t } = useTranslation();
-  const { session, role } = useAuth();
-  const showDownloads = !session || role === 'student';
-
-  return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 text-start shadow-xs">
-      <h1 className="text-xl font-semibold text-slate-900">
-        {t('routes.homeTitle')}
-      </h1>
-      <p className="mt-2 text-sm text-slate-600">{t('app.tagline')}</p>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Link
-          to="/library"
-          className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-slate-800"
-        >
-          {t('nav.library')}
-        </Link>
-        {showDownloads && (
-          <Link
-            to="/downloads"
-            className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white ps-4 pe-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            {t('nav.downloads')}
-          </Link>
-        )}
-        {!session && (
-          <Link
-            to="/login"
-            className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white ps-4 pe-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            {t('nav.login')}
-          </Link>
-        )}
-      </div>
-    </section>
-  );
-}
 
 interface NavItem {
   to: string;
@@ -68,6 +31,7 @@ interface NavItem {
 function AppShell() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const { canInstall, isInstalled, promptInstall } = usePwaInstall();
   const {
     session,
     profile,
@@ -118,6 +82,16 @@ function AppShell() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {!isInstalled && canInstall && (
+              <button
+                type="button"
+                onClick={() => void promptInstall()}
+                className="min-h-11 rounded-lg bg-sky-700 ps-3 pe-3 text-xs font-semibold text-white hover:bg-sky-800"
+              >
+                {t('pwa.installButton')}
+              </button>
+            )}
+
             <div className="flex items-center gap-2">
               <label
                 htmlFor="language-picker"

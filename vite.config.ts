@@ -13,9 +13,10 @@ export default defineConfig({
         enabled: false,
       },
       manifest: {
-        name: 'Kora',
+        name: 'Kora — Offline Open Education',
         short_name: 'Kora',
-        description: 'Offline-first, multilingual open education library.',
+        description:
+          'Offline-first, multilingual open education library for learners everywhere.',
         theme_color: '#0f172a',
         background_color: '#f8fafc',
         display: 'standalone',
@@ -26,12 +27,19 @@ export default defineConfig({
             src: 'icon-192.png',
             sizes: '192x192',
             type: 'image/png',
+            purpose: 'any',
           },
           {
             src: 'icon-512.png',
             sizes: '512x512',
             type: 'image/png',
-            purpose: 'any maskable',
+            purpose: 'any',
+          },
+          {
+            src: 'icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
           },
         ],
       },

@@ -262,5 +262,39 @@
     "confirmDeleteAllPrompt": "Delete all {{count}} downloaded lessons from this device?",
     "confirmDeleteAllButton": "Yes, delete all",
     "cancelButton": "Cancel"
+  },
+  "pwa": {
+    "installButton": "Install app",
+    "iosHint": "To install on iPhone or iPad: tap Share, then Add to Home Screen.",
+    "offlineReady": "Ready for offline use"
+  },
+  "home": {
+    "heroSubtitle": "Free, moderated video lessons in multiple languages — built to download once and learn without internet on any phone.",
+    "whoIsLeftOutTitle": "Who is left out — and who Kora serves",
+    "cards": {
+      "noInternetTitle": "No internet or electricity",
+      "noInternetBody": "Download lessons once when connected and watch anytime during outages or in airplane mode.",
+      "ruralTitle": "Rural and disadvantaged areas",
+      "ruralBody": "Small video sizes and lightweight pages keep open education accessible where schools or networks fall short.",
+      "languageTitle": "Language barriers",
+      "languageBody": "Switch interface and lesson languages independently across Kurmanji, Turkish, Arabic, English, and Russian.",
+      "lowEndPhoneTitle": "Low-end phones",
+      "lowEndPhoneBody": "Fast system fonts, no app store required, and one-tap storage management for devices with tight space."
+    },
+    "actionsAriaLabel": "Main actions",
+    "actions": {
+      "browseLibrary": "Browse library",
+      "myDownloads": "My downloads",
+      "teachWithKora": "Teach with Kora"
+    },
+    "howItWorksTitle": "How it works",
+    "steps": {
+      "uploadTitle": "Teachers upload",
+      "uploadBody": "Educators share short lessons with open Creative Commons licenses.",
+      "approveTitle": "Moderators approve",
+      "approveBody": "Reviewers check accuracy, copyright, and safety before publishing.",
+      "learnOfflineTitle": "Students learn offline",
+      "learnOfflineBody": "Learners download lessons at the right size and watch anywhere."
+    }
   }
 }

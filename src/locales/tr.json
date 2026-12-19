@@ -262,5 +262,39 @@
     "confirmDeleteAllPrompt": "Bu cihazdaki {{count}} indirilen dersin tümü silinsin mi?",
     "confirmDeleteAllButton": "Evet, tümünü sil",
     "cancelButton": "İptal"
+  },
+  "pwa": {
+    "installButton": "Uygulamayı yükle",
+    "iosHint": "iPhone veya iPad'e yüklemek için Paylaş'a dokunun, ardından Ana Ekrana Ekle'yi seçin.",
+    "offlineReady": "Çevrimdışı kullanıma hazır"
+  },
+  "home": {
+    "heroSubtitle": "Birden fazla dilde ücretsiz, moderasyonlu ders videoları — bir kez indirip internet olmadan her telefonda öğrenin.",
+    "whoIsLeftOutTitle": "Kim dışarıda kalıyor — Kora kime ulaşıyor?",
+    "cards": {
+      "noInternetTitle": "İnternet veya elektriği olmayanlar",
+      "noInternetBody": "Bağlantı varken dersleri bir kez indirin; kesintilerde veya uçak modunda dilediğiniz zaman izleyin.",
+      "ruralTitle": "Kırsal ve dezavantajlı bölgeler",
+      "ruralBody": "Düşük boyutlu videolar ve hafif sayfalarla okul ve altyapının yetersiz olduğu yerlerde eğitime erişin.",
+      "languageTitle": "Eğitim dilini bilmeyenler",
+      "languageBody": "Arayüz ve ders dilini bağımsız olarak seçin: Kurmancî, Türkçe, Arapça, İngilizce ve Rusça.",
+      "lowEndPhoneTitle": "Düşük donanımlı telefonlar",
+      "lowEndPhoneBody": "Hızlı sistem yazı tipleri, uygulama mağazası gerekmeden kurulum ve tek dokunuşla depolama yönetimi."
+    },
+    "actionsAriaLabel": "Ana işlemler",
+    "actions": {
+      "browseLibrary": "Kütüphaneye göz at",
+      "myDownloads": "İndirilenlerim",
+      "teachWithKora": "Kora ile öğret"
+    },
+    "howItWorksTitle": "Nasıl çalışır?",
+    "steps": {
+      "uploadTitle": "Öğretmenler yükler",
+      "uploadBody": "Eğitimciler açık Creative Commons lisanslarıyla kısa dersler paylaşır.",
+      "approveTitle": "Moderatörler onaylar",
+      "approveBody": "Yayınlanmadan önce doğruluk, telif ve uygunluk kontrol edilir.",
+      "learnOfflineTitle": "Öğrenciler çevrimdışı öğrenir",
+      "learnOfflineBody": "Öğrenciler uygun boyutta indirip her yerde internet olmadan izler."
+    }
   }
 }

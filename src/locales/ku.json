@@ -262,5 +262,39 @@
     "confirmDeleteAllPrompt": "Hemû {{count}} dersên daxistî ji vê cîhazê werin jêbirin?",
     "confirmDeleteAllButton": "Erê, hemûyan jê bibe",
     "cancelButton": "Betal bike"
+  },
+  "pwa": {
+    "installButton": "Sepanê saz bike",
+    "iosHint": "Ji bo sazkirina li ser iPhone an iPad: li Parve bike bitikîne, paşê li Ekrana Sereke Zêde Bike hilbijêre.",
+    "offlineReady": "Ji bo bikaranîna bêînternet amade ye"
+  },
+  "home": {
+    "heroSubtitle": "Dersên vîdyoyî yên belaş û pejirandî bi gelek zimanan — carekê daxîne û bê înternet li ser her telefonê fêr bibe.",
+    "whoIsLeftOutTitle": "Kî li derve dimîne — Kora xizmeta kê dike?",
+    "cards": {
+      "noInternetTitle": "Bê înternet an elektrîk",
+      "noInternetBody": "Gava girêdan hebe dersan carekê daxîne û di qutbûnan de an di moda balafirê de temaşe bike.",
+      "ruralTitle": "Herêmên gundî û kêmdest",
+      "ruralBody": "Mezinahiya biçûk a vîdyoyan û rûpelên sivik perwerdehiya vekirî digihînin her cihî.",
+      "languageTitle": "Astengiya ziman",
+      "languageBody": "Zimanê rûkarê û zimanê dersê cuda hilbijêre: Kurmancî, Tirkî, Erebî, Îngilîzî û Rûsî.",
+      "lowEndPhoneTitle": "Telefonên kêmhêz",
+      "lowEndPhoneBody": "Tîpên sîstemê yên bilez, bêyî dikana sepanan û bi yek tikandinê birêvebirina cihê hilanînê."
+    },
+    "actionsAriaLabel": "Kiryarên sereke",
+    "actions": {
+      "browseLibrary": "Li pirtûkxaneyê bigere",
+      "myDownloads": "Daxistiyên min",
+      "teachWithKora": "Bi Kora re hîn bike"
+    },
+    "howItWorksTitle": "Çawa dixebite?",
+    "steps": {
+      "uploadTitle": "Mamoste bar dikin",
+      "uploadBody": "Mamoste dersên kurt bi lîsansên vekirî yên Creative Commons parve dikin.",
+      "approveTitle": "Çavdêr dipejirînin",
+      "approveBody": "Berî weşandinê rastî, mafê telîfê û guncawbûn tên kontrolkirin.",
+      "learnOfflineTitle": "Xwendekar bêînternet fêr dibin",
+      "learnOfflineBody": "Xwendekar dersan bi mezinahiya guncaw dadixînin û li her derê temaşe dikin."
+    }
   }
 }
