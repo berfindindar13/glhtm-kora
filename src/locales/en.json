@@ -11,10 +11,17 @@
   "language": {
     "label": "Language"
   },
+  "theme": {
+    "switchToLight": "Switch to light theme",
+    "switchToDark": "Switch to dark theme"
+  },
   "nav": {
     "primaryAriaLabel": "Primary navigation",
+    "mobileAriaLabel": "Bottom navigation",
+    "accountMenuAriaLabel": "Account menu",
     "home": "Home",
     "library": "Open Library",
+    "libraryShort": "Library",
     "downloads": "Downloads",
     "upload": "Upload",
     "myVideos": "My Videos",

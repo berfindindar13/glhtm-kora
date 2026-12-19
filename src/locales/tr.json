@@ -11,10 +11,17 @@
   "language": {
     "label": "Dil"
   },
+  "theme": {
+    "switchToLight": "Açık temaya geç",
+    "switchToDark": "Koyu temaya geç"
+  },
   "nav": {
     "primaryAriaLabel": "Ana gezinme",
+    "mobileAriaLabel": "Alt gezinme",
+    "accountMenuAriaLabel": "Hesap menüsü",
     "home": "Ana Sayfa",
     "library": "Açık Kütüphane",
+    "libraryShort": "Kütüphane",
     "downloads": "İndirilenler",
     "upload": "Yükle",
     "myVideos": "Videolarım",

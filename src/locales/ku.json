@@ -11,10 +11,17 @@
   "language": {
     "label": "Ziman"
   },
+  "theme": {
+    "switchToLight": "Biguherîne tema ronî",
+    "switchToDark": "Biguherîne tema tarî"
+  },
   "nav": {
     "primaryAriaLabel": "Rêberiya sereke",
+    "mobileAriaLabel": "Rêberiya jêrîn",
+    "accountMenuAriaLabel": "Menuya hesabê",
     "home": "Sereke",
     "library": "Pirtûkxaneya Vekirî",
+    "libraryShort": "Pirtûkxane",
     "downloads": "Daxistî",
     "upload": "Bar bike",
     "myVideos": "Vîdyoyên Min",

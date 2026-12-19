@@ -11,10 +11,17 @@
   "language": {
     "label": "اللغة"
   },
+  "theme": {
+    "switchToLight": "التبديل إلى الوضع الفاتح",
+    "switchToDark": "التبديل إلى الوضع الداكن"
+  },
   "nav": {
     "primaryAriaLabel": "التنقل الرئيسي",
+    "mobileAriaLabel": "التنقل السفلي",
+    "accountMenuAriaLabel": "قائمة الحساب",
     "home": "الرئيسية",
     "library": "المكتبة المفتوحة",
+    "libraryShort": "المكتبة",
     "downloads": "التنزيلات",
     "upload": "رفع درس",
     "myVideos": "دروسي",

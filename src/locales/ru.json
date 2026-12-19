@@ -11,10 +11,17 @@
   "language": {
     "label": "Язык"
   },
+  "theme": {
+    "switchToLight": "Включить светлую тему",
+    "switchToDark": "Включить тёмную тему"
+  },
   "nav": {
     "primaryAriaLabel": "Основная навигация",
+    "mobileAriaLabel": "Нижняя навигация",
+    "accountMenuAriaLabel": "Меню аккаунта",
     "home": "Главная",
     "library": "Библиотека",
+    "libraryShort": "Библиотека",
     "downloads": "Загрузки",
     "upload": "Загрузить",
     "myVideos": "Мои видео",

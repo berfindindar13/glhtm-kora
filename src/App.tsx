@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   BrowserRouter,
@@ -5,9 +6,19 @@ import {
   NavLink,
   Route,
   Routes,
+  useLocation,
   useNavigate,
 } from 'react-router';
 import { HomePage } from './components/HomePage';
+import {
+  Alert,
+  Badge,
+  Button,
+  ButtonLink,
+  Icon,
+  KoraLogoMark,
+  type IconName,
+} from './components/ui';
 import { AuthProvider } from './features/auth/AuthProvider';
 import { LoginPage } from './features/auth/LoginPage';
 import { RequireRole } from './features/auth/RequireRole';
@@ -21,16 +32,33 @@ import { usePwaInstall } from './features/offline/pwaInstall';
 import { MyVideosPage } from './features/upload/MyVideosPage';
 import { UploadPage } from './features/upload/UploadPage';
 import { SUPPORTED_LOCALES } from './i18n';
+import { useTheme } from './lib/theme';
 
 interface NavItem {
   to: string;
   key: string;
+  mobileKey?: string;
+  icon: IconName;
   end: boolean;
+}
+
+/**
+ * Temporary light surface wrapper for Round B routes so their existing
+ * slate-on-white typography stays legible in Dark Mode until Round B redesign.
+ */
+function LegacyLightSurface({ children }: { children: ReactNode }) {
+  return (
+    <div className="rounded-2xl border border-border bg-white p-4 text-slate-900 sm:p-6">
+      {children}
+    </div>
+  );
 }
 
 function AppShell() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { isDark, toggleTheme } = useTheme();
   const { canInstall, isInstalled, promptInstall } = usePwaInstall();
   const {
     session,
@@ -43,68 +71,158 @@ function AppShell() {
     refreshProfile,
   } = useAuth();
 
-  const navItems: NavItem[] = [
-    { to: '/', key: 'nav.home', end: true },
-    { to: '/library', key: 'nav.library', end: false },
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement | null>(null);
+
+  // Close account popover on route change.
+  useEffect(() => {
+    setAccountOpen(false);
+  }, [location.pathname]);
+
+  // Close account popover on outside click or Escape key.
+  useEffect(() => {
+    if (!accountOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        accountMenuRef.current &&
+        !accountMenuRef.current.contains(event.target as Node)
+      ) {
+        setAccountOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setAccountOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [accountOpen]);
+
+  const primaryNavItems: NavItem[] = [
+    { to: '/', key: 'nav.home', icon: 'home', end: true },
+    {
+      to: '/library',
+      key: 'nav.library',
+      mobileKey: 'nav.libraryShort',
+      icon: 'library',
+      end: false,
+    },
   ];
 
   // Downloads is public for signed-out users and students; hidden for teachers & moderators.
   if (!session || role === 'student') {
-    navItems.push({ to: '/downloads', key: 'nav.downloads', end: false });
+    primaryNavItems.push({
+      to: '/downloads',
+      key: 'nav.downloads',
+      icon: 'download',
+      end: false,
+    });
   }
   if (role === 'teacher') {
-    navItems.push({ to: '/upload', key: 'nav.upload', end: false });
-    navItems.push({ to: '/my-videos', key: 'nav.myVideos', end: false });
+    primaryNavItems.push({
+      to: '/upload',
+      key: 'nav.upload',
+      icon: 'upload',
+      end: false,
+    });
+    primaryNavItems.push({
+      to: '/my-videos',
+      key: 'nav.myVideos',
+      icon: 'book',
+      end: false,
+    });
   }
   if (role === 'moderator') {
-    navItems.push({ to: '/moderate', key: 'nav.moderate', end: false });
-  }
-  if (!session) {
-    navItems.push({ to: '/login', key: 'nav.login', end: false });
+    primaryNavItems.push({
+      to: '/moderate',
+      key: 'nav.moderate',
+      icon: 'shield',
+      end: false,
+    });
   }
 
+  const displayName =
+    profile?.display_name || session?.user.email || t('auth.unknownUser');
+
   const handleSignOut = async () => {
+    setAccountOpen(false);
     await signOut();
     void navigate('/');
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex min-h-[68px] max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="text-start">
+    <div className="flex min-h-screen flex-col bg-bg text-ink">
+      <header className="sticky top-0 z-40 h-[var(--header-h)] border-b border-border bg-bg">
+        <div className="mx-auto flex h-full max-w-[1100px] items-center justify-between gap-2 px-3 sm:px-6">
+          {/* Brand + desktop navigation */}
+          <div className="flex min-w-0 items-center gap-5">
             <Link
               to="/"
-              className="inline-flex min-h-11 items-center text-lg font-bold tracking-tight text-slate-900"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl text-ink"
             >
-              {t('app.name')}
+              <KoraLogoMark size={28} />
+              <span className="text-lg font-extrabold tracking-tight">
+                {t('app.name')}
+              </span>
             </Link>
-            <p className="text-xs text-slate-700">{t('app.tagline')}</p>
+
+            <nav
+              aria-label={t('nav.primaryAriaLabel')}
+              className="hidden items-center gap-1 md:flex"
+            >
+              {primaryNavItems.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={({ isActive }) =>
+                    [
+                      'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl ps-3 pe-3 text-sm font-semibold transition-colors',
+                      isActive
+                        ? 'bg-raised text-accent'
+                        : 'text-muted hover:bg-surface hover:text-ink',
+                    ].join(' ')
+                  }
+                >
+                  <Icon name={item.icon} size={16} />
+                  <span>{t(item.key)}</span>
+                </NavLink>
+              ))}
+            </nav>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          {/* Compact utilities: install (md+), language picker, theme toggle, account */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {!isInstalled && canInstall && (
-              <button
-                type="button"
+              <Button
+                variant="primary"
+                size="sm"
                 onClick={() => void promptInstall()}
-                className="min-h-11 rounded-lg bg-sky-700 ps-3 pe-3 text-xs font-semibold text-white hover:bg-sky-800"
+                className="hidden md:inline-flex"
               >
-                {t('pwa.installButton')}
-              </button>
+                <Icon name="download" size={15} />
+                <span>{t('pwa.installButton')}</span>
+              </Button>
             )}
 
-            <div className="flex items-center gap-2">
-              <label
-                htmlFor="language-picker"
-                className="text-xs font-medium text-slate-700"
-              >
-                {t('language.label')}
-              </label>
+            {/* Compact globe language select */}
+            <div className="relative flex items-center">
+              <Icon
+                name="globe"
+                size={15}
+                className="pointer-events-none absolute start-2.5 text-muted"
+              />
               <select
                 id="language-picker"
+                aria-label={t('language.label')}
                 value={i18n.language}
                 onChange={(event) => void i18n.changeLanguage(event.target.value)}
-                className="min-h-11 rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm font-medium text-slate-900"
+                className="min-h-11 max-w-[104px] appearance-none rounded-xl border border-border bg-surface ps-8 pe-6 text-xs font-semibold text-ink transition-colors hover:border-border-strong sm:max-w-[148px] sm:text-sm"
               >
                 {SUPPORTED_LOCALES.map((locale) => (
                   <option
@@ -116,88 +234,123 @@ function AppShell() {
                   </option>
                 ))}
               </select>
+              <Icon
+                name="chevron-down"
+                size={14}
+                className="pointer-events-none absolute end-2 text-muted"
+              />
             </div>
 
-            {session && (
-              <div className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 ps-3 pe-2 py-1.5">
-                <span className="max-w-32 truncate text-xs font-semibold text-slate-900">
-                  {profile?.display_name ||
-                    session.user.email ||
-                    t('auth.unknownUser')}
-                </span>
-                <span className="rounded-full bg-slate-900 ps-2 pe-2 py-0.5 text-[11px] font-medium text-white">
-                  {role ? t(`roles.${role}`) : t('auth.profileMissingBadge')}
-                </span>
+            {/* Theme toggle */}
+            <button
+              type="button"
+              onClick={() => toggleTheme()}
+              aria-label={
+                isDark ? t('theme.switchToLight') : t('theme.switchToDark')
+              }
+              title={
+                isDark ? t('theme.switchToLight') : t('theme.switchToDark')
+              }
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-border bg-surface text-ink transition-colors hover:border-border-strong hover:bg-raised"
+            >
+              <Icon name={isDark ? 'sun' : 'moon'} size={18} />
+            </button>
+
+            {/* Account menu or Sign in */}
+            {session ? (
+              <div ref={accountMenuRef} className="relative">
                 <button
                   type="button"
-                  onClick={() => void handleSignOut()}
-                  className="min-h-11 rounded-md border border-slate-300 bg-white ps-3 pe-3 text-xs font-medium text-slate-800 hover:bg-slate-100"
+                  onClick={() => setAccountOpen((open) => !open)}
+                  aria-expanded={accountOpen}
+                  aria-haspopup="menu"
+                  aria-label={t('nav.accountMenuAriaLabel')}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface ps-2.5 pe-2.5 text-xs font-semibold text-ink transition-colors hover:border-border-strong hover:bg-raised"
                 >
-                  {t('auth.signOut')}
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-xs font-bold text-on-accent">
+                    {displayName.slice(0, 1).toUpperCase()}
+                  </span>
+                  <span className="hidden max-w-24 truncate sm:inline">
+                    {displayName}
+                  </span>
+                  <Icon name="chevron-down" size={14} className="text-muted" />
                 </button>
+
+                {accountOpen && (
+                  <div
+                    role="menu"
+                    className="absolute end-0 top-[calc(100%+0.5rem)] z-50 w-60 rounded-2xl border border-border bg-surface p-3 text-start shadow-lg"
+                  >
+                    <div className="space-y-1.5 border-b border-border pb-3">
+                      <p className="truncate text-sm font-bold text-ink">
+                        {displayName}
+                      </p>
+                      <Badge variant={role ? 'accent' : 'danger'}>
+                        {role
+                          ? t(`roles.${role}`)
+                          : t('auth.profileMissingBadge')}
+                      </Badge>
+                    </div>
+                    <div className="pt-2.5">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        fullWidth
+                        onClick={() => void handleSignOut()}
+                      >
+                        <Icon name="log-out" size={15} />
+                        <span>{t('auth.signOut')}</span>
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </div>
+            ) : (
+              <Link
+                to="/login"
+                aria-label={t('nav.login')}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-border-strong bg-surface ps-2.5 pe-2.5 text-xs font-semibold text-ink transition-colors hover:bg-raised sm:ps-3.5 sm:pe-3.5 sm:text-sm"
+              >
+                <Icon name="user" size={17} />
+                <span className="hidden sm:inline">{t('nav.login')}</span>
+              </Link>
             )}
           </div>
         </div>
-
-        <nav
-          aria-label={t('nav.primaryAriaLabel')}
-          className="mx-auto flex min-h-11 max-w-3xl gap-1 overflow-x-auto px-4 pb-2"
-        >
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                [
-                  'min-h-11 shrink-0 rounded-lg ps-3 pe-3 flex items-center text-sm font-medium transition-colors',
-                  isActive
-                    ? 'bg-slate-900 text-white'
-                    : 'text-slate-700 hover:bg-slate-100',
-                ].join(' ')
-              }
-            >
-              {t(item.key)}
-            </NavLink>
-          ))}
-        </nav>
       </header>
 
       <OfflineBanner />
 
-      <main className="mx-auto max-w-3xl px-4 py-5">
+      <main className="mx-auto w-full max-w-[1100px] flex-1 px-4 pt-5 pb-24 sm:px-6 md:pt-7 md:pb-12">
         {!isConfigured && (
-          <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 ps-3 pe-3 py-2 text-start text-xs text-amber-900">
-            {t('auth.notConfiguredBody')}
-          </p>
+          <div className="mb-5">
+            <Alert variant="warning">{t('auth.notConfiguredBody')}</Alert>
+          </div>
         )}
 
         {session && (profileError || profileMissing) && (
-          <div
-            role="alert"
-            className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50 ps-3 pe-3 py-2 text-start text-xs text-rose-900"
-          >
-            <p>
+          <div className="mb-5">
+            <Alert
+              variant="danger"
+              actions={
+                <>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => void refreshProfile()}
+                  >
+                    {t('library.retry')}
+                  </Button>
+                  <ButtonLink to="/downloads" variant="primary" size="sm">
+                    {t('nav.downloads')}
+                  </ButtonLink>
+                </>
+              }
+            >
               {profileMissing
                 ? t('auth.profileNotReady')
                 : t('auth.profileLoadError')}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => void refreshProfile()}
-                className="min-h-11 rounded-md border border-rose-300 bg-white ps-3 pe-3 text-xs font-medium text-rose-900 hover:bg-rose-100"
-              >
-                {t('library.retry')}
-              </button>
-              <Link
-                to="/downloads"
-                className="inline-flex min-h-11 items-center rounded-md bg-rose-900 ps-3 pe-3 text-xs font-medium text-white hover:bg-rose-800"
-              >
-                {t('nav.downloads')}
-              </Link>
-            </div>
+            </Alert>
           </div>
         )}
 
@@ -205,13 +358,22 @@ function AppShell() {
           <Route path="/" element={<HomePage />} />
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/watch/:id" element={<WatchPage />} />
-          <Route path="/downloads" element={<DownloadsPage />} />
+          <Route
+            path="/downloads"
+            element={
+              <LegacyLightSurface>
+                <DownloadsPage />
+              </LegacyLightSurface>
+            }
+          />
           <Route path="/login" element={<LoginPage />} />
           <Route
             path="/upload"
             element={
               <RequireRole allowedRoles={['teacher']}>
-                <UploadPage />
+                <LegacyLightSurface>
+                  <UploadPage />
+                </LegacyLightSurface>
               </RequireRole>
             }
           />
@@ -219,7 +381,9 @@ function AppShell() {
             path="/my-videos"
             element={
               <RequireRole allowedRoles={['teacher']}>
-                <MyVideosPage />
+                <LegacyLightSurface>
+                  <MyVideosPage />
+                </LegacyLightSurface>
               </RequireRole>
             }
           />
@@ -227,7 +391,9 @@ function AppShell() {
             path="/moderate"
             element={
               <RequireRole allowedRoles={['moderator']}>
-                <ModeratePage />
+                <LegacyLightSurface>
+                  <ModeratePage />
+                </LegacyLightSurface>
               </RequireRole>
             }
           />
@@ -235,12 +401,57 @@ function AppShell() {
             path="/moderate/:id"
             element={
               <RequireRole allowedRoles={['moderator']}>
-                <ModeratePage />
+                <LegacyLightSurface>
+                  <ModeratePage />
+                </LegacyLightSurface>
               </RequireRole>
             }
           />
         </Routes>
       </main>
+
+      {/* Mobile fixed bottom navigation bar (< 768px), solid opaque surface */}
+      <nav
+        aria-label={t('nav.mobileAriaLabel')}
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+      >
+        <div
+          className="mx-auto grid max-w-[1100px] px-1"
+          style={{
+            gridTemplateColumns: `repeat(${primaryNavItems.length}, minmax(0, 1fr))`,
+          }}
+        >
+          {primaryNavItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              className={({ isActive }) =>
+                [
+                  'flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-semibold transition-colors',
+                  isActive ? 'text-accent' : 'text-muted hover:text-ink',
+                ].join(' ')
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <span
+                    className={[
+                      'flex h-7 w-11 items-center justify-center rounded-full',
+                      isActive ? 'bg-accent-soft' : '',
+                    ].join(' ')}
+                  >
+                    <Icon name={item.icon} size={19} />
+                  </span>
+                  <span className="max-w-full truncate">
+                    {t(item.mobileKey ?? item.key)}
+                  </span>
+                </>
+              )}
+            </NavLink>
+          ))}
+        </div>
+      </nav>
     </div>
   );
 }
