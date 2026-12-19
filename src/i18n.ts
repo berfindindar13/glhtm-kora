@@ -52,6 +52,20 @@ export const SUPPORTED_LOCALES: LocaleMeta[] = discoveredLocales.sort((a, b) => 
 
 const localeByCode = new Map(SUPPORTED_LOCALES.map((loc) => [loc.code, loc]));
 
+const LANGUAGE_ALIASES: Record<string, string> = {
+  ckb: 'ku',
+  kmr: 'ku',
+};
+
+function mapBrowserLanguageTag(tag: string): string | null {
+  const normalized = tag.trim().toLowerCase();
+  if (!normalized) return null;
+  const primary = normalized.split(/[-_]/)[0] ?? '';
+  if (!primary) return null;
+  const mapped = LANGUAGE_ALIASES[primary] ?? primary;
+  return localeByCode.has(mapped) ? mapped : null;
+}
+
 function resolveInitialLanguage(): string {
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
@@ -60,8 +74,18 @@ function resolveInitialLanguage(): string {
     // Ignore storage access errors in restricted webviews.
   }
 
-  const browserLang = navigator.language?.split('-')[0]?.toLowerCase();
-  if (browserLang && localeByCode.has(browserLang)) return browserLang;
+  const candidates: string[] = [];
+  if (Array.isArray(navigator.languages) && navigator.languages.length > 0) {
+    candidates.push(...navigator.languages);
+  }
+  if (navigator.language) {
+    candidates.push(navigator.language);
+  }
+
+  for (const tag of candidates) {
+    const matched = mapBrowserLanguageTag(tag);
+    if (matched) return matched;
+  }
 
   return FALLBACK_LANG;
 }
