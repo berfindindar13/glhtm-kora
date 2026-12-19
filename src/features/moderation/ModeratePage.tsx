@@ -207,7 +207,7 @@ export function ModeratePage() {
           <button
             type="button"
             onClick={() => void navigate('/moderate')}
-            className="mt-4 min-h-10 rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-slate-800"
+            className="mt-4 min-h-11 rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-slate-800"
           >
             {t('moderation.backToQueue')}
           </button>
@@ -243,7 +243,7 @@ export function ModeratePage() {
           type="button"
           disabled={loading || !isOnline}
           onClick={() => void loadLists()}
-          className="min-h-10 rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+          className="min-h-11 rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-xs font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60"
         >
           {t('moderation.refresh')}
         </button>
@@ -272,7 +272,7 @@ export function ModeratePage() {
           type="button"
           onClick={() => setTab('queue')}
           className={[
-            'min-h-10 rounded-lg ps-3.5 pe-3.5 text-sm font-medium transition-colors',
+            'min-h-11 rounded-lg ps-3.5 pe-3.5 text-sm font-medium transition-colors',
             tab === 'queue'
               ? 'bg-slate-900 text-white'
               : 'text-slate-700 hover:bg-slate-100',
@@ -285,7 +285,7 @@ export function ModeratePage() {
           type="button"
           onClick={() => setTab('reviewed')}
           className={[
-            'min-h-10 rounded-lg ps-3.5 pe-3.5 text-sm font-medium transition-colors',
+            'min-h-11 rounded-lg ps-3.5 pe-3.5 text-sm font-medium transition-colors',
             tab === 'reviewed'
               ? 'bg-slate-900 text-white'
               : 'text-slate-700 hover:bg-slate-100',
@@ -304,7 +304,7 @@ export function ModeratePage() {
           <button
             type="button"
             onClick={() => void loadLists()}
-            className="mt-2 min-h-9 rounded-lg bg-rose-900 ps-3 pe-3 text-xs font-medium text-white hover:bg-rose-800"
+            className="mt-2 min-h-11 rounded-lg bg-rose-900 ps-3.5 pe-3.5 text-xs font-medium text-white hover:bg-rose-800"
           >
             {t('library.retry')}
           </button>

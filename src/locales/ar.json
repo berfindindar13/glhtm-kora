@@ -12,6 +12,7 @@
     "label": "اللغة"
   },
   "nav": {
+    "primaryAriaLabel": "التنقل الرئيسي",
     "home": "الرئيسية",
     "library": "المكتبة المفتوحة",
     "downloads": "التنزيلات",

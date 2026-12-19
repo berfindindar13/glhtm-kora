@@ -12,6 +12,7 @@
     "label": "Language"
   },
   "nav": {
+    "primaryAriaLabel": "Primary navigation",
     "home": "Home",
     "library": "Open Library",
     "downloads": "Downloads",

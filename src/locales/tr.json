@@ -12,6 +12,7 @@
     "label": "Dil"
   },
   "nav": {
+    "primaryAriaLabel": "Ana gezinme",
     "home": "Ana Sayfa",
     "library": "Açık Kütüphane",
     "downloads": "İndirilenler",

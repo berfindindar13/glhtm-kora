@@ -105,7 +105,7 @@ export function DownloadsPage() {
           <button
             type="button"
             onClick={() => setConfirmDeleteAll(true)}
-            className="min-h-10 rounded-lg border border-rose-300 bg-white ps-3 pe-3 text-xs font-medium text-rose-700 hover:bg-rose-50"
+            className="min-h-11 rounded-lg border border-rose-300 bg-white ps-3 pe-3 text-xs font-medium text-rose-800 hover:bg-rose-50"
           >
             {t('downloads.deleteAllButton')}
           </button>
@@ -127,7 +127,7 @@ export function DownloadsPage() {
               type="button"
               disabled={deletingAll}
               onClick={() => void handleDeleteAll()}
-              className="min-h-10 rounded-lg bg-rose-700 ps-4 pe-4 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-60"
+              className="min-h-11 rounded-lg bg-rose-700 ps-4 pe-4 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-60"
             >
               {deletingAll
                 ? t('downloads.deleting')
@@ -137,7 +137,7 @@ export function DownloadsPage() {
               type="button"
               disabled={deletingAll}
               onClick={() => setConfirmDeleteAll(false)}
-              className="min-h-10 rounded-lg border border-slate-300 bg-white ps-4 pe-4 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="min-h-11 rounded-lg border border-slate-300 bg-white ps-4 pe-4 text-xs font-medium text-slate-800 hover:bg-slate-50"
             >
               {t('downloads.cancelButton')}
             </button>
@@ -190,7 +190,7 @@ export function DownloadsPage() {
             </div>
           </>
         ) : (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600">
             {t('downloads.storageUnavailable')}
           </p>
         )}
@@ -273,7 +273,7 @@ export function DownloadsPage() {
                   <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5 sm:border-t-0 sm:pt-0">
                     <Link
                       to={`/watch/${video.id}`}
-                      className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg bg-slate-900 ps-3.5 pe-3.5 text-xs font-semibold text-white hover:bg-slate-800 sm:flex-initial"
+                      className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-slate-900 ps-3.5 pe-3.5 text-xs font-semibold text-white hover:bg-slate-800 sm:flex-initial"
                     >
                       {t('downloads.playButton')}
                     </Link>
@@ -281,7 +281,7 @@ export function DownloadsPage() {
                       type="button"
                       disabled={isDeleting || deletingAll}
                       onClick={() => void handleDeleteOne(video.id)}
-                      className="min-h-10 rounded-lg border border-rose-300 bg-white ps-3 pe-3 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-60"
+                      className="min-h-11 rounded-lg border border-rose-300 bg-white ps-3 pe-3 text-xs font-medium text-rose-800 hover:bg-rose-50 disabled:opacity-60"
                     >
                       {isDeleting
                         ? t('downloads.deleting')

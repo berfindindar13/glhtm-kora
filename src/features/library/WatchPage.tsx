@@ -553,7 +553,7 @@ export function WatchPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           to={localCopy && !isOnline ? '/downloads' : '/library'}
-          className="inline-flex min-h-9 items-center text-sm font-medium text-slate-600 hover:text-slate-900"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-slate-700 hover:text-slate-900"
         >
           {localCopy && !isOnline
             ? t('watch.backToDownloads')
@@ -588,7 +588,7 @@ export function WatchPage() {
                     type="button"
                     disabled={!isOnline || !isSupabaseConfigured || redownloading}
                     onClick={() => void handleDeleteAndRedownload()}
-                    className="min-h-10 rounded-lg bg-white ps-4 pe-4 text-xs font-semibold text-slate-900 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-11 rounded-lg bg-white ps-4 pe-4 text-xs font-semibold text-slate-900 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {redownloading
                       ? t('watch.redownloading')
@@ -598,7 +598,7 @@ export function WatchPage() {
                     type="button"
                     disabled={deletingDownload}
                     onClick={() => void handleDeleteLocalCopy()}
-                    className="min-h-10 rounded-lg border border-rose-300 bg-rose-950/60 ps-4 pe-4 text-xs font-medium text-rose-100 hover:bg-rose-900/80 disabled:opacity-50"
+                    className="min-h-11 rounded-lg border border-rose-300 bg-rose-950/60 ps-4 pe-4 text-xs font-medium text-rose-100 hover:bg-rose-900/80 disabled:opacity-50"
                   >
                     {t('watch.deleteDownload')}
                   </button>
@@ -639,7 +639,7 @@ export function WatchPage() {
                   <button
                     type="button"
                     onClick={() => void loadPlaybackUrl()}
-                    className="min-h-10 rounded-lg bg-white ps-4 pe-4 text-xs font-semibold text-slate-900 hover:bg-slate-100"
+                    className="min-h-11 rounded-lg bg-white ps-4 pe-4 text-xs font-semibold text-slate-900 hover:bg-slate-100"
                   >
                     {t('library.retry')}
                   </button>
@@ -695,7 +695,7 @@ export function WatchPage() {
               type="button"
               disabled={deletingDownload}
               onClick={() => void handleDeleteLocalCopy()}
-              className="min-h-10 rounded-lg border border-rose-300 bg-white ps-3.5 pe-3.5 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-60"
+              className="min-h-11 rounded-lg border border-rose-300 bg-white ps-3.5 pe-3.5 text-xs font-medium text-rose-800 hover:bg-rose-50 disabled:opacity-60"
             >
               {deletingDownload
                 ? t('watch.deletingDownload')
@@ -720,7 +720,7 @@ export function WatchPage() {
                         disabled={isDownloading}
                         onClick={() => setSelectedQuality(item.quality)}
                         className={[
-                          'min-h-9 rounded-lg ps-3 pe-3 text-xs font-medium transition-colors disabled:opacity-60',
+                          'min-h-11 rounded-lg ps-3 pe-3 text-xs font-medium transition-colors disabled:opacity-60',
                           isSelected
                             ? 'bg-slate-900 text-white'
                             : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100',
@@ -737,7 +737,7 @@ export function WatchPage() {
                     type="button"
                     disabled={!isOnline}
                     onClick={handleStartDownload}
-                    className="min-h-10 rounded-lg bg-slate-900 ps-4 pe-4 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-11 rounded-lg bg-slate-900 ps-4 pe-4 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {t('watch.downloadOffline')} ({activeQuality.quality} ·{' '}
                     {formatBytes(activeQuality.size_bytes)})
@@ -760,7 +760,7 @@ export function WatchPage() {
                     <button
                       type="button"
                       onClick={() => id && cancelVideoDownload(id)}
-                      className="min-h-9 rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                      className="min-h-11 rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-xs font-medium text-slate-800 hover:bg-slate-100"
                     >
                       {t('watch.cancelDownload')}
                     </button>

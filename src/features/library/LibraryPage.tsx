@@ -189,7 +189,7 @@ export function LibraryPage() {
             <button
               type="button"
               onClick={() => void fetchVideos()}
-              className="min-h-9 rounded-lg border border-amber-300 bg-white ps-3 pe-3 text-xs font-medium text-amber-950 hover:bg-amber-100"
+              className="min-h-11 rounded-lg border border-amber-300 bg-white ps-3 pe-3 text-xs font-medium text-amber-950 hover:bg-amber-100"
             >
               {t('library.retry')}
             </button>
@@ -212,7 +212,7 @@ export function LibraryPage() {
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder={t('library.searchPlaceholder')}
-              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-sky-600 focus:outline-none"
             />
           </div>
 
@@ -227,7 +227,7 @@ export function LibraryPage() {
               id="library-language"
               value={selectedLanguage}
               onChange={(event) => setSelectedLanguage(event.target.value)}
-              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-sky-600 focus:outline-none"
             >
               <option value="">{t('library.allLanguages')}</option>
               {VIDEO_LANGUAGES.map((lang) => (
@@ -249,7 +249,7 @@ export function LibraryPage() {
               id="library-topic"
               value={selectedTopic}
               onChange={(event) => setSelectedTopic(event.target.value)}
-              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-sky-600 focus:outline-none"
             >
               <option value="">{t('library.allTopics')}</option>
               {TOPICS.map((topic) => (
@@ -266,7 +266,7 @@ export function LibraryPage() {
             <button
               type="button"
               onClick={clearFilters}
-              className="min-h-9 rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="min-h-11 rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-xs font-medium text-slate-800 hover:bg-slate-50"
             >
               {t('library.clearFilters')}
             </button>

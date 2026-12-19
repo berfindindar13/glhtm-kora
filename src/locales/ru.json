@@ -12,6 +12,7 @@
     "label": "Язык"
   },
   "nav": {
+    "primaryAriaLabel": "Основная навигация",
     "home": "Главная",
     "library": "Библиотека",
     "downloads": "Загрузки",

@@ -118,7 +118,7 @@ export function MyVideosPage() {
         </div>
         <Link
           to="/upload"
-          className="inline-flex min-h-10 items-center rounded-lg bg-slate-900 ps-3.5 pe-3.5 text-sm font-medium text-white hover:bg-slate-800"
+          className="inline-flex min-h-11 items-center rounded-lg bg-slate-900 ps-3.5 pe-3.5 text-sm font-medium text-white hover:bg-slate-800"
         >
           {t('myVideos.uploadNew')}
         </Link>
@@ -145,7 +145,7 @@ export function MyVideosPage() {
           <button
             type="button"
             onClick={() => void loadVideos()}
-            className="mt-2 min-h-9 rounded-lg bg-rose-900 ps-3 pe-3 text-xs font-medium text-white hover:bg-rose-800"
+            className="mt-2 min-h-11 rounded-lg bg-rose-900 ps-3.5 pe-3.5 text-xs font-medium text-white hover:bg-rose-800"
           >
             {t('library.retry')}
           </button>
@@ -243,7 +243,7 @@ export function MyVideosPage() {
                   {video.status === 'approved' && (
                     <Link
                       to={`/watch/${video.id}`}
-                      className="inline-flex min-h-9 items-center rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-xs font-medium text-slate-800 hover:bg-slate-50"
+                      className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-xs font-medium text-slate-800 hover:bg-slate-50"
                     >
                       {t('myVideos.watchLesson')}
                     </Link>
@@ -253,7 +253,7 @@ export function MyVideosPage() {
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(video.id)}
-                      className="min-h-9 rounded-lg border border-rose-300 bg-white ps-3 pe-3 text-xs font-medium text-rose-700 hover:bg-rose-50"
+                      className="min-h-11 rounded-lg border border-rose-300 bg-white ps-3 pe-3 text-xs font-medium text-rose-800 hover:bg-rose-50"
                     >
                       {t('myVideos.deleteButton')}
                     </button>
@@ -268,7 +268,7 @@ export function MyVideosPage() {
                         type="button"
                         disabled={isDeleting}
                         onClick={() => void handleDelete(video)}
-                        className="min-h-9 rounded-lg bg-rose-700 ps-3 pe-3 text-xs font-medium text-white hover:bg-rose-800 disabled:opacity-60"
+                        className="min-h-11 rounded-lg bg-rose-700 ps-3 pe-3 text-xs font-medium text-white hover:bg-rose-800 disabled:opacity-60"
                       >
                         {isDeleting
                           ? t('myVideos.deleting')
@@ -278,7 +278,7 @@ export function MyVideosPage() {
                         type="button"
                         disabled={isDeleting}
                         onClick={() => setConfirmDeleteId(null)}
-                        className="min-h-9 rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                        className="min-h-11 rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-xs font-medium text-slate-800 hover:bg-slate-50"
                       >
                         {t('myVideos.cancelButton')}
                       </button>

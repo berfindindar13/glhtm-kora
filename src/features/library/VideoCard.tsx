@@ -68,7 +68,7 @@ export function VideoCard({
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-slate-100 text-slate-400">
+          <div className="flex h-full w-full items-center justify-center bg-slate-100 text-slate-600">
             <span className="text-xs font-semibold uppercase tracking-wide">
               {video.language}
             </span>

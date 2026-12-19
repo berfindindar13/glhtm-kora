@@ -210,7 +210,7 @@ export function ReviewPanel({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm font-medium text-slate-800 hover:bg-slate-50"
         >
           {t('moderation.backToQueue')}
         </button>
@@ -263,7 +263,7 @@ export function ReviewPanel({
                 type="button"
                 onClick={() => setSelectedQuality(file.quality)}
                 className={[
-                  'min-h-8 rounded-md ps-2.5 pe-2.5 text-xs font-medium transition-colors',
+                  'min-h-11 rounded-md ps-3 pe-3 text-xs font-medium transition-colors',
                   file.quality === activeFile?.quality
                     ? 'bg-slate-900 text-white'
                     : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100',
@@ -389,7 +389,7 @@ export function ReviewPanel({
               value={rejectionReason}
               onChange={(event) => setRejectionReason(event.target.value)}
               placeholder={t('moderation.rejectionReasonPlaceholder')}
-              className="block w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-900 focus:border-slate-900 focus:outline-none disabled:bg-slate-100"
+              className="block w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-sky-600 focus:outline-none disabled:bg-slate-100"
             />
             <button
               type="button"

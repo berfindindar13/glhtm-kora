@@ -195,7 +195,7 @@ export function UploadPage() {
         </div>
         <Link
           to="/my-videos"
-          className="inline-flex min-h-10 items-center rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm font-medium text-slate-800 hover:bg-slate-50"
         >
           {t('nav.myVideos')}
         </Link>
@@ -227,7 +227,7 @@ export function UploadPage() {
           <div className="mt-3 flex flex-wrap gap-2">
             <Link
               to="/my-videos"
-              className="inline-flex min-h-10 items-center rounded-lg bg-emerald-900 ps-3.5 pe-3.5 text-xs font-medium text-white hover:bg-emerald-800"
+              className="inline-flex min-h-11 items-center rounded-lg bg-emerald-900 ps-3.5 pe-3.5 text-xs font-medium text-white hover:bg-emerald-800"
             >
               {t('upload.goToMyVideos')}
             </Link>
@@ -264,7 +264,7 @@ export function UploadPage() {
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder={t('upload.titlePlaceholder')}
-            className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:outline-none disabled:bg-slate-100"
+            className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-sky-600 focus:outline-none disabled:bg-slate-100"
           />
         </div>
 
@@ -283,7 +283,7 @@ export function UploadPage() {
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             placeholder={t('upload.descriptionPlaceholder')}
-            className="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-900 focus:border-slate-900 focus:outline-none disabled:bg-slate-100"
+            className="mt-1 block w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-sky-600 focus:outline-none disabled:bg-slate-100"
           />
         </div>
 
@@ -300,7 +300,7 @@ export function UploadPage() {
               disabled={uploading}
               value={language}
               onChange={(event) => setLanguage(event.target.value)}
-              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:outline-none disabled:bg-slate-100"
+              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-sky-600 focus:outline-none disabled:bg-slate-100"
             >
               {VIDEO_LANGUAGES.map((lang) => (
                 <option key={lang.code} value={lang.code}>
@@ -322,7 +322,7 @@ export function UploadPage() {
               disabled={uploading}
               value={topic}
               onChange={(event) => setTopic(event.target.value as TopicId)}
-              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:outline-none disabled:bg-slate-100"
+              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-sky-600 focus:outline-none disabled:bg-slate-100"
             >
               {TOPICS.map((item) => (
                 <option key={item} value={item}>
@@ -346,7 +346,7 @@ export function UploadPage() {
               onChange={(event) =>
                 setLicense(event.target.value as VideoLicense)
               }
-              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:outline-none disabled:bg-slate-100"
+              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-sky-600 focus:outline-none disabled:bg-slate-100"
             >
               {VIDEO_LICENSES.map((lic) => (
                 <option key={lic} value={lic}>
@@ -380,7 +380,7 @@ export function UploadPage() {
                 setMainFile(file);
                 setValidationError(null);
               }}
-              className="mt-2 block w-full text-sm text-slate-700 file:me-3 file:min-h-10 file:rounded-lg file:border-0 file:bg-slate-900 file:ps-3 file:pe-3 file:text-xs file:font-medium file:text-white hover:file:bg-slate-800"
+              className="mt-2 block w-full text-sm text-slate-700 file:me-3 file:min-h-11 file:rounded-lg file:border-0 file:bg-slate-900 file:ps-3 file:pe-3 file:text-xs file:font-medium file:text-white hover:file:bg-slate-800"
             />
             {mainFile && (
               <p className="mt-1.5 text-xs text-slate-700">
@@ -413,7 +413,7 @@ export function UploadPage() {
                       event.target.value as SecondaryVideoQuality,
                     )
                   }
-                  className="min-h-9 rounded-lg border border-slate-300 bg-white ps-2.5 pe-2.5 text-xs font-medium text-slate-900"
+                  className="min-h-11 rounded-lg border border-slate-300 bg-white ps-2.5 pe-2.5 text-xs font-medium text-slate-900"
                 >
                   {SECONDARY_VIDEO_QUALITIES.map((q) => (
                     <option key={q} value={q}>
@@ -437,7 +437,7 @@ export function UploadPage() {
                 setSecondaryFile(file);
                 setValidationError(null);
               }}
-              className="mt-2 block w-full text-sm text-slate-700 file:me-3 file:min-h-10 file:rounded-lg file:border file:border-slate-300 file:bg-white file:ps-3 file:pe-3 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-100"
+              className="mt-2 block w-full text-sm text-slate-700 file:me-3 file:min-h-11 file:rounded-lg file:border file:border-slate-300 file:bg-white file:ps-3 file:pe-3 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-100"
             />
             {secondaryFile && (
               <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
@@ -454,7 +454,7 @@ export function UploadPage() {
                       secondaryInputRef.current.value = '';
                     }
                   }}
-                  className="font-medium text-rose-700 underline"
+                  className="inline-flex min-h-11 items-center rounded-md ps-2 pe-2 font-medium text-rose-800 underline hover:bg-rose-50"
                 >
                   {t('upload.removeFile')}
                 </button>
@@ -483,7 +483,7 @@ export function UploadPage() {
                 setThumbnailFile(file);
                 setValidationError(null);
               }}
-              className="mt-2 block w-full text-sm text-slate-700 file:me-3 file:min-h-10 file:rounded-lg file:border file:border-slate-300 file:bg-white file:ps-3 file:pe-3 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-100"
+              className="mt-2 block w-full text-sm text-slate-700 file:me-3 file:min-h-11 file:rounded-lg file:border file:border-slate-300 file:bg-white file:ps-3 file:pe-3 file:text-xs file:font-medium file:text-slate-700 hover:file:bg-slate-100"
             />
             {thumbnailFile && (
               <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
@@ -499,7 +499,7 @@ export function UploadPage() {
                       thumbnailInputRef.current.value = '';
                     }
                   }}
-                  className="font-medium text-rose-700 underline"
+                  className="inline-flex min-h-11 items-center rounded-md ps-2 pe-2 font-medium text-rose-800 underline hover:bg-rose-50"
                 >
                   {t('upload.removeFile')}
                 </button>

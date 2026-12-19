@@ -206,10 +206,10 @@ export function LoginPage() {
             setInfoMessage(null);
           }}
           className={[
-            'min-h-10 flex-1 rounded-md ps-3 pe-3 text-sm font-medium transition-colors',
+            'min-h-11 flex-1 rounded-md ps-3 pe-3 text-sm font-medium transition-colors',
             mode === 'signin'
               ? 'bg-white text-slate-900 shadow-xs'
-              : 'text-slate-600 hover:text-slate-900',
+              : 'text-slate-700 hover:text-slate-900',
           ].join(' ')}
         >
           {t('auth.signInTab')}
@@ -224,10 +224,10 @@ export function LoginPage() {
             setInfoMessage(null);
           }}
           className={[
-            'min-h-10 flex-1 rounded-md ps-3 pe-3 text-sm font-medium transition-colors',
+            'min-h-11 flex-1 rounded-md ps-3 pe-3 text-sm font-medium transition-colors',
             mode === 'signup'
               ? 'bg-white text-slate-900 shadow-xs'
-              : 'text-slate-600 hover:text-slate-900',
+              : 'text-slate-700 hover:text-slate-900',
           ].join(' ')}
         >
           {t('auth.registerTab')}
@@ -284,7 +284,7 @@ export function LoginPage() {
               value={displayName}
               onChange={(event) => setDisplayName(event.target.value)}
               placeholder={t('auth.displayNamePlaceholder')}
-              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+              className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-sky-600 focus:outline-none"
             />
           </div>
         )}
@@ -304,7 +304,7 @@ export function LoginPage() {
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             placeholder={t('auth.emailPlaceholder')}
-            className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+            className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-sky-600 focus:outline-none"
           />
         </div>
 
@@ -324,7 +324,7 @@ export function LoginPage() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             placeholder={t('auth.passwordPlaceholder')}
-            className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+            className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-sky-600 focus:outline-none"
           />
         </div>
 
@@ -340,10 +340,10 @@ export function LoginPage() {
                   <label
                     key={roleOption}
                     className={[
-                      'flex min-h-11 cursor-pointer items-center justify-center rounded-lg border ps-3 pe-3 text-sm font-medium transition-colors',
+                      'flex min-h-11 cursor-pointer items-center justify-center rounded-lg border ps-3 pe-3 text-sm font-medium transition-colors focus-within:ring-2 focus-within:ring-sky-600',
                       isSelected
                         ? 'border-slate-900 bg-slate-900 text-white'
-                        : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50',
+                        : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
                     ].join(' ')}
                   >
                     <input
