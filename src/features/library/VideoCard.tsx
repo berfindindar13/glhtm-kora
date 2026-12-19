@@ -1,8 +1,9 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { formatBytes, getVideoLanguageLabel } from '../../lib/constants';
 import type { PublicVideoQuality, PublicVideoRow } from '../../lib/database.types';
-import { supabase } from '../../lib/supabase';
+import { getThumbnailPublicUrl } from './libraryService';
 
 interface VideoCardProps {
   video: PublicVideoRow;
@@ -19,16 +20,15 @@ function getSmallestQuality(
 
 export function VideoCard({ video }: VideoCardProps) {
   const { t } = useTranslation();
+  const [imgFailed, setImgFailed] = useState(false);
 
   const smallest = getSmallestQuality(video.qualities);
   const languageLabel = getVideoLanguageLabel(video.language);
   const topicLabel = t(`topics.${video.topic}`, { defaultValue: video.topic });
 
-  const thumbnailUrl =
-    video.thumbnail_path && supabase
-      ? supabase.storage.from('thumbnails').getPublicUrl(video.thumbnail_path)
-          .data.publicUrl
-      : null;
+  const thumbnailUrl = !imgFailed
+    ? getThumbnailPublicUrl(video.thumbnail_path)
+    : null;
 
   return (
     <Link
@@ -41,6 +41,7 @@ export function VideoCard({ video }: VideoCardProps) {
             src={thumbnailUrl}
             alt={video.title}
             loading="lazy"
+            onError={() => setImgFailed(true)}
             className="h-full w-full object-cover"
           />
         ) : (

@@ -1,22 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TOPICS, VIDEO_LANGUAGES } from '../../lib/constants';
-import type { PublicVideoQuality, PublicVideoRow } from '../../lib/database.types';
-import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import type { PublicVideoRow } from '../../lib/database.types';
+import { isSupabaseConfigured } from '../../lib/supabase';
+import { fetchPublicVideos } from './libraryService';
 import { VideoCard } from './VideoCard';
-
-function normalizeQualities(raw: unknown): PublicVideoQuality[] {
-  if (!Array.isArray(raw)) return [];
-  return raw.filter(
-    (item): item is PublicVideoQuality =>
-      typeof item === 'object' &&
-      item !== null &&
-      'quality' in item &&
-      'size_bytes' in item &&
-      typeof (item as { quality: unknown }).quality === 'string' &&
-      typeof (item as { size_bytes: unknown }).size_bytes === 'number',
-  );
-}
 
 export function LibraryPage() {
   const { t } = useTranslation();
@@ -30,7 +18,7 @@ export function LibraryPage() {
   const [selectedTopic, setSelectedTopic] = useState('');
 
   const fetchVideos = useCallback(async () => {
-    if (!supabase) {
+    if (!isSupabaseConfigured) {
       setLoading(false);
       return;
     }
@@ -38,29 +26,17 @@ export function LibraryPage() {
     setLoading(true);
     setErrorMessage(null);
 
-    const { data, error } = await supabase
-      .from('public_videos')
-      .select(
-        'id, title, description, language, topic, license, thumbnail_path, created_at, teacher_name, qualities',
-      )
-      .order('created_at', { ascending: false })
-      .limit(100)
-      .returns<PublicVideoRow[]>();
-
-    if (error) {
-      setErrorMessage(error.message);
+    try {
+      const normalized = await fetchPublicVideos();
+      setVideos(normalized);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : t('library.errorTitle'),
+      );
+    } finally {
       setLoading(false);
-      return;
     }
-
-    const normalized: PublicVideoRow[] = (data ?? []).map((row) => ({
-      ...row,
-      qualities: normalizeQualities(row.qualities),
-    }));
-
-    setVideos(normalized);
-    setLoading(false);
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void fetchVideos();

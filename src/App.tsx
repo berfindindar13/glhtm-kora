@@ -6,13 +6,16 @@ import {
   Route,
   Routes,
   useNavigate,
-  useParams,
 } from 'react-router';
 import { AuthProvider } from './features/auth/AuthProvider';
 import { LoginPage } from './features/auth/LoginPage';
 import { RequireRole } from './features/auth/RequireRole';
 import { useAuth } from './features/auth/useAuth';
 import { LibraryPage } from './features/library/LibraryPage';
+import { WatchPage } from './features/library/WatchPage';
+import { ModeratePage } from './features/moderation/ModeratePage';
+import { MyVideosPage } from './features/upload/MyVideosPage';
+import { UploadPage } from './features/upload/UploadPage';
 import { SUPPORTED_LOCALES } from './i18n';
 
 interface PlaceholderPageProps {
@@ -64,16 +67,6 @@ function HomePage() {
   );
 }
 
-function WatchPlaceholder() {
-  const { id } = useParams();
-  return (
-    <PlaceholderPage
-      titleKey="routes.watchTitle"
-      detail={id ? `ID: ${id}` : undefined}
-    />
-  );
-}
-
 interface NavItem {
   to: string;
   key: string;
@@ -95,6 +88,7 @@ function AppShell() {
   }
   if (role === 'teacher') {
     navItems.push({ to: '/upload', key: 'nav.upload', end: false });
+    navItems.push({ to: '/my-videos', key: 'nav.myVideos', end: false });
   }
   if (role === 'moderator') {
     navItems.push({ to: '/moderate', key: 'nav.moderate', end: false });
@@ -200,13 +194,21 @@ function AppShell() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/library" element={<LibraryPage />} />
-          <Route path="/watch/:id" element={<WatchPlaceholder />} />
+          <Route path="/watch/:id" element={<WatchPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route
             path="/upload"
             element={
               <RequireRole allowedRoles={['teacher']}>
-                <PlaceholderPage titleKey="routes.uploadTitle" />
+                <UploadPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/my-videos"
+            element={
+              <RequireRole allowedRoles={['teacher']}>
+                <MyVideosPage />
               </RequireRole>
             }
           />
@@ -214,7 +216,15 @@ function AppShell() {
             path="/moderate"
             element={
               <RequireRole allowedRoles={['moderator']}>
-                <PlaceholderPage titleKey="routes.moderateTitle" />
+                <ModeratePage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/moderate/:id"
+            element={
+              <RequireRole allowedRoles={['moderator']}>
+                <ModeratePage />
               </RequireRole>
             }
           />
