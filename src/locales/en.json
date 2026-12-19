@@ -291,8 +291,14 @@
     "offlineReady": "Ready for offline use"
   },
   "home": {
+    "heroKicker": "Offline-first open education",
+    "heroTitle": "Learn anywhere, even without internet.",
     "heroSubtitle": "Free, moderated video lessons in multiple languages — built to download once and learn without internet on any phone.",
+    "whoKicker": "Accessible education",
     "whoIsLeftOutTitle": "Who is left out — and who Kora serves",
+    "howKicker": "Three simple steps",
+    "ctaBandTitle": "Start learning or share a lesson today.",
+    "ctaBandBody": "Watch approved lessons without an account, or join as a teacher to publish open knowledge.",
     "cards": {
       "noInternetTitle": "No internet or electricity",
       "noInternetBody": "Download lessons once when connected and watch anytime during outages or in airplane mode.",

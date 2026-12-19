@@ -291,8 +291,14 @@
     "offlineReady": "Ji bo bikaranîna bêînternet amade ye"
   },
   "home": {
+    "heroKicker": "Perwerdehiya vekirî ya bêînternet",
+    "heroTitle": "Li her derê fêr bibe, bê înternet jî.",
     "heroSubtitle": "Dersên vîdyoyî yên belaş û pejirandî bi gelek zimanan — carekê daxîne û bê înternet li ser her telefonê fêr bibe.",
+    "whoKicker": "Perwerdehiya gihîştbar",
     "whoIsLeftOutTitle": "Kî li derve dimîne — Kora xizmeta kê dike?",
+    "howKicker": "Sê gavên hêsan",
+    "ctaBandTitle": "Îro dest bi fêrbûnê bike an dersekê parve bike.",
+    "ctaBandBody": "Bêyî hesab dersên pejirandî temaşe bike, an wekî mamoste zanîna vekirî biweşîne.",
     "cards": {
       "noInternetTitle": "Bê înternet an elektrîk",
       "noInternetBody": "Gava girêdan hebe dersan carekê daxîne û di qutbûnan de an di moda balafirê de temaşe bike.",

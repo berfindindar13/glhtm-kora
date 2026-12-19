@@ -291,8 +291,14 @@
     "offlineReady": "Çevrimdışı kullanıma hazır"
   },
   "home": {
+    "heroKicker": "Çevrimdışı öncelikli açık eğitim",
+    "heroTitle": "İnternet olmasa da her yerde öğren.",
     "heroSubtitle": "Birden fazla dilde ücretsiz, moderasyonlu ders videoları — bir kez indirip internet olmadan her telefonda öğrenin.",
+    "whoKicker": "Erişilebilir eğitim",
     "whoIsLeftOutTitle": "Kim dışarıda kalıyor — Kora kime ulaşıyor?",
+    "howKicker": "Üç basit adım",
+    "ctaBandTitle": "Bugün öğrenmeye başla veya bir ders paylaş.",
+    "ctaBandBody": "Hesap açmadan onaylı dersleri izle ya da öğretmen olarak açık eğitim içeriği üret.",
     "cards": {
       "noInternetTitle": "İnternet veya elektriği olmayanlar",
       "noInternetBody": "Bağlantı varken dersleri bir kez indirin; kesintilerde veya uçak modunda dilediğiniz zaman izleyin.",
