@@ -267,6 +267,7 @@
     "playbackError": "Video oynatılamadı.",
     "noFileAvailable": "Bu ders için henüz video dosyası yok.",
     "qualityLabel": "Kalite",
+    "qualityStandard": "Standart",
     "downloadOffline": "Çevrimdışı indir",
     "offlineCopyBadge": "Çevrimdışı kopya",
     "downloadedLabel": "Çevrimdışı izleme için kaydedildi",

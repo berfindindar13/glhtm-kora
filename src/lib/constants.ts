@@ -51,6 +51,13 @@ export function getVideoLanguageLabel(code: string): string {
   return languageMap.get(code) ?? code.toUpperCase();
 }
 
+export function getQualityLabel(
+  quality: string,
+  standardLabel: string,
+): string {
+  return quality.toLowerCase() === 'original' ? standardLabel : quality;
+}
+
 export function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes < 0) return '0 B';
   if (bytes < 1024) return `${Math.round(bytes)} B`;

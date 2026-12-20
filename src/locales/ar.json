@@ -267,6 +267,7 @@
     "playbackError": "تعذّر بدء تشغيل الفيديو.",
     "noFileAvailable": "لا يوجد ملف فيديو متاح لهذا الدرس بعد.",
     "qualityLabel": "الجودة",
+    "qualityStandard": "قياسي",
     "downloadOffline": "تنزيل للمشاهدة دون إنترنت",
     "offlineCopyBadge": "نسخة دون إنترنت",
     "downloadedLabel": "محفوظ للمشاهدة دون إنترنت",

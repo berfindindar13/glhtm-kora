@@ -13,7 +13,11 @@ import {
   SectionLabel,
   Skeleton,
 } from '../../components/ui';
-import { formatBytes, getVideoLanguageLabel } from '../../lib/constants';
+import {
+  formatBytes,
+  getQualityLabel,
+  getVideoLanguageLabel,
+} from '../../lib/constants';
 import type { PublicVideoRow, VideoQuality } from '../../lib/database.types';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { useAuth } from '../auth/useAuth';
@@ -679,7 +683,7 @@ export function WatchPage() {
     downloadTask?.status === 'downloading' || downloadTask?.status === 'saving';
 
   return (
-    <section className="space-y-8 text-start">
+    <section className="space-y-6 text-start">
       {/* Top breadcrumb & offline status */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
@@ -695,7 +699,7 @@ export function WatchPage() {
         </Link>
 
         {localCopy && (
-          <Badge variant="success">
+          <Badge variant="success" className="kora-pop">
             <Icon name="check-circle" size={14} />
             <span>{t('watch.offlineCopyBadge')}</span>
           </Badge>
@@ -704,20 +708,22 @@ export function WatchPage() {
 
       {/* Large cinematic player area */}
       <div className="overflow-hidden rounded-2xl border border-border bg-black">
-        <div className="aspect-video w-full bg-black">
+        <div className="mx-auto aspect-video w-full bg-black lg:max-h-[58vh] lg:max-w-[calc(58vh*16/9)]">
           {localCopy ? (
             localPlaybackFailed ? (
               <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-5 text-center">
                 <Icon
                   name="alert-triangle"
                   size={28}
-                  className="text-danger-ink"
+                  className="text-on-media-danger"
                 />
                 <p className="max-w-md text-sm font-medium text-[#f5f5f4]">
                   {t('watch.localPlaybackError')}
                 </p>
                 {redownloadError && (
-                  <p className="text-xs text-warning-ink">{redownloadError}</p>
+                  <p className="text-xs text-on-media-warning">
+                    {redownloadError}
+                  </p>
                 )}
                 {!isOnline && (
                   <p className="text-xs text-[#b4b4bb]">
@@ -741,6 +747,7 @@ export function WatchPage() {
                     size="sm"
                     loading={deletingDownload}
                     onClick={() => void handleDeleteLocalCopy()}
+                    className="border-on-media-danger/60 text-on-media-danger hover:bg-on-media-danger/15"
                   >
                     <Icon name="trash" size={15} />
                     <span>{t('watch.deleteDownload')}</span>
@@ -778,7 +785,9 @@ export function WatchPage() {
 
               {!loadingUrl && urlError && (
                 <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-5 text-center">
-                  <p className="max-w-md text-sm text-danger-ink">{urlError}</p>
+                  <p className="max-w-md text-sm text-on-media-danger">
+                    {urlError}
+                  </p>
                   <Button
                     variant="primary"
                     size="sm"
@@ -845,7 +854,10 @@ export function WatchPage() {
                 <Icon name="globe" size={13} />
                 <span>{getVideoLanguageLabel(displayMeta.language)}</span>
               </Badge>
-              <Badge variant="accent">
+              <Badge
+                variant="neutral"
+                className="border-accent-border bg-accent-soft text-accent-ink"
+              >
                 {t(`topics.${displayMeta.topic}`, {
                   defaultValue: displayMeta.topic,
                 })}
@@ -873,15 +885,18 @@ export function WatchPage() {
                     {t('watch.downloadedLabel')}
                   </h2>
                 </div>
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-success-border bg-success-bg text-success-ink">
+                <span className="kora-pop flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-success-border bg-success-bg text-success-ink">
                   <Icon name="check-circle" size={20} />
                 </span>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="success">
-                  {localCopy.record.quality} ·{' '}
-                  {formatBytes(localCopy.record.size_bytes)}
+                  {getQualityLabel(
+                    localCopy.record.quality,
+                    t('watch.qualityStandard'),
+                  )}{' '}
+                  · {formatBytes(localCopy.record.size_bytes)}
                 </Badge>
               </div>
 
@@ -951,7 +966,10 @@ export function WatchPage() {
                           ].join(' ')}
                         >
                           <span className="text-xs font-bold leading-tight">
-                            {item.quality}
+                            {getQualityLabel(
+                              item.quality,
+                              t('watch.qualityStandard'),
+                            )}
                           </span>
                           <span
                             className={[
@@ -998,8 +1016,12 @@ export function WatchPage() {
                       >
                         <Icon name="download" size={17} />
                         <span>
-                          {t('watch.downloadOffline')} ({activeQuality.quality} ·{' '}
-                          {formatBytes(activeQuality.size_bytes)})
+                          {t('watch.downloadOffline')} (
+                          {getQualityLabel(
+                            activeQuality.quality,
+                            t('watch.qualityStandard'),
+                          )}{' '}
+                          · {formatBytes(activeQuality.size_bytes)})
                         </span>
                       </Button>
                     )}

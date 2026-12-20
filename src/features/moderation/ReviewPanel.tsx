@@ -10,7 +10,11 @@ import {
   SectionLabel,
   Textarea,
 } from '../../components/ui';
-import { formatBytes, getVideoLanguageLabel } from '../../lib/constants';
+import {
+  formatBytes,
+  getQualityLabel,
+  getVideoLanguageLabel,
+} from '../../lib/constants';
 import type { ModerationChecklist } from '../../lib/database.types';
 import { getDisplayStatus } from '../../lib/videoStatus';
 import { useAuth } from '../auth/useAuth';
@@ -327,7 +331,7 @@ export function ReviewPanel({
 
             {!loadingUrls && urlError && (
               <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-4 text-center">
-                <p className="text-sm text-danger-ink">{urlError}</p>
+                <p className="text-sm text-on-media-danger">{urlError}</p>
                 <Button variant="secondary" size="sm" onClick={onBack}>
                   {t('moderation.backToQueue')}
                 </Button>
@@ -372,7 +376,11 @@ export function ReviewPanel({
                           : 'text-muted hover:text-ink',
                       ].join(' ')}
                     >
-                      {file.quality} · {formatBytes(file.size_bytes)}
+                      {getQualityLabel(
+                        file.quality,
+                        t('watch.qualityStandard'),
+                      )}{' '}
+                      · {formatBytes(file.size_bytes)}
                     </button>
                   );
                 })}

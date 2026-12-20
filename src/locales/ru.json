@@ -267,6 +267,7 @@
     "playbackError": "Не удалось начать воспроизведение видео.",
     "noFileAvailable": "Для этого урока пока нет видеофайла.",
     "qualityLabel": "Качество",
+    "qualityStandard": "Стандартное",
     "downloadOffline": "Скачать офлайн",
     "offlineCopyBadge": "Офлайн-копия",
     "downloadedLabel": "Сохранено для просмотра офлайн",

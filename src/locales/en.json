@@ -267,6 +267,7 @@
     "playbackError": "Could not start video playback.",
     "noFileAvailable": "No video file is available for this lesson yet.",
     "qualityLabel": "Quality",
+    "qualityStandard": "Standard",
     "downloadOffline": "Download for offline",
     "offlineCopyBadge": "Offline copy",
     "downloadedLabel": "Saved for offline viewing",

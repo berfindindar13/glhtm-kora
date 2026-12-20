@@ -13,7 +13,11 @@ import {
   SectionLabel,
   Skeleton,
 } from '../../components/ui';
-import { formatBytes, getVideoLanguageLabel } from '../../lib/constants';
+import {
+  formatBytes,
+  getQualityLabel,
+  getVideoLanguageLabel,
+} from '../../lib/constants';
 import { getTitleGradient } from '../library/titleGradient';
 import { BlobThumbnail } from './BlobThumbnail';
 import { clearDownloadTask } from './downloadService';
@@ -353,7 +357,11 @@ export function DownloadsPage() {
                       className="absolute top-2.5 start-2.5 shadow-sm"
                     >
                       <span>
-                        {video.quality} · {formatBytes(video.size_bytes)}
+                        {getQualityLabel(
+                          video.quality,
+                          t('watch.qualityStandard'),
+                        )}{' '}
+                        · {formatBytes(video.size_bytes)}
                       </span>
                     </Badge>
 

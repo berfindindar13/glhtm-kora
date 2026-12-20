@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Badge, Icon } from '../../components/ui';
-import { formatBytes, getVideoLanguageLabel } from '../../lib/constants';
+import {
+  formatBytes,
+  getQualityLabel,
+  getVideoLanguageLabel,
+} from '../../lib/constants';
 import type { PublicVideoQuality, PublicVideoRow } from '../../lib/database.types';
 import { BlobThumbnail } from '../offline/BlobThumbnail';
 import { useOnlineStatus } from '../offline/useOnlineStatus';
@@ -128,7 +132,7 @@ export function VideoCard({
 
           <span className="text-xs font-semibold text-muted">
             {smallest
-              ? `${smallest.quality} · ${formatBytes(smallest.size_bytes)}`
+              ? `${getQualityLabel(smallest.quality, t('watch.qualityStandard'))} · ${formatBytes(smallest.size_bytes)}`
               : t('library.noFileYet')}
           </span>
         </div>
