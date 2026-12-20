@@ -53,6 +53,8 @@ export function VideoCard({
       ? getThumbnailPublicUrl(video.thumbnail_path)
       : null;
 
+  const hasRealThumbnail = Boolean(localThumbnailBlob || remoteThumbnailUrl);
+
   const gradientFallback = (
     <div
       style={{ background: getTitleGradient(video.title) }}
@@ -60,7 +62,7 @@ export function VideoCard({
     >
       <div
         aria-hidden="true"
-        className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-[#111113]/80 text-white transition-all duration-150 group-hover:scale-105 group-hover:border-transparent group-hover:bg-accent group-hover:text-on-accent"
+        className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-[#111113]/80 text-white transition-transform duration-150 group-hover:scale-[1.02] group-active:scale-[1.02]"
       >
         <Icon name="play" size={18} className="ms-0.5" />
       </div>
@@ -70,29 +72,40 @@ export function VideoCard({
   return (
     <Link
       to={`/watch/${video.id}`}
-      className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface text-start transition-colors hover:border-accent-border active:scale-[0.99]"
+      className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface text-start transition-colors hover:border-accent-border"
     >
       <div
         style={{ background: getTitleGradient(video.title) }}
         className="relative aspect-video w-full overflow-hidden"
       >
         {localThumbnailBlob ? (
-          <BlobThumbnail
-            blob={localThumbnailBlob}
-            alt={video.title}
-            fallbackLabel={video.language}
-            fallback={gradientFallback}
-          />
+          <div className="h-full w-full transition-transform duration-150 group-hover:scale-[1.02] group-active:scale-[1.02]">
+            <BlobThumbnail
+              blob={localThumbnailBlob}
+              alt={video.title}
+              fallbackLabel={video.language}
+              fallback={gradientFallback}
+            />
+          </div>
         ) : remoteThumbnailUrl ? (
           <img
             src={remoteThumbnailUrl}
             alt={video.title}
             loading="lazy"
             onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-150 group-hover:scale-[1.02] group-active:scale-[1.02]"
           />
         ) : (
           gradientFallback
+        )}
+
+        {hasRealThumbnail && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-2.5 end-2.5 flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-[#111113]/90 text-white transition-transform duration-150 group-hover:scale-[1.02] group-active:scale-[1.02]"
+          >
+            <Icon name="play" size={14} className="ms-0.5" />
+          </span>
         )}
 
         {isDownloaded && (

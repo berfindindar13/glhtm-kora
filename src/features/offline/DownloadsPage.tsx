@@ -325,7 +325,7 @@ export function DownloadsPage() {
               >
                 <div
                   aria-hidden="true"
-                  className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-[#111113]/80 text-white transition-all duration-150 group-hover:scale-105 group-hover:border-transparent group-hover:bg-accent group-hover:text-on-accent"
+                  className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-[#111113]/80 text-white transition-transform duration-150 group-hover:scale-[1.02] group-active:scale-[1.02]"
                 >
                   <Icon name="play" size={18} className="ms-0.5" />
                 </div>
@@ -339,18 +339,29 @@ export function DownloadsPage() {
               >
                 <Link
                   to={`/watch/${video.id}`}
-                  className="group block focus-visible:outline-none"
+                  className="group block rounded-t-2xl"
                 >
                   <div
                     style={{ background: getTitleGradient(video.title) }}
                     className="relative aspect-video w-full overflow-hidden"
                   >
-                    <BlobThumbnail
-                      blob={video.thumbnail}
-                      alt={video.title}
-                      fallbackLabel={video.language}
-                      fallback={gradientFallback}
-                    />
+                    <div className="h-full w-full transition-transform duration-150 group-hover:scale-[1.02] group-active:scale-[1.02]">
+                      <BlobThumbnail
+                        blob={video.thumbnail}
+                        alt={video.title}
+                        fallbackLabel={video.language}
+                        fallback={gradientFallback}
+                      />
+                    </div>
+
+                    {video.thumbnail && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute bottom-2.5 end-2.5 flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-[#111113]/90 text-white transition-transform duration-150 group-hover:scale-[1.02] group-active:scale-[1.02]"
+                      >
+                        <Icon name="play" size={14} className="ms-0.5" />
+                      </span>
+                    )}
 
                     <Badge
                       variant="accent"

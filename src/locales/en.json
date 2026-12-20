@@ -95,7 +95,7 @@
   "library": {
     "subtitle": "Browse approved open lessons you can watch anytime.",
     "searchLabel": "Search",
-    "searchPlaceholder": "Search by lesson title...",
+    "searchPlaceholder": "Search lessons...",
     "languageFilterLabel": "Lesson language",
     "allLanguages": "All languages",
     "topicFilterLabel": "Topic",

@@ -157,6 +157,14 @@ export function LibraryPage() {
 
   const hasActiveFilters = Boolean(searchQuery.trim() || activeFilterCount > 0);
 
+  const filterChipClass = (active: boolean) =>
+    [
+      'min-h-11 rounded-full border ps-3.5 pe-3.5 text-xs font-semibold transition-colors',
+      active
+        ? 'border-transparent bg-accent font-bold text-on-accent'
+        : 'border-border bg-bg text-ink hover:border-border-strong hover:bg-raised',
+    ].join(' ');
+
   const clearFilters = () => {
     setSearchQuery('');
     setSelectedLanguage('');
@@ -333,12 +341,7 @@ export function LibraryPage() {
                     type="button"
                     aria-pressed={selectedLanguage === ''}
                     onClick={() => setSelectedLanguage('')}
-                    className={[
-                      'min-h-11 rounded-full border ps-3.5 pe-3.5 text-xs font-semibold transition-colors',
-                      selectedLanguage === ''
-                        ? 'border-transparent bg-accent font-bold text-on-accent'
-                        : 'border-border bg-bg text-ink hover:border-border-strong hover:bg-raised',
-                    ].join(' ')}
+                    className={filterChipClass(selectedLanguage === '')}
                   >
                     {t('library.allLanguages')}
                   </button>
@@ -354,12 +357,7 @@ export function LibraryPage() {
                         onClick={() =>
                           setSelectedLanguage(active ? '' : lang.code)
                         }
-                        className={[
-                          'min-h-11 rounded-full border ps-3.5 pe-3.5 text-xs font-semibold transition-colors',
-                          active
-                            ? 'border-transparent bg-accent font-bold text-on-accent'
-                            : 'border-border bg-bg text-ink hover:border-border-strong hover:bg-raised',
-                        ].join(' ')}
+                        className={filterChipClass(active)}
                       >
                         {lang.nativeName}
                       </button>
@@ -381,12 +379,7 @@ export function LibraryPage() {
                     type="button"
                     aria-pressed={selectedTopic === ''}
                     onClick={() => setSelectedTopic('')}
-                    className={[
-                      'min-h-11 rounded-full border ps-3.5 pe-3.5 text-xs font-semibold transition-colors',
-                      selectedTopic === ''
-                        ? 'border-accent-border bg-accent-soft text-accent-ink'
-                        : 'border-border bg-bg text-muted hover:border-border-strong hover:text-ink',
-                    ].join(' ')}
+                    className={filterChipClass(selectedTopic === '')}
                   >
                     {t('library.allTopics')}
                   </button>
@@ -399,12 +392,7 @@ export function LibraryPage() {
                         type="button"
                         aria-pressed={active}
                         onClick={() => setSelectedTopic(active ? '' : topic)}
-                        className={[
-                          'min-h-11 rounded-full border ps-3.5 pe-3.5 text-xs font-semibold transition-colors',
-                          active
-                            ? 'border-accent-border bg-accent-soft text-accent-ink'
-                            : 'border-border bg-bg text-muted hover:border-border-strong hover:text-ink',
-                        ].join(' ')}
+                        className={filterChipClass(active)}
                       >
                         {t(`topics.${topic}`)}
                       </button>

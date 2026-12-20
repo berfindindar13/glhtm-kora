@@ -95,7 +95,7 @@
   "library": {
     "subtitle": "تصفّح الدروس المفتوحة المعتمدة وشاهدها في أي وقت.",
     "searchLabel": "بحث",
-    "searchPlaceholder": "ابحث بعنوان الدرس...",
+    "searchPlaceholder": "ابحث عن درس...",
     "languageFilterLabel": "لغة الدرس",
     "allLanguages": "كل اللغات",
     "topicFilterLabel": "الموضوع",
