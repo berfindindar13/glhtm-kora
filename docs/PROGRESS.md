@@ -255,3 +255,29 @@
   - **Moderator:** Sign in as moderator -> verify `/moderate` queue items display the blue `"In review"` badge alongside waiting time, and `/moderate/:id` still transitions `pending -> in_review` and displays the blue badge; verify top-bar Account popover layout.
 - **Known issues:**
   - None.
+
+
+## 2026-12-20 — Original Kangaroo Mascot & Full-Viewport Home Hero Redesign
+- **Done:**
+  - **Mascot Component (`src/components/mascot/KangarooMascot.tsx`, 27.8 KB < 30 KB):**
+    - Designed an original, semi-realistic 3D-animation style inline SVG kangaroo bust (warm caramel fur gradients, cream muzzle/chest/inner ears, tucked paws, glossy eyes with clipped sclera & dual highlights, and a token-driven brand-red Kora scarf) iterated across 4 rendered light+dark PNG passes (`scratch/mascot/iter-1.png` through `iter-4.png`).
+    - Implemented a single `requestAnimationFrame` loop (paused on `visibilitychange` and `IntersectionObserver` off-screen): pointer & touch eye-tracking with clamped radius and `lerp` smoothing, subtle head parallax tilt (max `3deg`), 3-second idle return to center, periodic natural eyelid blink, occasional ear twitch, and ~1.5% idle breathing.
+    - Full `prefers-reduced-motion` support (stops idle/breathing/blink/twitch/rAF smoothing while keeping direct pointer eye tracking) and translated `role="img"` `aria-label` across all 5 locales.
+  - **Redesigned Home Hero (`src/components/HomePage.tsx`, `src/index.css`):**
+    - Replaced and deleted `src/components/HeroIllustration.tsx`.
+    - Built a full-viewport hero card using `svh` units (`min-h-[calc(100svh-var(--header-h)-...)]`) with a subtle animated down-chevron scroll cue leading to `#home-who-heading` below the fold; desktop places copy on the start side and mascot stage on the end side, mobile stacks mascot stage on top and copy below.
+    - Added pre-baked radial red glow (zero SVG blur filters), thin animated dashed rounded triangle outline, and 3 floating ordered-list step bubbles at the triangle corners (step 1 top, steps 2 & 3 at lower corners mirrored in RTL via logical utilities) with distinct CSS `transform` bobbing phases. Removed the old bottom "How it works" section while keeping "Who does Kora reach?" unchanged below.
+    - Added short bubble step labels (`home.steps.uploadShort`, `approveShort`, `learnOfflineShort`) and `home.scrollCueAriaLabel` across all 5 locales (`tr`, `en`, `ku`, `ar`, `ru`).
+  - **Verification, Audits & Bundle Impact:**
+    - Passed `npm run verify` (`typecheck`, `lint`, `build`) before every commit, import case-sensitivity audit (`0` mismatches), legacy-class grep (`0` hits), and confirmed `dist/sw.js` precaches 17 app-shell entries (keeping `og-image.png` excluded).
+    - Browser verification (`http://127.0.0.1:4173/`): verified `360×800`, `390×844`, `768×1024`, and `1280×800` in light & dark themes, `tr` (LTR) & `ar` (RTL) with `0` console errors, `0` horizontal overflow, and `0` bubble overlaps; verified pointer eye-tracking across two opposite pointer positions (`(120, 140)` vs `(1180, 680)`).
+    - **Gzip bundle impact:** CSS `8.04 kB -> 8.53 kB` (`+0.49 kB`), main JS `259.39 kB -> 263.31 kB` (`+3.92 kB`), `index.html` `1.22 kB -> 1.22 kB` (`0.00 kB`).
+  - Updated `docs/DEMO.md` opening script to showcase the mascot hero and floating step bubbles.
+- **Remains:**
+  - Optional: check real Android phone smoothness & touch-point eye tracking after deploy.
+- **Known issues:**
+  - None.
+- **Translations to review:**
+  - `ku`: `"home.mascotAriaLabel"` (`"Maskota kangûroyê ya Korayê bi şala sor"`), `"home.scrollCueAriaLabel"` (`"Ber bi jêr ve bişemite"`), `"home.steps.approveShort"` (`"Çavdêr dipejirîne"`).
+  - `ar`: `"home.mascotAriaLabel"` (`"تميمة كورا الكنغر بوشاح أحمر"`).
+  - `ru`: `"home.steps.approveShort"` (`"Модератор проверяет"` vs `"Модератор одобряет"`).

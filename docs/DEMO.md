@@ -23,17 +23,16 @@ Sahneye çıkmadan 15 dakika önce şu maddeleri tek tek doğrulayın:
 
 ## 2. 4 Dakikalık Canlı Demo Senaryosu
 
-### 0:00 – 0:40 | Problem: "Kim Dışarıda Kalıyor?"
+### 0:00 – 0:40 | Açılış: Kora Maskot Hero ve "Kora Kime Ulaşıyor?"
 - **Ekran:** Ana Sayfa (`/`) — `<deployed URL>`
 - **Anlatım:**
-  - *"Erişilebilir eğitim dediğimizde ilk soru şu: Kim dışarıda kalıyor?"*
-  - Ana sayfadaki 4 kartı işaret edin:
+  - İlk ekranda tam görünüm alanını kaplayan **Kora kanguru maskotu**, etrafındaki kesikli üçgen yörünge ve köşelerdeki 3 yüzen adım balonunu gösterin: **1. Öğretmen yükler → 2. Moderatör onaylar → 3. Öğrenci indirir, çevrimdışı öğrenir.** (İmleci oynatarak maskotun gözlerinin takip ettiğini kısaca gösterebilirsiniz.)
+  - Aşağı kaydırma okuyla **"Kora kime ulaşıyor?"** bölümüne inin ve 4 kartı işaret edin:
     1. İnternet veya elektriği kesilen öğrenciler,
     2. Kırsal ve dezavantajlı bölgelerdeki gençler,
     3. Eğitim dilini ana dili olarak konuşmayanlar,
     4. Depolama alanı dar, düşük donanımlı Android telefon kullananlar.
-  - *"Kora, bu dört grup için tasarlanmış çevrimdışı öncelikli, çok dilli bir açık eğitim PWA'sıdır. Kurulum için uygulama mağazası gerekmez; öğrenciler hesap açmadan dersleri çevrimiçi izleyebilir, öğrenci hesabıyla giriş yapıp dersleri indirerek çevrimdışı öğrenebilir."*
-  - Alttaki 3 adımlı şeridi gösterin: **Öğretmenler yükler → Moderatörler onaylar → Öğrenciler indirir ve çevrimdışı öğrenir.**
+  - *"Kora — Eğitim herkese ulaşsın. Uygulama mağazası gerekmez; öğrenciler hesap açmadan dersleri çevrimiçi izleyebilir, öğrenci hesabıyla giriş yapıp dersleri indirerek çevrimdışı öğrenebilir."*
 
 ### 0:40 – 1:25 | Öğretmen Ders Yükler
 - **Ekran:** Bilgisayarda `<teacher account>` ile `/upload` sayfası.
