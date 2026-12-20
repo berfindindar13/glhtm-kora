@@ -132,13 +132,7 @@ export function DownloadsPage() {
       {/* Page header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <SectionLabel>{t('downloads.kicker')}</SectionLabel>
-            <Badge variant="success">
-              <Icon name="wifi-off" size={12} />
-              <span>{t('downloads.worksOfflineNote')}</span>
-            </Badge>
-          </div>
+          <SectionLabel>{t('downloads.kicker')}</SectionLabel>
           <h1 className="heading-page text-ink">
             {t('routes.downloadsTitle')}
           </h1>

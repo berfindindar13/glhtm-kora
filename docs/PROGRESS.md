@@ -218,3 +218,25 @@
   - Uninstall and reinstall the PWA on the demo Android phone from `https://kora-iota-one.vercel.app/` after deploy so the new emblem icon and splash screen apply.
 - **Known issues:**
   - None.
+
+
+## 2026-12-20 — Home Polish, Library Filters Panel, License Removal & Top-Bar Cleanup
+- **Done:**
+  - **Home & Tagline:** Removed the "Ready for offline use" badge, hero "Browse library" / "Install app" buttons & iOS install hint, "Who is left out?" phrase + duplicate kicker (now `"Kora kime ulaşıyor?"` across all 5 locales), and bottom CTA band. Updated the tagline everywhere (`app.tagline`, `<title>`, `meta description`, `manifest.name`/`description`, OG/Twitter tags, `<noscript>`, and regenerated `1200×630` `public/og-image.png` with `?v=3`, excluded from SW precache) to `"Eğitim herkese ulaşsın"` (`en`: `"Education for everyone"`, `ar`: `"ليصل التعليم إلى الجميع"`, `ku`: `"Perwerde bigihîje her kesî"`, `ru`: `"Образование для каждого"`). Put Turkish (`tr`) first in both `SUPPORTED_LOCALES` (`src/i18n.ts`) and `VIDEO_LANGUAGES` (`src/lib/constants.ts`) while preserving the relative order of all other languages.
+  - **Library Filters:** Replaced the horizontally scrolling language/topic chip strips in `LibraryPage.tsx` with a single sticky **"Filters"** toggle button (`aria-expanded`, active count badge, closed by default), removable active filter summary chips below the search bar, and a wrapping multi-line panel showing all 10 video languages (Turkish first), all 10 topics, "All" options, and "Clear filters".
+  - **License UI Removal:** Removed license inputs, review badges, and display badges from `UploadPage.tsx`, `uploadService.ts` (omitted from `videos.insert` so the Postgres default `CC BY` applies; `videos.Insert.license` remains optional), `WatchPage.tsx`, `ReviewPanel.tsx`, and `MyVideosPage.tsx`, and updated `docs/SPEC.md` and `docs/DEMO.md`.
+  - **Top Bar, Downloads & Account Popover:** Removed the "Install app" button from the top bar (`App.tsx`), updated the Account popover to a single-row `[profile circle icon] [truncated display name] [role badge]` layout above the sign-out button, changed the Downloads kicker label to `"Kora"` across all 5 locales, removed the green "Works without internet" badge from `DownloadsPage.tsx`, and updated `docs/DEMO.md` (PWA install via Chrome menu).
+  - **Verification & Audits:**
+    - `npm run verify` (`typecheck`, `lint`, `build`) passed before every commit.
+    - Audits: `0` removed-string leftovers in `.ts`/`.tsx`/`index.html`, `0` legacy classes (`bg-white`, `text-slate-*`, `bg-slate-*`, `backdrop-blur`), `0` import case mismatches.
+    - Browser verification (`http://127.0.0.1:4173/`): verified Home and Library (Filters closed & open, active filter chips, Turkish-first ordering) at `1280×800` and `360×800` in `tr` (LTR) and `ar` (RTL), light theme, with `0` console errors and `0` horizontal overflow.
+    - **Gzip bundle impact:** CSS `8.04 kB -> 8.04 kB` (`0.00 kB`), main JS `260.14 kB -> 259.44 kB` (`-0.70 kB`), `index.html` `1.35 kB -> 1.22 kB` (`-0.13 kB`).
+- **Remains (manual visual check for signed-in views):**
+  - Sign in as a **Student** -> open the top-bar profile popover at `360px` and `1280px` (`tr` and `ar`) to verify `[profile icon circle] [truncated name] [role badge]` alignment and sign-out button; open `/downloads` to verify the `"Kora"` label and absence of the green "Works without internet" badge.
+  - Sign in as a **Teacher** / **Moderator** -> verify `/upload` (2-column Language + Topic, Turkish first, no License field), `/my-videos`, and `/moderate/:id` show no license badges.
+- **Known issues:**
+  - Unused legacy locale keys (`pwa.installButton`, `pwa.offlineReady`, `upload.licenseLabel`, `watch.licenseLabel`) were kept in `src/locales/*.json` for safety with zero UI usages.
+- **Translations to review:**
+  - `ku`: `"library.filtersButton"` (`"Parzûn"`), `"library.removeFilterAriaLabel"` (`"Parzûna {{label}} rake"`), `"app.tagline"` (`"Perwerde bigihîje her kesî"`).
+  - `ar`: `"library.filtersButton"` (`"التصفية"` vs `"الفلاتر"`), `"library.removeFilterAriaLabel"` (`"إزالة فلتر {{label}}"`).
+  - `ru`: `"home.whoIsLeftOutTitle"` (`"До кого доходит Kora?"` vs `"Кому помогает Kora?"`).

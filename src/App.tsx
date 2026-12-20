@@ -28,7 +28,6 @@ import { WatchPage } from './features/library/WatchPage';
 import { ModeratePage } from './features/moderation/ModeratePage';
 import { DownloadsPage } from './features/offline/DownloadsPage';
 import { OfflineBanner } from './features/offline/OfflineBanner';
-import { usePwaInstall } from './features/offline/pwaInstall';
 import { MyVideosPage } from './features/upload/MyVideosPage';
 import { UploadPage } from './features/upload/UploadPage';
 import { SUPPORTED_LOCALES } from './i18n';
@@ -49,7 +48,6 @@ function AppShell() {
   const location = useLocation();
   usePageTitle();
   const { isDark, toggleTheme } = useTheme();
-  const { canInstall, isInstalled, promptInstall } = usePwaInstall();
   const {
     session,
     profile,
@@ -183,20 +181,8 @@ function AppShell() {
             </nav>
           </div>
 
-          {/* Compact utilities: install (md+), language picker, theme toggle, account */}
+          {/* Compact utilities: language picker, theme toggle, account */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {!isInstalled && canInstall && (
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => void promptInstall()}
-                className="hidden md:inline-flex"
-              >
-                <Icon name="download" size={15} />
-                <span>{t('pwa.installButton')}</span>
-              </Button>
-            )}
-
             {/* Compact globe language select */}
             <div className="flex h-11 items-center gap-1.5 rounded-xl border border-border bg-surface ps-2.5 pe-2 text-ink transition-colors focus-within:border-accent hover:border-border-strong">
               <Icon name="globe" size={15} className="shrink-0 text-muted" />
@@ -258,13 +244,22 @@ function AppShell() {
                 {accountOpen && (
                   <div
                     role="menu"
-                    className="absolute end-0 top-[calc(100%+0.5rem)] z-50 w-60 rounded-2xl border border-border bg-surface p-3 text-start shadow-lg"
+                    className="absolute end-0 top-[calc(100%+0.5rem)] z-50 w-64 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-border bg-surface p-3 text-start shadow-lg"
                   >
-                    <div className="space-y-1.5 border-b border-border pb-3">
-                      <p className="truncate text-sm font-bold text-ink">
+                    <div className="flex items-center gap-2.5 border-b border-border pb-3">
+                      <span
+                        aria-hidden="true"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-accent-border bg-accent-soft text-accent-ink"
+                      >
+                        <Icon name="user" size={17} />
+                      </span>
+                      <p className="min-w-0 flex-1 truncate text-sm font-bold text-ink">
                         {displayName}
                       </p>
-                      <Badge variant={role ? 'accent' : 'danger'}>
+                      <Badge
+                        variant={role ? 'accent' : 'danger'}
+                        className="shrink-0 whitespace-nowrap"
+                      >
                         {role
                           ? t(`roles.${role}`)
                           : t('auth.profileMissingBadge')}
