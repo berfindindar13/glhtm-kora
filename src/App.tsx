@@ -394,7 +394,7 @@ function AppShell() {
               end={item.end}
               className={({ isActive }) =>
                 [
-                  'flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-semibold transition-colors',
+                  'flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-xs font-semibold transition-colors',
                   isActive ? 'text-accent-ink' : 'text-muted hover:text-ink',
                 ].join(' ')
               }

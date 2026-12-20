@@ -58,7 +58,7 @@ const ORBIT_STEPS = [
   {
     number: '3',
     labelKey: 'home.steps.learnOfflineShort',
-    positionClass: 'bottom-0 start-0 max-w-[49%]',
+    positionClass: 'bottom-0 start-0 max-w-[47%]',
     floatClass: 'kora-float-3',
   },
 ] as const;
@@ -70,30 +70,36 @@ export function HomePage() {
   return (
     <div className="space-y-12 text-start sm:space-y-16">
       {/* Full-viewport Hero Card */}
-      <section className="relative flex min-h-[calc(100svh-var(--header-h)-3.5rem-env(safe-area-inset-bottom)-2rem)] flex-col justify-between overflow-hidden rounded-3xl border border-border border-t-4 border-t-accent bg-surface px-4 py-5 sm:px-8 sm:py-8 md:min-h-[calc(100svh-var(--header-h)-3.5rem)] lg:px-12 lg:py-10">
+      <section className="relative flex min-h-[calc(100svh-var(--header-h)-3.5rem-env(safe-area-inset-bottom)-2rem)] flex-col justify-between overflow-hidden rounded-3xl border border-border bg-surface px-4 py-4 sm:px-8 sm:py-8 md:min-h-[calc(100svh-var(--header-h)-3.5rem)] lg:px-12 lg:py-10">
+        {/* Inner top accent bar clipped cleanly by the rounded card */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-accent"
+        />
+
         <div className="my-auto grid grid-cols-1 items-center gap-5 sm:gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Mascot + Dashed Triangle Stage (top on mobile, end side on desktop) */}
           <div className="order-1 lg:order-2 lg:col-span-6">
-            <div className="relative mx-auto aspect-[1/0.94] w-full max-w-[310px] sm:max-w-[390px] lg:max-w-[440px]">
+            <div className="relative mx-auto aspect-[1/0.98] w-full max-w-[292px] sm:max-w-[390px] lg:max-w-[440px]">
               {/* Pre-baked soft radial red glow behind mascot (no expensive blur filter) */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-[14%] rounded-full"
+                className="pointer-events-none absolute inset-x-[15%] top-[10%] bottom-[22%] rounded-full"
                 style={{
                   background:
                     'radial-gradient(circle, color-mix(in srgb, var(--accent) 20%, transparent) 0%, color-mix(in srgb, var(--accent) 7%, transparent) 48%, transparent 72%)',
                 }}
               />
 
-              {/* Thin dashed rounded triangle outline (apex up, symmetric) */}
+              {/* Thin dashed rounded triangle outline (mirrored in RTL so flow stays 1 -> 2 -> 3) */}
               <svg
-                viewBox="0 0 360 330"
+                viewBox="0 0 360 350"
                 fill="none"
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 h-full w-full"
+                className="pointer-events-none absolute inset-0 h-full w-full rtl:scale-x-[-1]"
               >
                 <path
-                  d="M164 38 Q180 14 196 38 L322 252 Q336 276 308 276 L52 276 Q24 276 38 252 Z"
+                  d="M164 44 Q180 20 196 44 L318 240 Q332 262 304 262 L56 262 Q28 262 42 240 Z"
                   stroke="var(--accent)"
                   strokeWidth="2.2"
                   strokeDasharray="7 8"
@@ -105,7 +111,7 @@ export function HomePage() {
               </svg>
 
               {/* Kangaroo Mascot centered inside triangle */}
-              <div className="absolute inset-x-0 top-[18%] mx-auto w-[55%] sm:top-[17%] sm:w-[57%]">
+              <div className="absolute inset-x-0 top-[15%] mx-auto w-[50%] sm:top-[15%] sm:w-[53%]">
                 <KangarooMascot />
               </div>
 
@@ -127,11 +133,11 @@ export function HomePage() {
                     >
                       <span
                         aria-hidden="true"
-                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-extrabold text-on-accent sm:h-6 sm:w-6 sm:text-xs"
+                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-extrabold text-on-accent sm:h-6 sm:w-6"
                       >
                         {step.number}
                       </span>
-                      <span className="text-[11px] font-bold leading-tight text-ink sm:text-xs">
+                      <span className="text-xs font-bold leading-tight text-ink">
                         {t(step.labelKey)}
                       </span>
                     </div>

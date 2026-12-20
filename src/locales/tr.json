@@ -370,7 +370,7 @@
     "steps": {
       "uploadShort": "Öğretmen yükler",
       "approveShort": "Moderatör onaylar",
-      "learnOfflineShort": "Öğrenci indirir, çevrimdışı öğrenir",
+      "learnOfflineShort": "Çevrimdışı öğrenir",
       "uploadTitle": "Öğretmenler yükler",
       "uploadBody": "Eğitimciler açık Creative Commons lisanslarıyla kısa dersler paylaşır.",
       "approveTitle": "Moderatörler onaylar",

@@ -9,7 +9,7 @@ export function SectionLabel({ children, className = '' }: SectionLabelProps) {
   return (
     <p
       className={[
-        'inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-muted',
+        'inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-muted',
         className,
       ]
         .filter(Boolean)

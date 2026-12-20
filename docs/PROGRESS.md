@@ -281,3 +281,22 @@
   - `ku`: `"home.mascotAriaLabel"` (`"Maskota kangûroyê ya Korayê bi şala sor"`), `"home.scrollCueAriaLabel"` (`"Ber bi jêr ve bişemite"`), `"home.steps.approveShort"` (`"Çavdêr dipejirîne"`).
   - `ar`: `"home.mascotAriaLabel"` (`"تميمة كورا الكنغر بوشاح أحمر"`).
   - `ru`: `"home.steps.approveShort"` (`"Модератор проверяет"` vs `"Модератор одобряет"`).
+
+
+## 2026-12-20 — Pre-Demo UX, Contrast & Motion Polish (Packages A, B, C)
+- **Done:**
+  - **Package A (Watch & ReviewPanel):** Capped desktop player height (`lg:max-h-[58vh] lg:max-w-[calc(58vh*16/9)]`, centered, 16:9) so the title and "Download for offline" card sit above the fold at `1280×800` while keeping mobile unchanged; added `--on-media-danger` (`#fca5a5`) and `--on-media-warning` (`#fde68a`) tokens in `src/index.css` for AA/AAA contrast on black video surfaces in both themes (`WatchPage.tsx`, `ReviewPanel.tsx`); added display-only `getQualityLabel()` (`src/lib/constants.ts`) mapping `"original"` to localized `"Standart"` / `"Standard"` / `"قياسي"` / `"Standard"` / `"Стандартное"` (`watch.qualityStandard`) across Watch, VideoCard, Downloads, and Moderation without changing stored values; changed the Watch topic badge from solid accent to soft accent tint; added one-time `.kora-pop` animation (`240ms`, `opacity` + `scale(0.92 -> 1)`, disabled in `prefers-reduced-motion`) on the "Offline copy" badge and downloaded check icon.
+  - **Package B (Library, Downloads & OfflineBanner):** Added a small opaque dark play badge in the bottom-end corner of real thumbnails in `VideoCard.tsx` and `DownloadsPage.tsx` with `transform`-only `scale(1.02)` hover/active feedback; unified selected/unselected chip styles between language and topic groups in `LibraryPage.tsx`; shortened `library.searchPlaceholder` across all 5 locales (`tr`: `"Ders ara..."`) so it never clips at `360px`; removed `focus-visible:outline-none` from the `DownloadsPage.tsx` card image link; added one-time `.kora-enter` animation (`200ms`, `opacity` + `4px` `translateY`, disabled in `prefers-reduced-motion`) to `OfflineBanner.tsx`.
+  - **Package C (Home Polish & Docs):** Replaced `border-t-4 border-t-accent` on the Home hero card with an inner absolutely positioned `h-1 bg-accent` bar cleanly clipped by `overflow-hidden rounded-3xl`; mirrored the dashed triangle SVG in RTL (`rtl:scale-x-[-1]`) so the animated flow follows `1 -> 2 -> 3` in Arabic; adjusted triangle vertical spacing and shortened `home.steps.learnOfflineShort` in `tr`, `ar`, and `ku` so bubbles never overlap each other, the mascot, or the triangle base at `360×640`, `360×800`, and `390×844` (max 2 lines); raised all `text-[11px]` in `App.tsx`, `HomePage.tsx`, and `SectionLabel.tsx` to `12px` (`text-xs`); updated `docs/DEMO.md` teacher status wording to `"İnceleniyor"` (`in_review`).
+  - **Verification, Audits & Bundle Impact:**
+    - Passed `npm run verify` (`typecheck`, `lint`, `build`) before every commit; import case-sensitivity audit (`0` mismatches); legacy-class grep (`0` hits).
+    - Browser verification on `http://127.0.0.1:4173/`: verified Home (`360×640`, `360×800`, `390×844`, `1280×800` in `tr` & `ar`), Library with Filters (`1280×800` Light/Dark & `360×800`), and Watch (`1280×800` Light/Dark) with `0` console errors and `0` horizontal overflow.
+    - **Gzip bundle impact:** CSS `8.55 kB -> 8.77 kB` (`+0.22 kB`), main JS `263.31 kB -> 263.72 kB` (`+0.41 kB`), `index.html` `1.22 kB -> 1.22 kB` (`0.00 kB`).
+- **Remains:**
+  - Optional: visual spot-check of `DownloadsPage` with a signed-in student account (play badge on local Blob thumbnail + keyboard focus ring) and `OfflineBanner` enter animation in airplane mode.
+- **Known issues:**
+  - None.
+- **Translations to review:**
+  - `ku`: `"watch.qualityStandard"` (`"Standard"`), `"library.searchPlaceholder"` (`"Li dersan bigere..."`), `"home.steps.learnOfflineShort"` (`"Bêînternet fêr dibe"`).
+  - `ar`: `"watch.qualityStandard"` (`"قياسي"`), `"home.steps.learnOfflineShort"` (`"تعلّم دون إنترنت"`).
+  - `ru`: `"watch.qualityStandard"` (`"Стандартное"`).
