@@ -1,6 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  Icon,
+  SectionLabel,
+  Skeleton,
+  type BadgeVariant,
+  type IconName,
+} from '../../components/ui';
 import { getVideoLanguageLabel } from '../../lib/constants';
 import type { VideoStatus } from '../../lib/database.types';
 import { isSupabaseConfigured } from '../../lib/supabase';
@@ -20,12 +32,36 @@ import { ReviewPanel } from './ReviewPanel';
 
 type ModerationTab = 'queue' | 'reviewed';
 
-const STATUS_BADGE_STYLES: Record<VideoStatus, string> = {
-  pending: 'bg-amber-100 text-amber-900 border-amber-200',
-  in_review: 'bg-sky-100 text-sky-900 border-sky-200',
-  approved: 'bg-emerald-100 text-emerald-900 border-emerald-200',
-  rejected: 'bg-rose-100 text-rose-900 border-rose-200',
+const STATUS_META: Record<
+  VideoStatus,
+  { variant: BadgeVariant; icon: IconName }
+> = {
+  pending: { variant: 'info', icon: 'clock' },
+  in_review: { variant: 'warning', icon: 'shield' },
+  approved: { variant: 'success', icon: 'check-circle' },
+  rejected: { variant: 'danger', icon: 'alert-triangle' },
 };
+
+function formatWaitingTime(
+  createdAtIso: string,
+  t: (key: string, opts?: Record<string, unknown>) => string,
+): string {
+  const createdMs = new Date(createdAtIso).getTime();
+  if (Number.isNaN(createdMs)) return '';
+  const diffMinutes = Math.max(0, Math.floor((Date.now() - createdMs) / 60000));
+  if (diffMinutes < 1) {
+    return t('moderation.waitingJustNow');
+  }
+  if (diffMinutes < 60) {
+    return t('moderation.waitingMinutes', { count: diffMinutes });
+  }
+  const diffHours = Math.floor(diffMinutes / 60);
+  if (diffHours < 24) {
+    return t('moderation.waitingHours', { count: diffHours });
+  }
+  const diffDays = Math.floor(diffHours / 24);
+  return t('moderation.waitingDays', { count: diffDays });
+}
 
 export function ModeratePage() {
   const { t, i18n } = useTranslation();
@@ -160,26 +196,26 @@ export function ModeratePage() {
 
   if (!isSupabaseConfigured) {
     return (
-      <section className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-start shadow-xs">
-        <h1 className="text-xl font-semibold text-amber-950">
-          {t('routes.moderateTitle')}
-        </h1>
-        <p className="mt-2 text-sm text-amber-900">
-          {t('auth.notConfiguredBody')}
-        </p>
+      <section className="space-y-4 text-start">
+        <SectionLabel>{t('moderation.kicker')}</SectionLabel>
+        <h1 className="heading-page text-ink">{t('routes.moderateTitle')}</h1>
+        <Alert variant="warning">{t('auth.notConfiguredBody')}</Alert>
       </section>
     );
   }
 
   if (!isOnline && !activeVideo) {
     return (
-      <section className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-start shadow-xs">
-        <h1 className="text-xl font-semibold text-amber-950">
-          {t('offline.needsInternetTitle')}
-        </h1>
-        <p className="mt-2 text-sm text-amber-900">
+      <section className="space-y-4 text-start">
+        <SectionLabel>{t('moderation.kicker')}</SectionLabel>
+        <h1 className="heading-page text-ink">{t('routes.moderateTitle')}</h1>
+        <Alert
+          variant="warning"
+          icon="wifi-off"
+          title={t('offline.needsInternetTitle')}
+        >
           {t('offline.needsInternetModerate')}
-        </p>
+        </Alert>
       </section>
     );
   }
@@ -187,29 +223,45 @@ export function ModeratePage() {
   if (routeVideoId) {
     if (loading && !activeVideo) {
       return (
-        <section className="rounded-xl border border-slate-200 bg-white p-5 text-start shadow-xs">
-          <p className="text-sm text-slate-600">{t('moderation.loading')}</p>
+        <section className="space-y-4 text-start" aria-busy="true">
+          <Skeleton className="h-11 w-40" />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+            <Card padding="none" className="overflow-hidden">
+              <Skeleton className="aspect-video w-full rounded-none" />
+              <div className="space-y-3 p-5">
+                <Skeleton className="h-6 w-3/4" />
+                <Skeleton className="h-4 w-1/2" />
+                <Skeleton className="h-16 w-full" />
+              </div>
+            </Card>
+            <Card padding="md" className="space-y-3">
+              <Skeleton className="h-5 w-1/2" />
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
+            </Card>
+          </div>
         </section>
       );
     }
 
     if (!activeVideo) {
       return (
-        <section className="rounded-xl border border-slate-200 bg-white p-5 text-start shadow-xs">
-          <h1 className="text-lg font-semibold text-slate-900">
-            {t('moderation.notFoundTitle')}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            {t('moderation.notFoundBody')}
-          </p>
-          <button
-            type="button"
-            onClick={() => void navigate('/moderate')}
-            className="mt-4 min-h-11 rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-slate-800"
-          >
-            {t('moderation.backToQueue')}
-          </button>
-        </section>
+        <EmptyState
+          icon="shield"
+          title={t('moderation.notFoundTitle')}
+          description={t('moderation.notFoundBody')}
+          actions={
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => void navigate('/moderate')}
+            >
+              <Icon name="arrow-start" size={16} className="rtl:rotate-180" />
+              <span>{t('moderation.backToQueue')}</span>
+            </Button>
+          }
+        />
       );
     }
 
@@ -226,127 +278,140 @@ export function ModeratePage() {
   const displayedItems = tab === 'queue' ? queue : reviewed;
 
   return (
-    <section className="space-y-4 text-start">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900">
-            {t('routes.moderateTitle')}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
+    <section className="space-y-6 text-start">
+      {/* Page header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <SectionLabel>{t('moderation.kicker')}</SectionLabel>
+          <h1 className="heading-page text-ink">{t('routes.moderateTitle')}</h1>
+          <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
             {t('moderation.subtitle')}
           </p>
         </div>
 
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           disabled={loading || !isOnline}
           onClick={() => void loadLists()}
-          className="min-h-11 rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-xs font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60"
         >
-          {t('moderation.refresh')}
-        </button>
+          <Icon name="refresh" size={15} />
+          <span>{t('moderation.refresh')}</span>
+        </Button>
       </div>
 
+      {/* Decision confirmation & audit warning */}
       {noticeMessage && (
-        <div
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950"
-        >
+        <Alert variant="success" role="status">
           {noticeMessage}
-        </div>
+        </Alert>
       )}
 
-      {warningMessage && (
-        <div
-          role="alert"
-          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"
-        >
-          {warningMessage}
-        </div>
-      )}
+      {warningMessage && <Alert variant="warning">{warningMessage}</Alert>}
 
-      <div className="flex gap-2 border-b border-slate-200 pb-2">
-        <button
-          type="button"
-          onClick={() => setTab('queue')}
-          className={[
-            'min-h-11 rounded-lg ps-3.5 pe-3.5 text-sm font-medium transition-colors',
-            tab === 'queue'
-              ? 'bg-slate-900 text-white'
-              : 'text-slate-700 hover:bg-slate-100',
-          ].join(' ')}
-        >
-          {t('moderation.queueTab')} ({queue.length})
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setTab('reviewed')}
-          className={[
-            'min-h-11 rounded-lg ps-3.5 pe-3.5 text-sm font-medium transition-colors',
-            tab === 'reviewed'
-              ? 'bg-slate-900 text-white'
-              : 'text-slate-700 hover:bg-slate-100',
-          ].join(' ')}
-        >
-          {t('moderation.reviewedTab')} ({reviewed.length})
-        </button>
+      {/* Segmented control tabs with counts */}
+      <div
+        role="tablist"
+        aria-label={t('routes.moderateTitle')}
+        className="inline-grid w-full grid-cols-2 rounded-2xl border border-border bg-surface p-1.5 sm:w-auto"
+      >
+        {(
+          [
+            ['queue', 'moderation.queueTab', queue.length],
+            ['reviewed', 'moderation.reviewedTab', reviewed.length],
+          ] as const
+        ).map(([tabId, labelKey, count]) => {
+          const active = tab === tabId;
+          return (
+            <button
+              key={tabId}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setTab(tabId)}
+              className={[
+                'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl ps-4 pe-3 text-xs font-bold transition-colors sm:text-sm',
+                active
+                  ? 'bg-accent text-on-accent'
+                  : 'text-muted hover:text-ink',
+              ].join(' ')}
+            >
+              <span className="truncate">{t(labelKey)}</span>
+              <span
+                className={[
+                  'inline-flex min-w-6 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-extrabold',
+                  active
+                    ? 'bg-on-accent/15 text-on-accent'
+                    : 'bg-raised text-ink',
+                ].join(' ')}
+              >
+                {count}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
+      {/* Error alert */}
       {errorMessage && (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"
+        <Alert
+          variant="danger"
+          actions={
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => void loadLists()}
+            >
+              {t('library.retry')}
+            </Button>
+          }
         >
-          <p>{errorMessage}</p>
-          <button
-            type="button"
-            onClick={() => void loadLists()}
-            className="mt-2 min-h-11 rounded-lg bg-rose-900 ps-3.5 pe-3.5 text-xs font-medium text-white hover:bg-rose-800"
-          >
-            {t('library.retry')}
-          </button>
-        </div>
+          {errorMessage}
+        </Alert>
       )}
 
+      {/* Loading skeleton */}
       {loading && (
         <div className="space-y-3" aria-busy="true">
           {[0, 1, 2].map((idx) => (
-            <div
-              key={idx}
-              className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
-            >
-              <div className="h-4 w-2/3 animate-pulse rounded bg-slate-200" />
-              <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-slate-100" />
-            </div>
+            <Card key={idx} padding="md" className="space-y-2.5">
+              <div className="flex items-start justify-between gap-3">
+                <Skeleton className="h-5 w-2/3" />
+                <Skeleton className="h-6 w-24 rounded-full" />
+              </div>
+              <Skeleton className="h-3.5 w-1/2" />
+            </Card>
           ))}
         </div>
       )}
 
+      {/* Empty state */}
       {!loading && !errorMessage && displayedItems.length === 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 text-start shadow-xs">
-          <h2 className="text-base font-semibold text-slate-900">
-            {tab === 'queue'
+        <EmptyState
+          icon={tab === 'queue' ? 'check-circle' : 'shield'}
+          title={
+            tab === 'queue'
               ? t('moderation.emptyQueueTitle')
-              : t('moderation.emptyReviewedTitle')}
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            {tab === 'queue'
+              : t('moderation.emptyReviewedTitle')
+          }
+          description={
+            tab === 'queue'
               ? t('moderation.emptyQueueSubtitle')
-              : t('moderation.emptyReviewedSubtitle')}
-          </p>
-        </div>
+              : t('moderation.emptyReviewedSubtitle')
+          }
+        />
       )}
 
+      {/* Queue / Reviewed cards */}
       {!loading && !errorMessage && displayedItems.length > 0 && (
         <div className="space-y-3">
           {displayedItems.map((video) => {
             const teacherName =
               video.teacher?.display_name || t('moderation.unknownTeacher');
-            const timestamp = new Date(
-              tab === 'reviewed' && video.reviewed_at
-                ? video.reviewed_at
-                : video.created_at,
+            const statusMeta = STATUS_META[video.status];
+            const waitingLabel = formatWaitingTime(video.created_at, t);
+            const reviewedAtLabel = new Date(
+              video.reviewed_at ?? video.created_at,
             ).toLocaleString(i18n.language, {
               month: 'short',
               day: 'numeric',
@@ -363,33 +428,53 @@ export function ModeratePage() {
                   setWarningMessage(null);
                   void navigate(`/moderate/${video.id}`);
                 }}
-                className="block w-full rounded-xl border border-slate-200 bg-white p-4 text-start shadow-xs transition-colors hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                className="group block w-full rounded-2xl border border-border bg-surface p-4 text-start transition-colors hover:border-accent-border hover:bg-raised/40 sm:p-5"
               >
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <h2 className="text-base font-semibold text-slate-900">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <h2 className="text-base font-bold leading-snug text-ink group-hover:text-accent-ink sm:text-lg">
                       {video.title}
                     </h2>
-                    <p className="mt-1 text-xs text-slate-600">
-                      {t('library.byTeacher', { name: teacherName })} ·{' '}
-                      {getVideoLanguageLabel(video.language)} ·{' '}
-                      {t(`topics.${video.topic}`, {
-                        defaultValue: video.topic,
-                      })}{' '}
-                      · {timestamp}
-                    </p>
+
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+                        <Icon name="user" size={13} className="text-muted" />
+                        <span>
+                          {t('library.byTeacher', { name: teacherName })}
+                        </span>
+                      </span>
+
+                      <span className="inline-flex items-center gap-1.5">
+                        <Icon name="clock" size={13} />
+                        <span>
+                          {tab === 'queue' ? waitingLabel : reviewedAtLabel}
+                        </span>
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      <Badge variant="neutral">
+                        {getVideoLanguageLabel(video.language)}
+                      </Badge>
+                      <Badge variant="neutral">
+                        {t(`topics.${video.topic}`, {
+                          defaultValue: video.topic,
+                        })}
+                      </Badge>
+                    </div>
                   </div>
 
-                  <span
-                    className={`inline-flex shrink-0 items-center rounded-full border ps-2.5 pe-2.5 py-0.5 text-xs font-medium ${STATUS_BADGE_STYLES[video.status]}`}
-                  >
-                    {t(`videoStatus.${video.status}`)}
-                  </span>
+                  <Badge variant={statusMeta.variant} className="shrink-0">
+                    <Icon name={statusMeta.icon} size={13} />
+                    <span>{t(`videoStatus.${video.status}`)}</span>
+                  </Badge>
                 </div>
 
                 {video.status === 'rejected' && video.rejection_reason && (
-                  <p className="mt-2 line-clamp-2 text-xs text-rose-800">
-                    {t('myVideos.rejectionReasonLabel')}:{' '}
+                  <p className="mt-3 line-clamp-2 rounded-xl border border-danger-border bg-danger-bg px-3 py-2 text-xs text-danger-ink">
+                    <span className="font-bold">
+                      {t('myVideos.rejectionReasonLabel')}:{' '}
+                    </span>
                     {video.rejection_reason}
                   </p>
                 )}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   BrowserRouter,
@@ -40,18 +40,6 @@ interface NavItem {
   mobileKey?: string;
   icon: IconName;
   end: boolean;
-}
-
-/**
- * Temporary light surface wrapper for Round B routes so their existing
- * slate-on-white typography stays legible in Dark Mode until Round B redesign.
- */
-function LegacyLightSurface({ children }: { children: ReactNode }) {
-  return (
-    <div className="rounded-2xl border border-border bg-white p-4 text-slate-900 sm:p-6">
-      {children}
-    </div>
-  );
 }
 
 function AppShell() {
@@ -372,9 +360,7 @@ function AppShell() {
             path="/moderate"
             element={
               <RequireRole allowedRoles={['moderator']}>
-                <LegacyLightSurface>
-                  <ModeratePage />
-                </LegacyLightSurface>
+                <ModeratePage />
               </RequireRole>
             }
           />
@@ -382,9 +368,7 @@ function AppShell() {
             path="/moderate/:id"
             element={
               <RequireRole allowedRoles={['moderator']}>
-                <LegacyLightSurface>
-                  <ModeratePage />
-                </LegacyLightSurface>
+                <ModeratePage />
               </RequireRole>
             }
           />

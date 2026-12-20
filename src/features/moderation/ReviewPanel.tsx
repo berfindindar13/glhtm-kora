@@ -1,7 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Field,
+  Icon,
+  SectionLabel,
+  Textarea,
+  type BadgeVariant,
+  type IconName,
+} from '../../components/ui';
 import { formatBytes, getVideoLanguageLabel } from '../../lib/constants';
-import type { ModerationChecklist } from '../../lib/database.types';
+import type { ModerationChecklist, VideoStatus } from '../../lib/database.types';
 import { useAuth } from '../auth/useAuth';
 import {
   isLikelyNetworkError,
@@ -26,6 +38,16 @@ interface ReviewPanelProps {
   ) => void;
 }
 
+const STATUS_META: Record<
+  VideoStatus,
+  { variant: BadgeVariant; icon: IconName }
+> = {
+  pending: { variant: 'info', icon: 'clock' },
+  in_review: { variant: 'warning', icon: 'shield' },
+  approved: { variant: 'success', icon: 'check-circle' },
+  rejected: { variant: 'danger', icon: 'alert-triangle' },
+};
+
 export function ReviewPanel({
   video,
   onBack,
@@ -46,18 +68,32 @@ export function ReviewPanel({
     copyright: false,
     suitability: false,
   });
+  const [rejectMode, setRejectMode] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const [submittingAction, setSubmittingAction] = useState<
+    'approved' | 'rejected' | null
+  >(null);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  const reasonTextareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const isReviewable =
     video.status === 'pending' || video.status === 'in_review';
+  const submitting = submittingAction !== null;
 
   useEffect(() => {
     setChecklist({ accuracy: false, copyright: false, suitability: false });
+    setRejectMode(false);
     setRejectionReason('');
     setActionError(null);
   }, [video.id]);
+
+  // Focus the rejection reason textarea as soon as reject mode opens.
+  useEffect(() => {
+    if (rejectMode) {
+      reasonTextareaRef.current?.focus();
+    }
+  }, [rejectMode]);
 
   // Move pending -> in_review when moderator opens the video.
   useEffect(() => {
@@ -146,10 +182,11 @@ export function ReviewPanel({
 
     if (decision === 'rejected' && !rejectionReason.trim()) {
       setActionError(t('moderation.reasonRequiredError'));
+      reasonTextareaRef.current?.focus();
       return;
     }
 
-    setSubmitting(true);
+    setSubmittingAction(decision);
     try {
       const result = await submitModerationDecision({
         videoId: video.id,
@@ -183,8 +220,17 @@ export function ReviewPanel({
         setActionError(t('moderation.decisionError'));
       }
     } finally {
-      setSubmitting(false);
+      setSubmittingAction(null);
     }
+  };
+
+  const handleRejectClick = () => {
+    setActionError(null);
+    if (!rejectMode) {
+      setRejectMode(true);
+      return;
+    }
+    void handleDecision('rejected');
   };
 
   const submittedAt = new Date(video.created_at).toLocaleString(i18n.language, {
@@ -195,230 +241,350 @@ export function ReviewPanel({
     minute: '2-digit',
   });
 
+  const reviewedAt = video.reviewed_at
+    ? new Date(video.reviewed_at).toLocaleString(i18n.language, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : null;
+
   const teacherName =
     video.teacher?.display_name || t('moderation.unknownTeacher');
+  const statusMeta = STATUS_META[video.status];
+
+  const decisionButtons = (
+    <div className="flex flex-wrap items-center gap-2.5">
+      <button
+        type="button"
+        disabled={!allChecklistChecked || submitting || !isOnline}
+        aria-busy={submittingAction === 'approved' || undefined}
+        onClick={() => void handleDecision('approved')}
+        className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-success-border bg-success-bg ps-4 pe-4 text-sm font-bold text-success-ink transition-colors hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {submittingAction === 'approved' ? (
+          <span
+            aria-hidden="true"
+            className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+          />
+        ) : (
+          <Icon name="check-circle" size={16} />
+        )}
+        <span>
+          {submittingAction === 'approved'
+            ? t('moderation.submitting')
+            : t('moderation.approveButton')}
+        </span>
+      </button>
+
+      <Button
+        variant="danger"
+        size="md"
+        loading={submittingAction === 'rejected'}
+        disabled={
+          submitting ||
+          !isOnline ||
+          (rejectMode && !rejectionReason.trim())
+        }
+        onClick={handleRejectClick}
+        className="flex-1"
+      >
+        <Icon name="x" size={16} />
+        <span>
+          {submittingAction === 'rejected'
+            ? t('moderation.submitting')
+            : rejectMode
+              ? t('moderation.confirmRejectButton')
+              : t('moderation.rejectButton')}
+        </span>
+      </Button>
+    </div>
+  );
 
   return (
-    <div className="space-y-4 text-start">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex min-h-11 items-center rounded-lg border border-slate-300 bg-white ps-3 pe-3 text-sm font-medium text-slate-800 hover:bg-slate-50"
-        >
-          {t('moderation.backToQueue')}
-        </button>
+    <div
+      className={[
+        'space-y-5 text-start',
+        isReviewable ? 'pb-28 lg:pb-4' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      {/* Top bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Button variant="secondary" size="sm" onClick={onBack}>
+          <Icon name="arrow-start" size={16} className="rtl:rotate-180" />
+          <span>{t('moderation.backToQueue')}</span>
+        </Button>
 
-        <span className="rounded-full bg-slate-100 ps-3 pe-3 py-1 text-xs font-medium text-slate-800">
-          {t(`videoStatus.${video.status}`)}
-        </span>
+        <Badge variant={statusMeta.variant}>
+          <Icon name={statusMeta.icon} size={13} />
+          <span>{t(`videoStatus.${video.status}`)}</span>
+        </Badge>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-        <div className="aspect-video w-full bg-slate-950">
-          {loadingUrls && (
-            <div className="flex h-full w-full items-center justify-center text-sm text-slate-300">
-              {t('moderation.loadingVideo')}
-            </div>
-          )}
+      {/* Two-column desktop layout: player & metadata left, decision panel right */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start">
+        {/* Left column: video player + quality switcher + metadata */}
+        <Card padding="none" className="overflow-hidden">
+          <div className="aspect-video w-full bg-[#0a0a0c]">
+            {loadingUrls && (
+              <div className="flex h-full w-full items-center justify-center text-sm text-[#b4b4bb]">
+                {t('moderation.loadingVideo')}
+              </div>
+            )}
 
-          {!loadingUrls && urlError && (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-4 text-center">
-              <p className="text-sm text-rose-200">{urlError}</p>
-              <button
-                type="button"
-                onClick={onBack}
-                className="min-h-11 rounded-lg bg-white ps-4 pe-4 text-xs font-semibold text-slate-900 hover:bg-slate-100"
-              >
-                {t('moderation.backToQueue')}
-              </button>
-            </div>
-          )}
+            {!loadingUrls && urlError && (
+              <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-4 text-center">
+                <p className="text-sm text-danger-ink">{urlError}</p>
+                <Button variant="secondary" size="sm" onClick={onBack}>
+                  {t('moderation.backToQueue')}
+                </Button>
+              </div>
+            )}
 
-          {!loadingUrls && !urlError && !activeFile && (
-            <div className="flex h-full w-full items-center justify-center p-4 text-center text-sm text-slate-300">
-              {t('moderation.noVideoFiles')}
-            </div>
-          )}
+            {!loadingUrls && !urlError && !activeFile && (
+              <div className="flex h-full w-full items-center justify-center p-4 text-center text-sm text-[#b4b4bb]">
+                {t('moderation.noVideoFiles')}
+              </div>
+            )}
 
-          {!loadingUrls && !urlError && activeFile && (
-            <video
-              key={activeFile.signedUrl}
-              src={activeFile.signedUrl}
-              controls
-              playsInline
-              preload="metadata"
-              className="h-full w-full"
-            />
-          )}
-        </div>
-
-        {signedFiles.length > 1 && (
-          <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 bg-slate-50 ps-4 pe-4 py-2.5">
-            <span className="text-xs font-medium text-slate-600">
-              {t('watch.qualityLabel')}:
-            </span>
-            {signedFiles.map((file) => (
-              <button
-                key={file.id}
-                type="button"
-                onClick={() => setSelectedQuality(file.quality)}
-                className={[
-                  'min-h-11 rounded-md ps-3 pe-3 text-xs font-medium transition-colors',
-                  file.quality === activeFile?.quality
-                    ? 'bg-slate-900 text-white'
-                    : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100',
-                ].join(' ')}
-              >
-                {file.quality} · {formatBytes(file.size_bytes)}
-              </button>
-            ))}
-          </div>
-        )}
-
-        <div className="space-y-3 p-4">
-          <h2 className="text-lg font-semibold text-slate-900">
-            {video.title}
-          </h2>
-
-          <div className="flex flex-wrap gap-2 text-xs text-slate-600">
-            <span className="rounded-full bg-slate-100 ps-2.5 pe-2.5 py-0.5 font-medium text-slate-800">
-              {t('library.byTeacher', { name: teacherName })}
-            </span>
-            <span className="rounded-full bg-slate-100 ps-2.5 pe-2.5 py-0.5 font-medium text-slate-800">
-              {getVideoLanguageLabel(video.language)}
-            </span>
-            <span className="rounded-full bg-slate-100 ps-2.5 pe-2.5 py-0.5 font-medium text-slate-800">
-              {t(`topics.${video.topic}`, { defaultValue: video.topic })}
-            </span>
-            <span className="rounded-full bg-slate-100 ps-2.5 pe-2.5 py-0.5 font-medium text-slate-800">
-              {video.license}
-            </span>
-            <span className="rounded-full bg-slate-100 ps-2.5 pe-2.5 py-0.5 text-slate-600">
-              {submittedAt}
-            </span>
+            {!loadingUrls && !urlError && activeFile && (
+              <video
+                key={activeFile.signedUrl}
+                src={activeFile.signedUrl}
+                controls
+                playsInline
+                preload="metadata"
+                className="h-full w-full"
+              />
+            )}
           </div>
 
-          <p className="whitespace-pre-line text-sm text-slate-700">
-            {video.description}
-          </p>
-        </div>
-      </div>
-
-      {isReviewable ? (
-        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <div>
-            <h3 className="text-base font-semibold text-slate-900">
-              {t('moderation.checklistTitle')}
-            </h3>
-            <p className="mt-0.5 text-xs text-slate-600">
-              {t('moderation.checklistSubtitle')}
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
-            {(
-              [
-                ['accuracy', 'moderation.checkAccuracy'],
-                ['copyright', 'moderation.checkCopyright'],
-                ['suitability', 'moderation.checkSuitability'],
-              ] as const
-            ).map(([key, labelKey]) => (
-              <label
-                key={key}
-                className="flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 hover:bg-slate-50"
-              >
-                <input
-                  type="checkbox"
-                  checked={checklist[key]}
-                  disabled={submitting}
-                  onChange={(event) =>
-                    setChecklist((prev) => ({
-                      ...prev,
-                      [key]: event.target.checked,
-                    }))
-                  }
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-slate-900"
-                />
-                <span className="text-sm text-slate-800">{t(labelKey)}</span>
-              </label>
-            ))}
-          </div>
-
-          {!isOnline && (
-            <div
-              role="alert"
-              className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950"
-            >
-              {t('offline.needsInternetModerate')}
-            </div>
-          )}
-
-          {actionError && (
-            <div
-              role="alert"
-              className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-900"
-            >
-              {actionError}
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <button
-              type="button"
-              disabled={!allChecklistChecked || submitting || !isOnline}
-              onClick={() => void handleDecision('approved')}
-              className="min-h-11 rounded-lg bg-emerald-700 ps-4 pe-4 text-sm font-medium text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {submitting
-                ? t('moderation.submitting')
-                : t('moderation.approveButton')}
-            </button>
-          </div>
-
-          <div className="border-t border-slate-200 pt-4 space-y-2.5">
-            <label
-              htmlFor="moderation-rejection-reason"
-              className="block text-sm font-medium text-slate-800"
-            >
-              {t('moderation.rejectionReasonLabel')}
-            </label>
-            <textarea
-              id="moderation-rejection-reason"
-              rows={3}
-              disabled={submitting}
-              value={rejectionReason}
-              onChange={(event) => setRejectionReason(event.target.value)}
-              placeholder={t('moderation.rejectionReasonPlaceholder')}
-              className="block w-full rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-900 focus:border-slate-900 focus:ring-2 focus:ring-sky-600 focus:outline-none disabled:bg-slate-100"
-            />
-            <button
-              type="button"
-              disabled={!rejectionReason.trim() || submitting || !isOnline}
-              onClick={() => void handleDecision('rejected')}
-              className="min-h-11 rounded-lg bg-rose-700 ps-4 pe-4 text-sm font-medium text-white hover:bg-rose-800 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {submitting
-                ? t('moderation.submitting')
-                : t('moderation.rejectButton')}
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm shadow-xs">
-          <p className="font-medium text-slate-900">
-            {t('moderation.alreadyReviewedStatus', {
-              status: t(`videoStatus.${video.status}`),
-            })}
-          </p>
-          {video.rejection_reason && (
-            <p className="mt-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
-              <span className="font-semibold">
-                {t('myVideos.rejectionReasonLabel')}:{' '}
+          {signedFiles.length > 1 && (
+            <div className="flex flex-wrap items-center gap-2 border-t border-border bg-raised/50 px-4 py-3">
+              <span className="text-xs font-semibold text-muted">
+                {t('watch.qualityLabel')}:
               </span>
-              {video.rejection_reason}
-            </p>
+              <div className="inline-flex flex-wrap gap-1.5 rounded-xl border border-border bg-bg p-1">
+                {signedFiles.map((file) => {
+                  const active = file.quality === activeFile?.quality;
+                  return (
+                    <button
+                      key={file.id}
+                      type="button"
+                      onClick={() => setSelectedQuality(file.quality)}
+                      className={[
+                        'min-h-9 rounded-lg ps-3 pe-3 text-xs font-bold transition-colors',
+                        active
+                          ? 'bg-accent text-on-accent'
+                          : 'text-muted hover:text-ink',
+                      ].join(' ')}
+                    >
+                      {file.quality} · {formatBytes(file.size_bytes)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           )}
+
+          <div className="space-y-4 p-5">
+            <h1 className="heading-section text-ink">{video.title}</h1>
+
+            <div className="flex flex-wrap gap-1.5">
+              <Badge variant="neutral">
+                <Icon name="user" size={12} />
+                <span>{t('library.byTeacher', { name: teacherName })}</span>
+              </Badge>
+              <Badge variant="neutral">
+                {getVideoLanguageLabel(video.language)}
+              </Badge>
+              <Badge variant="neutral">
+                {t(`topics.${video.topic}`, { defaultValue: video.topic })}
+              </Badge>
+              <Badge variant="neutral">{video.license}</Badge>
+              <Badge variant="neutral">
+                <Icon name="clock" size={12} />
+                <span>{submittedAt}</span>
+              </Badge>
+            </div>
+
+            <p className="whitespace-pre-line text-sm leading-relaxed text-muted">
+              {video.description}
+            </p>
+          </div>
+        </Card>
+
+        {/* Right column: checklist & decision panel (or read-only summary) */}
+        {isReviewable ? (
+          <Card
+            padding="md"
+            className="space-y-5 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]"
+          >
+            <div className="space-y-1.5">
+              <SectionLabel>{t('moderation.kicker')}</SectionLabel>
+              <h2 className="text-lg font-bold text-ink">
+                {t('moderation.checklistTitle')}
+              </h2>
+              <p className="text-xs leading-relaxed text-muted">
+                {t('moderation.checklistSubtitle')}
+              </p>
+            </div>
+
+            {/* Three large touch-friendly checkable rows */}
+            <div className="space-y-2.5">
+              {(
+                [
+                  ['accuracy', 'moderation.checkAccuracy'],
+                  ['copyright', 'moderation.checkCopyright'],
+                  ['suitability', 'moderation.checkSuitability'],
+                ] as const
+              ).map(([key, labelKey]) => {
+                const checked = checklist[key];
+                return (
+                  <label
+                    key={key}
+                    className={[
+                      'flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent',
+                      checked
+                        ? 'border-success-border bg-success-bg/60'
+                        : 'border-border bg-bg hover:border-border-strong',
+                      submitting ? 'pointer-events-none opacity-60' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      disabled={submitting}
+                      onChange={(event) => {
+                        setActionError(null);
+                        setChecklist((prev) => ({
+                          ...prev,
+                          [key]: event.target.checked,
+                        }));
+                      }}
+                      className="sr-only"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={[
+                        'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition-colors',
+                        checked
+                          ? 'border-success-border bg-success-ink text-bg'
+                          : 'border-border-strong bg-surface text-transparent',
+                      ].join(' ')}
+                    >
+                      <Icon name="check" size={14} />
+                    </span>
+                    <span
+                      className={[
+                        'text-sm leading-snug',
+                        checked
+                          ? 'font-semibold text-ink'
+                          : 'font-medium text-ink',
+                      ].join(' ')}
+                    >
+                      {t(labelKey)}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+
+            {!isOnline && (
+              <Alert variant="warning" icon="wifi-off">
+                {t('offline.needsInternetModerate')}
+              </Alert>
+            )}
+
+            {actionError && <Alert variant="danger">{actionError}</Alert>}
+
+            {/* Rejection reason textarea — appears & required on reject */}
+            {rejectMode && (
+              <div className="space-y-3 rounded-2xl border border-danger-border bg-danger-bg/40 p-4">
+                <Field
+                  htmlFor="moderation-rejection-reason"
+                  label={t('moderation.rejectionReasonLabel')}
+                >
+                  <Textarea
+                    ref={reasonTextareaRef}
+                    id="moderation-rejection-reason"
+                    rows={3}
+                    required
+                    disabled={submitting}
+                    value={rejectionReason}
+                    onChange={(event) => {
+                      setRejectionReason(event.target.value);
+                      setActionError(null);
+                    }}
+                    placeholder={t('moderation.rejectionReasonPlaceholder')}
+                  />
+                </Field>
+
+                <div className="flex justify-end">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={submitting}
+                    onClick={() => {
+                      setRejectMode(false);
+                      setActionError(null);
+                    }}
+                  >
+                    {t('moderation.cancelRejectButton')}
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {/* Desktop inline decision bar */}
+            <div className="hidden border-t border-border pt-4 lg:block">
+              {decisionButtons}
+            </div>
+          </Card>
+        ) : (
+          <Card padding="md" className="space-y-4">
+            <div className="space-y-1.5">
+              <SectionLabel>{t('moderation.reviewedSummaryTitle')}</SectionLabel>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-base font-bold text-ink">
+                  {t('moderation.alreadyReviewedStatus', {
+                    status: t(`videoStatus.${video.status}`),
+                  })}
+                </p>
+                <Badge variant={statusMeta.variant}>
+                  <Icon name={statusMeta.icon} size={13} />
+                  <span>{t(`videoStatus.${video.status}`)}</span>
+                </Badge>
+              </div>
+              {reviewedAt && (
+                <p className="text-xs text-muted">
+                  {t('moderation.reviewedAtLabel')}: {reviewedAt}
+                </p>
+              )}
+            </div>
+
+            {video.rejection_reason && (
+              <Alert
+                variant="danger"
+                title={t('myVideos.rejectionReasonLabel')}
+              >
+                {video.rejection_reason}
+              </Alert>
+            )}
+          </Card>
+        )}
+      </div>
+
+      {/* Mobile & tablet sticky decision bar (sits cleanly above bottom nav on < md, bottom-0 on md..lg) */}
+      {isReviewable && (
+        <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 border-t border-border bg-surface px-4 py-3 md:bottom-0 lg:hidden">
+          <div className="mx-auto max-w-[1100px]">{decisionButtons}</div>
         </div>
       )}
     </div>
