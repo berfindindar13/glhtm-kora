@@ -356,9 +356,7 @@ function AppShell() {
             path="/upload"
             element={
               <RequireRole allowedRoles={['teacher']}>
-                <LegacyLightSurface>
-                  <UploadPage />
-                </LegacyLightSurface>
+                <UploadPage />
               </RequireRole>
             }
           />
