@@ -364,9 +364,7 @@ function AppShell() {
             path="/my-videos"
             element={
               <RequireRole allowedRoles={['teacher']}>
-                <LegacyLightSurface>
-                  <MyVideosPage />
-                </LegacyLightSurface>
+                <MyVideosPage />
               </RequireRole>
             }
           />
