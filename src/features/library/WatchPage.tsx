@@ -16,6 +16,7 @@ import {
 import { formatBytes, getVideoLanguageLabel } from '../../lib/constants';
 import type { PublicVideoRow, VideoQuality } from '../../lib/database.types';
 import { isSupabaseConfigured } from '../../lib/supabase';
+import { useAuth } from '../auth/useAuth';
 import {
   cancelVideoDownload,
   clearDownloadTask,
@@ -61,6 +62,19 @@ export function WatchPage() {
   const { t } = useTranslation();
   const { id } = useParams();
   const { isOnline } = useOnlineStatus();
+  const {
+    session,
+    role,
+    profile,
+    profileError,
+    profileMissing,
+    loading: authLoading,
+  } = useAuth();
+  const isStudent = role === 'student';
+  const isAuthResolving =
+    Boolean(session) &&
+    !role &&
+    (authLoading || (!profile && !profileError && !profileMissing));
   const downloadTask = useDownloadTask(id);
 
   const [localCopy, setLocalCopy] = useState<DownloadedVideoWithBlob | null>(
@@ -170,14 +184,14 @@ export function WatchPage() {
     };
   }, [id]);
 
-  // Read cached library & downloaded map from IndexedDB only for "More lessons".
+  // Read cached library & (for students) downloaded map from IndexedDB only for "More lessons".
   useEffect(() => {
     let cancelled = false;
     const loadCachedStrip = async () => {
       try {
         const [cached, downloaded] = await Promise.all([
           readLibraryCache(),
-          listDownloadedVideos(),
+          isStudent ? listDownloadedVideos() : Promise.resolve([]),
         ]);
         if (cancelled) return;
         setCachedLibrary(cached?.videos ?? []);
@@ -190,7 +204,7 @@ export function WatchPage() {
     return () => {
       cancelled = true;
     };
-  }, [id, localCopy]);
+  }, [id, localCopy, isStudent]);
 
   const loadVideo = useCallback(async () => {
     const targetId = id;
@@ -419,7 +433,7 @@ export function WatchPage() {
   };
 
   const handleStartDownload = () => {
-    if (!onlineVideo || !activeQuality) return;
+    if (!isStudent || !onlineVideo || !activeQuality) return;
     void startVideoDownload(onlineVideo, activeQuality);
   };
 
@@ -439,7 +453,7 @@ export function WatchPage() {
   };
 
   const handleDeleteAndRedownload = async () => {
-    if (!id || !localCopy) return;
+    if (!isStudent || !id || !localCopy) return;
     if (!isOnline || !isSupabaseConfigured) {
       setRedownloadError(t('offline.needsInternetBody'));
       return;
@@ -577,15 +591,34 @@ export function WatchPage() {
         title={t('offline.needsInternetTitle')}
         description={t('offline.watchNotDownloadedBody')}
         actions={
-          <>
-            <ButtonLink to="/downloads" variant="primary" size="md">
-              <Icon name="download" size={16} />
-              <span>{t('nav.downloads')}</span>
-            </ButtonLink>
-            <ButtonLink to="/library" variant="secondary" size="md">
-              {t('watch.backToLibrary')}
-            </ButtonLink>
-          </>
+          isStudent ? (
+            <>
+              <ButtonLink to="/downloads" variant="primary" size="md">
+                <Icon name="download" size={16} />
+                <span>{t('nav.downloads')}</span>
+              </ButtonLink>
+              <ButtonLink to="/library" variant="secondary" size="md">
+                {t('watch.backToLibrary')}
+              </ButtonLink>
+            </>
+          ) : (
+            <>
+              <ButtonLink to="/library" variant="primary" size="md">
+                {t('watch.backToLibrary')}
+              </ButtonLink>
+              {!session && (
+                <ButtonLink
+                  to="/login"
+                  state={{ from: id ? `/watch/${id}` : '/library' }}
+                  variant="secondary"
+                  size="md"
+                >
+                  <Icon name="user" size={16} />
+                  <span>{t('nav.login')}</span>
+                </ButtonLink>
+              )}
+            </>
+          )
         }
       />
     );
@@ -608,9 +641,11 @@ export function WatchPage() {
             <ButtonLink to="/library" variant="secondary" size="sm">
               {t('watch.backToLibrary')}
             </ButtonLink>
-            <ButtonLink to="/downloads" variant="ghost" size="sm">
-              {t('nav.downloads')}
-            </ButtonLink>
+            {isStudent && (
+              <ButtonLink to="/downloads" variant="ghost" size="sm">
+                {t('nav.downloads')}
+              </ButtonLink>
+            )}
           </>
         }
       >
@@ -648,12 +683,12 @@ export function WatchPage() {
       {/* Top breadcrumb & offline status */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          to={localCopy && !isOnline ? '/downloads' : '/library'}
+          to={localCopy && !isOnline && isStudent ? '/downloads' : '/library'}
           className="inline-flex min-h-11 items-center gap-2 rounded-xl text-sm font-semibold text-muted transition-colors hover:text-ink"
         >
           <Icon name="arrow-start" size={17} className="rtl:scale-x-[-1]" />
           <span>
-            {localCopy && !isOnline
+            {localCopy && !isOnline && isStudent
               ? t('watch.backToDownloads')
               : t('watch.backToLibrary')}
           </span>
@@ -935,60 +970,83 @@ export function WatchPage() {
                   </div>
                 </div>
 
-                {!isDownloading && activeQuality && (
-                  <Button
+                {isAuthResolving ? (
+                  <div className="space-y-2" aria-busy="true">
+                    <Skeleton className="h-11 w-full rounded-xl" />
+                  </div>
+                ) : !session ? (
+                  <ButtonLink
+                    to="/login"
+                    state={{ from: id ? `/watch/${id}` : '/library' }}
                     variant="primary"
                     size="md"
                     fullWidth
-                    disabled={!isOnline}
-                    onClick={handleStartDownload}
                   >
-                    <Icon name="download" size={17} />
-                    <span>
-                      {t('watch.downloadOffline')} ({activeQuality.quality} ·{' '}
-                      {formatBytes(activeQuality.size_bytes)})
-                    </span>
-                  </Button>
+                    <Icon name="user" size={17} />
+                    <span>{t('watch.signInToDownload')}</span>
+                  </ButtonLink>
+                ) : !isStudent ? (
+                  <Alert variant="info" icon="info">
+                    {t('watch.studentOnlyDownloadNote')}
+                  </Alert>
+                ) : (
+                  <>
+                    {!isDownloading && activeQuality && (
+                      <Button
+                        variant="primary"
+                        size="md"
+                        fullWidth
+                        disabled={!isOnline}
+                        onClick={handleStartDownload}
+                      >
+                        <Icon name="download" size={17} />
+                        <span>
+                          {t('watch.downloadOffline')} ({activeQuality.quality} ·{' '}
+                          {formatBytes(activeQuality.size_bytes)})
+                        </span>
+                      </Button>
+                    )}
+
+                    {isDownloading && downloadTask && (
+                      <div className="space-y-3" aria-live="polite">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-ink">
+                          <span>
+                            {downloadTask.status === 'saving'
+                              ? t('watch.savingOffline')
+                              : t('watch.downloadingProgress', {
+                                  loaded: formatBytes(downloadTask.loaded),
+                                  total: formatBytes(downloadTask.total),
+                                  percent: downloadTask.percent,
+                                })}
+                          </span>
+                        </div>
+
+                        <ProgressBar
+                          value={downloadTask.percent}
+                          label={t('watch.downloadOffline')}
+                        />
+
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          fullWidth
+                          onClick={() => id && cancelVideoDownload(id)}
+                        >
+                          <Icon name="x" size={15} />
+                          <span>{t('watch.cancelDownload')}</span>
+                        </Button>
+                      </div>
+                    )}
+
+                    {downloadTask &&
+                      (downloadTask.status === 'error' ||
+                        downloadTask.status === 'cancelled') && (
+                        <Alert variant="danger">
+                          {renderDownloadError(downloadTask)}
+                        </Alert>
+                      )}
+                  </>
                 )}
-
-                {isDownloading && downloadTask && (
-                  <div className="space-y-3" aria-live="polite">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-ink">
-                      <span>
-                        {downloadTask.status === 'saving'
-                          ? t('watch.savingOffline')
-                          : t('watch.downloadingProgress', {
-                              loaded: formatBytes(downloadTask.loaded),
-                              total: formatBytes(downloadTask.total),
-                              percent: downloadTask.percent,
-                            })}
-                      </span>
-                    </div>
-
-                    <ProgressBar
-                      value={downloadTask.percent}
-                      label={t('watch.downloadOffline')}
-                    />
-
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      fullWidth
-                      onClick={() => id && cancelVideoDownload(id)}
-                    >
-                      <Icon name="x" size={15} />
-                      <span>{t('watch.cancelDownload')}</span>
-                    </Button>
-                  </div>
-                )}
-
-                {downloadTask &&
-                  (downloadTask.status === 'error' ||
-                    downloadTask.status === 'cancelled') && (
-                    <Alert variant="danger">
-                      {renderDownloadError(downloadTask)}
-                    </Alert>
-                  )}
               </Card>
             )
           )}
@@ -1010,7 +1068,9 @@ export function WatchPage() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {moreLessons.map((lesson) => {
-              const downloaded = downloadsMap.get(lesson.id);
+              const downloaded = isStudent
+                ? downloadsMap.get(lesson.id)
+                : undefined;
               return (
                 <VideoCard
                   key={lesson.id}

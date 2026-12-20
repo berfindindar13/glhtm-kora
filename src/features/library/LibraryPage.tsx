@@ -14,6 +14,7 @@ import {
 import { TOPICS, VIDEO_LANGUAGES } from '../../lib/constants';
 import type { PublicVideoRow } from '../../lib/database.types';
 import { isSupabaseConfigured } from '../../lib/supabase';
+import { useAuth } from '../auth/useAuth';
 import type { DownloadedVideoRecord } from '../offline/offlineDb';
 import {
   listDownloadedVideos,
@@ -39,6 +40,8 @@ const EXTRA_VIDEO_LANGUAGES = VIDEO_LANGUAGES.filter(
 export function LibraryPage() {
   const { t, i18n } = useTranslation();
   const { isOnline } = useOnlineStatus();
+  const { session, role } = useAuth();
+  const isStudent = role === 'student';
 
   const [videos, setVideos] = useState<PublicVideoRow[]>([]);
   const [downloadsMap, setDownloadsMap] = useState<
@@ -55,13 +58,17 @@ export function LibraryPage() {
   const [selectedTopic, setSelectedTopic] = useState('');
 
   const loadDownloads = useCallback(async () => {
+    if (!isStudent) {
+      setDownloadsMap(new Map());
+      return;
+    }
     try {
       const records = await listDownloadedVideos();
       setDownloadsMap(new Map(records.map((item) => [item.id, item])));
     } catch {
       // Ignore Dexie read failure when displaying online catalog.
     }
-  }, []);
+  }, [isStudent]);
 
   const applyCacheFallback = useCallback(async (): Promise<boolean> => {
     const cached = await readLibraryCache();
@@ -422,21 +429,43 @@ export function LibraryPage() {
         <EmptyState
           icon="wifi-off"
           title={t('offline.needsInternetTitle')}
-          description={t('offline.libraryNoCacheBody')}
+          description={
+            isStudent
+              ? t('offline.libraryNoCacheBody')
+              : t('offline.libraryNoCacheSignedOutBody')
+          }
           actions={
-            <>
-              <ButtonLink to="/downloads" variant="primary" size="md">
-                <Icon name="download" size={16} />
-                <span>{t('nav.downloads')}</span>
-              </ButtonLink>
-              <Button
-                variant="secondary"
-                size="md"
-                onClick={() => void fetchVideos()}
-              >
-                {t('library.retry')}
-              </Button>
-            </>
+            isStudent ? (
+              <>
+                <ButtonLink to="/downloads" variant="primary" size="md">
+                  <Icon name="download" size={16} />
+                  <span>{t('nav.downloads')}</span>
+                </ButtonLink>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={() => void fetchVideos()}
+                >
+                  {t('library.retry')}
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={() => void fetchVideos()}
+                >
+                  {t('library.retry')}
+                </Button>
+                {!session && (
+                  <ButtonLink to="/login" variant="secondary" size="md">
+                    <Icon name="user" size={16} />
+                    <span>{t('nav.login')}</span>
+                  </ButtonLink>
+                )}
+              </>
+            )
           }
         />
       )}
@@ -455,9 +484,11 @@ export function LibraryPage() {
               >
                 {t('library.retry')}
               </Button>
-              <ButtonLink to="/downloads" variant="secondary" size="sm">
-                {t('nav.downloads')}
-              </ButtonLink>
+              {isStudent && (
+                <ButtonLink to="/downloads" variant="secondary" size="sm">
+                  {t('nav.downloads')}
+                </ButtonLink>
+              )}
             </>
           }
         >
@@ -499,7 +530,9 @@ export function LibraryPage() {
         filteredVideos.length > 0 && (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filteredVideos.map((video) => {
-              const downloaded = downloadsMap.get(video.id);
+              const downloaded = isStudent
+                ? downloadsMap.get(video.id)
+                : undefined;
               return (
                 <VideoCard
                   key={video.id}

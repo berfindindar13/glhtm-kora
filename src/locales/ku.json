@@ -282,6 +282,8 @@
     "licenseLabel": "Lîsans",
     "downloadCardKicker": "Gihîştina bêînternet",
     "downloadCardHint": "Vê dersê li ser cîhaza xwe tomar bike da ku paşê bê înternet temaşe bikî.",
+    "signInToDownload": "Ji bo daxistinê têkeve",
+    "studentOnlyDownloadNote": "Daxistina bêînternet tenê ji bo hesabên xwendekaran berdest e.",
     "moreLessonsKicker": "Fêrbûnê bidomîne",
     "moreLessonsTitle": "Dersên din",
     "downloadErrors": {
@@ -303,6 +305,7 @@
     "cachedLibraryNotice": "Lîsteya pirtûkxaneyê ya ji serdana te ya dawî ya bi înternetê tê nîşandan.",
     "lastUpdated": "Nûkirina dawî: {{time}}",
     "libraryNoCacheBody": "Hîn tu lîsteya pirtûkxaneyê ya tomarkirî li ser vê cîhazê tune ye. Dersên xwe yên daxistî li Daxistî veke an xwe bi înternetê ve girêde.",
+    "libraryNoCacheSignedOutBody": "Hîn tu lîsteya pirtûkxaneyê ya tomarkirî li ser vê cîhazê tune ye. Ji bo gerîna li dersan dîsa bi înternetê ve girêde.",
     "badgeDownloaded": "Daxistî"
   },
   "downloads": {

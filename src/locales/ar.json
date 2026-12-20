@@ -282,6 +282,8 @@
     "licenseLabel": "الترخيص",
     "downloadCardKicker": "الوصول دون إنترنت",
     "downloadCardHint": "احفظ هذا الدرس على جهازك لمشاهدته لاحقًا دون أي اتصال بالإنترنت.",
+    "signInToDownload": "سجّل الدخول للتنزيل",
+    "studentOnlyDownloadNote": "التنزيل دون إنترنت متاح لحسابات الطلاب.",
     "moreLessonsKicker": "واصل التعلّم",
     "moreLessonsTitle": "دروس أخرى",
     "downloadErrors": {
@@ -303,6 +305,7 @@
     "cachedLibraryNotice": "يتم عرض قائمة المكتبة المحفوظة من آخر زيارة متصلة بالإنترنت.",
     "lastUpdated": "آخر تحديث: {{time}}",
     "libraryNoCacheBody": "لا توجد قائمة مكتبة محفوظة على هذا الجهاز بعد. افتح دروسك المحفوظة في التنزيلات أو أعد الاتصال للتصفح.",
+    "libraryNoCacheSignedOutBody": "لا توجد قائمة مكتبة محفوظة على هذا الجهاز بعد. أعد الاتصال بالإنترنت لتصفح الدروس.",
     "badgeDownloaded": "تم التنزيل"
   },
   "downloads": {

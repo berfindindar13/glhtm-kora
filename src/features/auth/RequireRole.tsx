@@ -12,7 +12,13 @@ interface RequireRoleProps {
 }
 
 export interface LoginRedirectState {
-  from?: string;
+  from?:
+    | string
+    | {
+        pathname?: string;
+        search?: string;
+        hash?: string;
+      };
   requiredRoles?: readonly UserRole[];
   roleMismatch?: boolean;
 }
@@ -60,14 +66,9 @@ export function RequireRole({ allowedRoles, children }: RequireRoleProps) {
           icon="wifi-off"
           title={t('offline.needsInternetTitle')}
           actions={
-            <>
-              <ButtonLink to="/downloads" variant="primary" size="sm">
-                {t('nav.downloads')}
-              </ButtonLink>
-              <ButtonLink to="/library" variant="secondary" size="sm">
-                {t('nav.library')}
-              </ButtonLink>
-            </>
+            <ButtonLink to="/library" variant="primary" size="sm">
+              {t('nav.library')}
+            </ButtonLink>
           }
         >
           {t('offline.needsInternetBody')}
@@ -94,8 +95,8 @@ export function RequireRole({ allowedRoles, children }: RequireRoleProps) {
             >
               {t('auth.signOut')}
             </Button>
-            <ButtonLink to="/downloads" variant="ghost" size="sm">
-              {t('nav.downloads')}
+            <ButtonLink to="/library" variant="ghost" size="sm">
+              {t('nav.library')}
             </ButtonLink>
           </>
         }

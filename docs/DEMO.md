@@ -1,6 +1,6 @@
 # Kora — 4 Dakikalık Hackathon Demo Senaryosu
 
-> **Güvenlik Notu:** Bu dokümanda gerçek şifre, e-posta veya API anahtarı yer almaz. Canlı demoda `<teacher account>`, `<moderator account>` ve `<deployed URL>` yer tutucuları yerine kendi test hesaplarınızı kullanın.
+> **Güvenlik Notu:** Bu dokümanda gerçek şifre, e-posta veya API anahtarı yer almaz. Canlı demoda `<student account>`, `<teacher account>`, `<moderator account>` ve `<deployed URL>` yer tutucuları yerine kendi test hesaplarınızı kullanın.
 
 ---
 
@@ -9,11 +9,12 @@
 Sahneye çıkmadan 15 dakika önce şu maddeleri tek tek doğrulayın:
 
 - [ ] **Cihazlar şarjlı:** Sunum bilgisayarı (%80+) ve gerçek Android test telefonu (%80+) şarjlı, ekran kilidi süresi en az 5 dakika.
-- [ ] **Telefonda video önceden indirilmiş:** Android telefonda `<deployed URL>` ana ekrana (PWA) kurulmuş, "Çevrimdışı kullanıma hazır" etiketi görülmüş ve en az 1 kısa onaylı ders videosu `/downloads` içine indirilip uçak modunda test edilmiş olsun.
+- [ ] **PWA yeni tema ile yeniden kurulmuş:** Tema değişikliğinden sonra yeni ikon ve renklerin uygulanması için telefondaki mevcut Kora PWA'sını kaldırıp `<deployed URL>` üzerinden yeniden kurun.
+- [ ] **Telefonda video önceden indirilmiş:** Android telefonda `<deployed URL>` ana ekrana (PWA) kurulmuş, "Çevrimdışı kullanıma hazır" etiketi görülmüş, `<student account>` ile çevrimiçi giriş yapılıp en az 1 kısa onaylı ders videosu `/downloads` içine indirilmiş ve oturum açık kalarak uçak modunda test edilmiş olsun.
 - [ ] **Hesaplar giriş yapılmış:**
   - Tarayıcı profili 1 (veya normal sekme): `<teacher account>` giriş yapılmış, yükleme için küçük (2–5 MB) hazır bir `.mp4` örnek ders videosu masaüstünde hazır.
   - Tarayıcı profili 2 (veya gizli pencere): `<moderator account>` giriş yapılmış, `/moderate` sekmesi açık.
-  - Android telefon: Öğrenci görünümü (giriş yapmadan anonim izleme/indirme).
+  - Android telefon: `<student account>` ile giriş yapılmış öğrenci görünümü (uçak modu bölümünde de oturum açık kalır).
 - [ ] **Yedek ekran kaydı hazır:** İnternet tamamen kesilirse veya canlı demo takılırsa oynatılmak üzere 60–90 saniyelik uçtan uca akış videosu masaüstünde hazır.
 - [ ] **Wi-Fi / Hotspot yedeği:** Salon Wi-Fi'sine ek olarak ikinci bir telefondan mobil erişim noktası (hotspot) hazır ve test edilmiş olsun.
 - [ ] **Bildirimler kapalı:** Bilgisayar ve telefonda "Rahatsız Etme" modu açık.
@@ -31,7 +32,7 @@ Sahneye çıkmadan 15 dakika önce şu maddeleri tek tek doğrulayın:
     2. Kırsal ve dezavantajlı bölgelerdeki gençler,
     3. Eğitim dilini ana dili olarak konuşmayanlar,
     4. Depolama alanı dar, düşük donanımlı Android telefon kullananlar.
-  - *"Kora, bu dört grup için tasarlanmış çevrimdışı öncelikli, çok dilli bir açık eğitim PWA'sıdır. Kurulum için uygulama mağazası gerekmez; öğrenciler hesap bile açmadan dersleri indirip izleyebilir."*
+  - *"Kora, bu dört grup için tasarlanmış çevrimdışı öncelikli, çok dilli bir açık eğitim PWA'sıdır. Kurulum için uygulama mağazası gerekmez; öğrenciler hesap açmadan dersleri çevrimiçi izleyebilir, öğrenci hesabıyla giriş yapıp dersleri indirerek çevrimdışı öğrenebilir."*
   - Alttaki 3 adımlı şeridi gösterin: **Öğretmenler yükler → Moderatörler onaylar → Öğrenciler indirir ve çevrimdışı öğrenir.**
 
 ### 0:40 – 1:25 | Öğretmen Ders Yükler
@@ -51,15 +52,16 @@ Sahneye çıkmadan 15 dakika önce şu maddeleri tek tek doğrulayın:
   4. **Onayla ve yayınla** butonuna tıklayın.
 - **Vurgu:** *"Reddetme durumunda öğretmene zorunlu gerekçe gider; onaylandığı anda ders herkese açık Açık Kütüphane'ye düşer."*
 
-### 2:05 – 2:45 | Öğrenci İndirir (Hesap Gerekmeden)
+### 2:05 – 2:45 | Öğrenci Giriş Yapar ve İndirir
 - **Ekran:** Android telefonda (veya mobil görünümde) `/library` → `/watch/:id`.
 - **Akış:**
-  1. Açık Kütüphane'de dersin göründüğünü, dil ve konu filtreleriyle arandığını gösterin.
-  2. Bir dersi açın; kalite ve dosya boyutunu gösterip **Çevrimdışı indir** butonuna dokunun (veya zaten indirilmiş dersin yeşil **"Çevrimdışı kopya"** rozetini gösterin).
+  1. Açık Kütüphane'de dersin göründüğünü, dil ve konu filtreleriyle arandığını ve giriş yapmadan da çevrimiçi izlenebildiğini gösterin.
+  2. İndirmek için `<student account>` ile çevrimiçi giriş yapın (giriş sonrası otomatik olarak aynı `/watch/:id` sayfasına döner).
+  3. Kalite ve dosya boyutunu gösterip **Çevrimdışı indir** butonuna dokunun (veya zaten indirilmiş dersin yeşil **"Çevrimdışı kopya"** rozetini gösterin).
 - **Vurgu:** *"Videolar Service Worker önbelleğine değil, IndexedDB'ye (Dexie) Blob olarak kaydedilir. Bu sayede mobil tarayıcılarda ileri-geri sarma sorunları yaşanmaz ve öğrenci ne kadar yer kapladığını görüp tek dokunuşla silebilir."*
 
 ### 2:45 – 3:25 | Uçak Modunda Canlı Oynatma
-- **Ekran:** Android telefonda **Uçak Modunu açın** (Wi-Fi ve mobil veri kapalı).
+- **Ekran:** Android telefonda `<student account>` oturumu açıkken **Uçak Modunu açın** (Wi-Fi ve mobil veri kapalı).
 - **Akış:**
   1. Ana ekrandaki **Kora** PWA ikonundan uygulamayı açın (veya sayfayı yenileyin).
   2. Üstteki sarı **"Çevrimdışısınız — kayıtlı içerikler gösteriliyor"** şeridini gösterin.
@@ -98,4 +100,4 @@ Sahneye çıkmadan 15 dakika önce şu maddeleri tek tek doğrulayın:
 - Mevcut mimari (statik CDN + Supabase Postgres/Auth/Storage + istemci tarafı IndexedDB) okuma ağırlıklı bir açık kütüphane için çok hafiftir; çünkü katalog verisi küçüktür ve çevrimdışı oynatma sunucuya yük bindirmez. Büyüdükçe tam metin arama, CDN önbellekli video dağıtımı ve otomatik çoklu kalite (transcoding) eklenmesi planlanır.
 
 ### 6. Gizlilik ve veri güvenliği (özellikle çocuklar/öğrenciler için) nasıl sağlanıyor?
-- Öğrenciler ders aramak, izlemek ve çevrimdışı indirmek için **hesap açmak zorunda değildir**; izleme ilerlemesi yalnızca cihazdaki IndexedDB'de yerel tutulur ve sunucuya gönderilmez. Sunucuda satır düzeyi güvenlik (RLS) aktiftir; Service Worker hiçbir zaman kimlik doğrulama (`/auth/v1/*`) veya özel video yanıtlarını paylaşılır önbelleğe almaz.
+- Öğrenciler ders aramak ve çevrimiçi izlemek için **hesap açmak zorunda değildir**; çevrimdışı indirme için öğrenci hesabıyla giriş yapılır ve izleme ilerlemesi yalnızca cihazdaki IndexedDB'de yerel tutulur, sunucuya gönderilmez. Sunucuda satır düzeyi güvenlik (RLS) aktiftir; Service Worker hiçbir zaman kimlik doğrulama (`/auth/v1/*`) veya özel video yanıtlarını paylaşılır önbelleğe almaz.

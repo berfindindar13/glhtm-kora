@@ -282,6 +282,8 @@
     "licenseLabel": "Lisans",
     "downloadCardKicker": "Çevrimdışı erişim",
     "downloadCardHint": "Bu dersi cihazına kaydet, internet olmadan istediğin zaman izle.",
+    "signInToDownload": "İndirmek için giriş yap",
+    "studentOnlyDownloadNote": "Çevrimdışı indirme öğrenci hesapları için kullanılabilir.",
     "moreLessonsKicker": "Öğrenmeye devam et",
     "moreLessonsTitle": "Diğer dersler",
     "downloadErrors": {
@@ -303,6 +305,7 @@
     "cachedLibraryNotice": "Son çevrimiçi ziyaretinizden kaydedilen kütüphane listesi gösteriliyor.",
     "lastUpdated": "Son güncelleme: {{time}}",
     "libraryNoCacheBody": "Bu cihazda henüz kayıtlı bir kütüphane listesi yok. İndirdiğiniz dersleri İndirilenler'den izleyebilir veya internete bağlanabilirsiniz.",
+    "libraryNoCacheSignedOutBody": "Bu cihazda henüz kayıtlı bir kütüphane listesi yok. Derslere göz atmak için internete bağlanın.",
     "badgeDownloaded": "İndirildi"
   },
   "downloads": {

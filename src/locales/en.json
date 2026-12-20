@@ -282,6 +282,8 @@
     "licenseLabel": "License",
     "downloadCardKicker": "Offline access",
     "downloadCardHint": "Save this lesson on your device to watch later with zero internet.",
+    "signInToDownload": "Sign in to download",
+    "studentOnlyDownloadNote": "Offline downloads are available for student accounts.",
     "moreLessonsKicker": "Keep learning",
     "moreLessonsTitle": "More lessons",
     "downloadErrors": {
@@ -303,6 +305,7 @@
     "cachedLibraryNotice": "Showing saved library list from your last online visit.",
     "lastUpdated": "Last updated: {{time}}",
     "libraryNoCacheBody": "No saved library list is available on this device yet. Open your saved lessons in Downloads or reconnect to browse.",
+    "libraryNoCacheSignedOutBody": "No saved library list is available on this device yet. Reconnect to the internet to browse lessons.",
     "badgeDownloaded": "Downloaded"
   },
   "downloads": {

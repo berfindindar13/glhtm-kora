@@ -51,6 +51,57 @@ function getDefaultRouteForRole(role: UserRole | null | undefined): string {
   return '/library';
 }
 
+function normalizeRedirectPath(
+  from: LoginRedirectState['from'],
+): string | null {
+  if (!from) return null;
+  if (typeof from === 'string') {
+    return from.startsWith('/') ? from : null;
+  }
+  if (
+    typeof from === 'object' &&
+    typeof from.pathname === 'string' &&
+    from.pathname.startsWith('/')
+  ) {
+    return `${from.pathname}${from.search ?? ''}${from.hash ?? ''}`;
+  }
+  return null;
+}
+
+function isRouteAllowedForRole(
+  path: string,
+  role: UserRole | null | undefined,
+): boolean {
+  const pathname = path.split(/[?#]/)[0] || '/';
+  if (pathname === '/login') return false;
+  if (pathname === '/downloads' || pathname.startsWith('/downloads/')) {
+    return role === 'student';
+  }
+  if (
+    pathname === '/upload' ||
+    pathname.startsWith('/upload/') ||
+    pathname === '/my-videos' ||
+    pathname.startsWith('/my-videos/')
+  ) {
+    return role === 'teacher';
+  }
+  if (pathname === '/moderate' || pathname.startsWith('/moderate/')) {
+    return role === 'moderator';
+  }
+  return true;
+}
+
+function resolvePostLoginTarget(
+  from: LoginRedirectState['from'],
+  role: UserRole | null | undefined,
+): string {
+  const normalized = normalizeRedirectPath(from);
+  if (normalized && isRouteAllowedForRole(normalized, role)) {
+    return normalized;
+  }
+  return getDefaultRouteForRole(role);
+}
+
 export function LoginPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -96,9 +147,9 @@ export function LoginPage() {
           variant="warning"
           title={t('auth.notConfiguredTitle')}
           actions={
-            <ButtonLink to="/downloads" variant="primary" size="sm">
-              <Icon name="download" size={15} />
-              <span>{t('nav.downloads')}</span>
+            <ButtonLink to="/library" variant="primary" size="sm">
+              <Icon name="library" size={15} />
+              <span>{t('nav.library')}</span>
             </ButtonLink>
           }
         >
@@ -161,10 +212,7 @@ export function LoginPage() {
         return;
       }
 
-      const target =
-        redirectState?.from && redirectState.from !== '/login'
-          ? redirectState.from
-          : getDefaultRouteForRole(result.role);
+      const target = resolvePostLoginTarget(redirectState?.from, result.role);
       void navigate(target, { replace: true });
       return;
     }
@@ -189,10 +237,7 @@ export function LoginPage() {
       return;
     }
 
-    const target =
-      redirectState?.from && redirectState.from !== '/login'
-        ? redirectState.from
-        : getDefaultRouteForRole(result.role);
+    const target = resolvePostLoginTarget(redirectState?.from, result.role);
     void navigate(target, { replace: true });
   };
 
@@ -328,9 +373,9 @@ export function LoginPage() {
             variant="warning"
             icon="wifi-off"
             actions={
-              <ButtonLink to="/downloads" variant="primary" size="sm">
-                <Icon name="download" size={15} />
-                <span>{t('nav.downloads')}</span>
+              <ButtonLink to="/library" variant="primary" size="sm">
+                <Icon name="library" size={15} />
+                <span>{t('nav.library')}</span>
               </ButtonLink>
             }
           >

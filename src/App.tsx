@@ -104,8 +104,8 @@ function AppShell() {
     },
   ];
 
-  // Downloads is public for signed-out users and students; hidden for teachers & moderators.
-  if (!session || role === 'student') {
+  // Downloads is available for signed-in students only; hidden for signed-out users, teachers & moderators.
+  if (role === 'student') {
     primaryNavItems.push({
       to: '/downloads',
       key: 'nav.downloads',
@@ -323,8 +323,8 @@ function AppShell() {
                   >
                     {t('library.retry')}
                   </Button>
-                  <ButtonLink to="/downloads" variant="primary" size="sm">
-                    {t('nav.downloads')}
+                  <ButtonLink to="/library" variant="primary" size="sm">
+                    {t('nav.library')}
                   </ButtonLink>
                 </>
               }
@@ -340,7 +340,14 @@ function AppShell() {
           <Route path="/" element={<HomePage />} />
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/watch/:id" element={<WatchPage />} />
-          <Route path="/downloads" element={<DownloadsPage />} />
+          <Route
+            path="/downloads"
+            element={
+              <RequireRole allowedRoles={['student']}>
+                <DownloadsPage />
+              </RequireRole>
+            }
+          />
           <Route path="/login" element={<LoginPage />} />
           <Route
             path="/upload"

@@ -72,8 +72,6 @@ export function HomePage() {
   const { canInstall, isInstalled, isIosSafari, isOfflineReady, promptInstall } =
     usePwaInstall();
 
-  const showDownloads = !session || role === 'student';
-
   return (
     <div className="space-y-12 text-start sm:space-y-16">
       {/* Hero */}
@@ -108,13 +106,6 @@ export function HomePage() {
                 <Icon name="library" size={18} />
                 <span>{t('home.actions.browseLibrary')}</span>
               </ButtonLink>
-
-              {showDownloads && (
-                <ButtonLink to="/downloads" variant="secondary" size="lg">
-                  <Icon name="download" size={18} />
-                  <span>{t('home.actions.myDownloads')}</span>
-                </ButtonLink>
-              )}
 
               {role === 'teacher' && (
                 <ButtonLink to="/upload" variant="secondary" size="lg">
@@ -256,6 +247,13 @@ export function HomePage() {
               <Icon name="library" size={18} />
               <span>{t('home.actions.browseLibrary')}</span>
             </ButtonLink>
+
+            {role === 'student' && (
+              <ButtonLink to="/downloads" variant="secondary" size="lg">
+                <Icon name="download" size={18} />
+                <span>{t('home.actions.myDownloads')}</span>
+              </ButtonLink>
+            )}
 
             {!session && (
               <ButtonLink
