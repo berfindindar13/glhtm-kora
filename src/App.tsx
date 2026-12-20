@@ -33,6 +33,7 @@ import { MyVideosPage } from './features/upload/MyVideosPage';
 import { UploadPage } from './features/upload/UploadPage';
 import { SUPPORTED_LOCALES } from './i18n';
 import { useTheme } from './lib/theme';
+import { usePageTitle } from './lib/usePageTitle';
 
 interface NavItem {
   to: string;
@@ -46,6 +47,7 @@ function AppShell() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
+  usePageTitle();
   const { isDark, toggleTheme } = useTheme();
   const { canInstall, isInstalled, promptInstall } = usePwaInstall();
   const {
