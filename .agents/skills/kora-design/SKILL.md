@@ -6,19 +6,20 @@ description: Use when building, redesigning, or updating any UI screen, componen
 # Kora Design System
 
 ## Brand & Mood
-Confident, warm, hopeful, high-contrast open education PWA. Near-black default canvas, strong yellow accent, bold fluid headings, generous spacing, big rounded cards (`rounded-2xl`), and small uppercase tracked section labels.
+Clean, official, trustworthy open education PWA with white surfaces and flag-red (`#E30A17`) accent. Use the palette only — never use ministry logos, emblems, or imply affiliation; keep the Kora `"K"` mark.
 
 ## Theme & Tokens (`src/index.css`, `src/lib/theme.ts`)
-- **Default is always Dark** (`:root`, `data-theme="dark"`). Light theme (`[data-theme="light"]`) applies only when the user explicitly toggles it (`localStorage` key `kora:theme`). Never read `prefers-color-scheme`.
-- A pre-paint `<script>` in `index.html` sets `data-theme` and `<meta name="theme-color">` before first paint (`#0f0f10` dark / `#f6f4ee` light).
-- **Dark tokens:** `--bg: #0f0f10`, `--surface: #18181b`, `--raised: #222226`, `--border: #2f2f35`, `--ink: #f5f5f4`, `--muted: #b4b4bb`, `--accent: #f5c400`, `--accent-ink: #f5c400`, `--on-accent: #111111`.
-- **Light tokens:** `--bg: #f6f4ee`, `--surface: #ffffff`, `--raised: #edeae0`, `--border: #dcd7ca`, `--ink: #141416`, `--muted: #52525b`, `--accent: #f5c400`, `--accent-ink: #7d5900`, `--on-accent: #111111`.
-- Semantic status palettes (`success`, `warning`, `danger`, `info` with `-bg`, `-border`, `-ink` tokens) maintain WCAG AA contrast in both themes.
+- **Default is always Light** (`:root`, `data-theme="light"`). Dark theme (`[data-theme="dark"]`) applies only when explicitly toggled (`localStorage` key `kora:theme`). Never sniff `prefers-color-scheme`.
+- A pre-paint `<script>` in `index.html` sets `data-theme` and `<meta name="theme-color">` before first paint (`#ffffff` light / `#0f0f10` dark).
+- **Light tokens (`:root`):** `--bg: #ffffff`, `--surface: #ffffff`, `--raised: #f6f6f7`, `--border: #e4e4e7`, `--border-strong: #d4d4d8`, `--ink: #18181b`, `--muted: #52525b`, `--accent: #E30A17`, `--accent-hover: #C40813`, `--accent-active: #A30710`, `--accent-ink: #B8000F`, `--accent-soft: #fef2f2`, `--accent-border: #f5b5b9`, `--on-accent: #ffffff`.
+- **Dark tokens (`[data-theme="dark"]`):** `--bg: #0f0f10`, `--surface: #18181b`, `--raised: #222226`, `--border: #2f2f35`, `--border-strong: #43434c`, `--ink: #f5f5f4`, `--muted: #b4b4bb`, `--accent: #FF4D57`, `--accent-hover: #FF666F`, `--accent-active: #E63943`, `--accent-ink: #FF6B73`, `--accent-soft: #2d1215`, `--accent-border: #7f232b`, `--on-accent: #111111`.
+- **Danger vs Accent:** Primary buttons are solid red (`bg-accent text-on-accent`). Destructive actions (delete, reject) are **outlined/ghost** (`border-danger-border text-danger-ink bg-transparent`) with a trash/x icon and two-step confirm — never solid red. `"rejected"` status always renders icon + text + distinct crimson tint (`--danger-*`).
+- Semantic status palettes (`success` green, `warning` amber, `danger` crimson, `info` blue) maintain WCAG AA contrast in both themes.
 - Sticky header height is exposed via `--header-h` (`3.75rem`); use `top-[var(--header-h)]` for sticky sub-bars.
 
 ## Typography & Layout
 - System font stack with Arabic/Kurdish fallbacks (`Segoe UI`, `Tahoma`, `Noto Sans Arabic`, `system-ui`). No external fonts or CDN assets.
-- Fluid headings via `clamp(...)` (`.heading-hero`, `.heading-page`, `.heading-section`) with tight tracking; body `16px–17px` at `1.6` line-height.
+- Fluid headings via `clamp(...)` (`.heading-hero`, `.heading-page`, `.heading-section`) with tight tracking; body `16px` at `1.6` line-height.
 - Page container max width `1100px` (`max-w-[1100px]`).
 - All interactive controls must have at least `44px` (`min-h-11`) touch targets.
 
@@ -29,4 +30,4 @@ Reuse `Button`, `ButtonLink`, `Card`, `Badge`, `SectionLabel`, `Field`, `Input`,
 - **Never** use `backdrop-blur` / `backdrop-filter` — use solid opaque surfaces (`bg-bg`, `bg-surface`).
 - Use **Tailwind logical utilities only** (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `text-end`, `border-s-*`) so RTL (`ar`) mirrors automatically.
 - Keep animations minimal and respect `prefers-reduced-motion`.
-- Verify every screen in dark + light themes, LTR (`tr`) + RTL (`ar`), at `360px` and `1280px`.
+- Verify every screen in light + dark themes, LTR (`tr`) + RTL (`ar`), at `360px` and `1280px`.

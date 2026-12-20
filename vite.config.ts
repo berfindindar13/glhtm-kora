@@ -17,8 +17,8 @@ export default defineConfig({
         short_name: 'Kora',
         description:
           'Offline-first, multilingual open education library for learners everywhere.',
-        theme_color: '#0f172a',
-        background_color: '#f8fafc',
+        theme_color: '#E30A17',
+        background_color: '#ffffff',
         display: 'standalone',
         start_url: '/',
         scope: '/',
