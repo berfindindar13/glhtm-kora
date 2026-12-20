@@ -1,7 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import {
+  Alert,
+  Badge,
+  Button,
+  ButtonLink,
+  Card,
+  EmptyState,
+  Icon,
+  ProgressBar,
+  SectionLabel,
+  Skeleton,
+} from '../../components/ui';
 import { formatBytes, getVideoLanguageLabel } from '../../lib/constants';
+import { getTitleGradient } from '../library/titleGradient';
 import { BlobThumbnail } from './BlobThumbnail';
 import { clearDownloadTask } from './downloadService';
 import type { DownloadedVideoRecord } from './offlineDb';
@@ -27,6 +40,7 @@ export function DownloadsPage() {
   });
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
   const [deletingAll, setDeletingAll] = useState(false);
@@ -61,6 +75,7 @@ export function DownloadsPage() {
     try {
       await deleteDownloadedVideo(videoId);
       clearDownloadTask(videoId);
+      setConfirmDeleteId(null);
       await loadDownloads();
     } catch (error) {
       console.error('Failed to delete downloaded video:', error);
@@ -80,6 +95,7 @@ export function DownloadsPage() {
         clearDownloadTask(id);
       }
       setConfirmDeleteAll(false);
+      setConfirmDeleteId(null);
       await loadDownloads();
     } catch (error) {
       console.error('Failed to delete all downloaded videos:', error);
@@ -102,93 +118,126 @@ export function DownloadsPage() {
       ? Math.min(100, Math.round((koraUsedBytes / estimate.quota) * 100))
       : null;
 
+  const barPercent = Math.max(
+    koraUsedBytes > 0 ? 2 : 0,
+    koraSharePercent ?? usedPercent ?? 0,
+  );
+
   return (
-    <section className="space-y-4 text-start">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900">
+    <section className="space-y-6 text-start">
+      {/* Page header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <SectionLabel>{t('downloads.kicker')}</SectionLabel>
+            <Badge variant="success">
+              <Icon name="wifi-off" size={12} />
+              <span>{t('downloads.worksOfflineNote')}</span>
+            </Badge>
+          </div>
+          <h1 className="heading-page text-ink">
             {t('routes.downloadsTitle')}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
             {t('downloads.subtitle')}
           </p>
         </div>
 
         {!loading && downloads.length > 0 && !confirmDeleteAll && (
-          <button
-            type="button"
-            onClick={() => setConfirmDeleteAll(true)}
-            className="min-h-11 rounded-lg border border-rose-300 bg-white ps-3 pe-3 text-xs font-medium text-rose-800 hover:bg-rose-50"
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setConfirmDeleteId(null);
+              setConfirmDeleteAll(true);
+            }}
+            className="text-danger-ink hover:bg-danger-bg"
           >
-            {t('downloads.deleteAllButton')}
-          </button>
+            <Icon name="trash" size={15} />
+            <span>{t('downloads.deleteAllButton')}</span>
+          </Button>
         )}
       </div>
 
+      {/* Error banner */}
       {errorMessage && (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-start text-sm text-rose-900"
+        <Alert
+          variant="danger"
+          actions={
+            <>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => void loadDownloads()}
+              >
+                {t('library.retry')}
+              </Button>
+              <ButtonLink to="/library" variant="primary" size="sm">
+                {t('downloads.browseLibrary')}
+              </ButtonLink>
+            </>
+          }
         >
-          <p>{errorMessage}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => void loadDownloads()}
-              className="min-h-11 rounded-lg bg-rose-900 ps-4 pe-4 text-xs font-medium text-white hover:bg-rose-800"
-            >
-              {t('library.retry')}
-            </button>
-            <Link
-              to="/library"
-              className="inline-flex min-h-11 items-center rounded-lg border border-rose-300 bg-white ps-4 pe-4 text-xs font-medium text-rose-900 hover:bg-rose-100"
-            >
-              {t('downloads.browseLibrary')}
-            </Link>
-          </div>
-        </div>
+          {errorMessage}
+        </Alert>
       )}
 
+      {/* Inline delete-all confirmation */}
       {confirmDeleteAll && (
-        <div
-          role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-start"
-        >
-          <p className="text-sm font-medium text-rose-950">
-            {t('downloads.confirmDeleteAllPrompt', {
-              count: downloads.length,
-            })}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <button
-              type="button"
-              disabled={deletingAll}
-              onClick={() => void handleDeleteAll()}
-              className="min-h-11 rounded-lg bg-rose-700 ps-4 pe-4 text-xs font-semibold text-white hover:bg-rose-800 disabled:opacity-60"
-            >
-              {deletingAll
-                ? t('downloads.deleting')
-                : t('downloads.confirmDeleteAllButton')}
-            </button>
-            <button
-              type="button"
-              disabled={deletingAll}
-              onClick={() => setConfirmDeleteAll(false)}
-              className="min-h-11 rounded-lg border border-slate-300 bg-white ps-4 pe-4 text-xs font-medium text-slate-800 hover:bg-slate-50"
-            >
-              {t('downloads.cancelButton')}
-            </button>
-          </div>
-        </div>
+        <Alert
+          variant="danger"
+          title={t('downloads.confirmDeleteAllPrompt', {
+            count: downloads.length,
+          })}
+          actions={
+            <>
+              <Button
+                variant="danger"
+                size="sm"
+                loading={deletingAll}
+                onClick={() => void handleDeleteAll()}
+              >
+                <Icon name="trash" size={15} />
+                <span>
+                  {deletingAll
+                    ? t('downloads.deleting')
+                    : t('downloads.confirmDeleteAllButton')}
+                </span>
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={deletingAll}
+                onClick={() => setConfirmDeleteAll(false)}
+              >
+                {t('downloads.cancelButton')}
+              </Button>
+            </>
+          }
+        />
       )}
 
-      {/* Storage summary bar */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-2.5">
+      {/* Storage summary card */}
+      <Card padding="md" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-slate-900">
-            {t('downloads.storageTitle')}
-          </h2>
-          <span className="text-xs font-medium text-slate-700">
+          <div className="flex items-center gap-2">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-raised text-accent-ink">
+              <Icon name="smartphone" size={17} />
+            </span>
+            <div>
+              <h2 className="text-sm font-bold text-ink">
+                {t('downloads.storageTitle')}
+              </h2>
+              <p className="text-xs font-semibold text-accent-ink">
+                {t('downloads.storageSummary', {
+                  count: downloads.length,
+                  size: formatBytes(koraUsedBytes),
+                })}
+              </p>
+            </div>
+          </div>
+
+          <span className="text-xs font-medium text-muted">
             {t('downloads.koraUsed', {
               size: formatBytes(koraUsedBytes),
               count: downloads.length,
@@ -200,130 +249,211 @@ export function DownloadsPage() {
         estimate.quota !== null &&
         estimate.usage !== null &&
         estimate.available !== null ? (
-          <>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
-              <div
-                className="h-full rounded-full bg-slate-900 transition-all"
-                style={{
-                  width: `${Math.max(
-                    koraUsedBytes > 0 ? 2 : 0,
-                    koraSharePercent ?? usedPercent ?? 0,
-                  )}%`,
-                }}
-              />
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+          <div className="space-y-2">
+            <ProgressBar
+              value={barPercent}
+              label={t('downloads.storageTitle')}
+              tone="accent"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
               <span>
                 {t('downloads.deviceUsed', {
                   used: formatBytes(estimate.usage),
                   quota: formatBytes(estimate.quota),
                 })}
               </span>
-              <span>
+              <span className="font-semibold text-ink">
                 {t('downloads.deviceFree', {
                   free: formatBytes(estimate.available),
                 })}
               </span>
             </div>
-          </>
+          </div>
         ) : (
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-muted">
             {t('downloads.storageUnavailable')}
           </p>
         )}
-      </div>
+      </Card>
 
+      {/* Loading skeleton grid */}
       {loading && (
-        <div className="space-y-3" aria-busy="true">
-          {[0, 1].map((idx) => (
-            <div
-              key={idx}
-              className="flex gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-xs"
-            >
-              <div className="h-20 w-32 shrink-0 animate-pulse rounded-lg bg-slate-200" />
-              <div className="flex-1 space-y-2">
-                <div className="h-4 w-3/4 animate-pulse rounded bg-slate-200" />
-                <div className="h-3 w-1/2 animate-pulse rounded bg-slate-100" />
+        <div
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          aria-busy="true"
+        >
+          {[0, 1, 2].map((idx) => (
+            <Card key={idx} padding="none" className="overflow-hidden">
+              <Skeleton className="aspect-video w-full rounded-none" />
+              <div className="space-y-2.5 p-4">
+                <Skeleton className="h-5 w-4/5" />
+                <Skeleton className="h-3.5 w-1/2" />
+                <div className="flex gap-2 pt-2">
+                  <Skeleton className="h-11 flex-1" />
+                  <Skeleton className="h-11 w-11" />
+                </div>
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}
 
+      {/* Empty state */}
       {!loading && downloads.length === 0 && (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 text-start shadow-xs">
-          <h2 className="text-base font-semibold text-slate-900">
-            {t('downloads.emptyTitle')}
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            {t('downloads.emptySubtitle')}
-          </p>
-          <Link
-            to="/library"
-            className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-slate-900 ps-4 pe-4 text-sm font-medium text-white hover:bg-slate-800"
-          >
-            {t('downloads.browseLibrary')}
-          </Link>
-        </div>
+        <EmptyState
+          icon="download"
+          title={t('downloads.emptyTitle')}
+          description={t('downloads.emptySubtitle')}
+          actions={
+            <ButtonLink to="/library" variant="primary" size="md">
+              <Icon name="library" size={17} />
+              <span>{t('downloads.browseLibrary')}</span>
+            </ButtonLink>
+          }
+        />
       )}
 
+      {/* Downloaded lessons grid */}
       {!loading && downloads.length > 0 && (
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {downloads.map((video) => {
             const isDeleting = deletingId === video.id;
+            const isConfirming = confirmDeleteId === video.id;
+            const topicLabel = t(`topics.${video.topic}`, {
+              defaultValue: video.topic,
+            });
+
+            const gradientFallback = (
+              <div
+                style={{ background: getTitleGradient(video.title) }}
+                className="relative flex h-full w-full items-center justify-center overflow-hidden p-4"
+              >
+                <div
+                  aria-hidden="true"
+                  className="flex h-12 w-12 items-center justify-center rounded-full border border-[#f5c400]/40 bg-[#111113]/75 text-[#f5c400] transition-transform duration-150 group-hover:scale-105"
+                >
+                  <Icon name="play" size={18} className="ms-0.5" />
+                </div>
+              </div>
+            );
+
             return (
               <article
                 key={video.id}
-                className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs"
+                className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface text-start transition-colors hover:border-border-strong"
               >
-                <div className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
-                  <Link
-                    to={`/watch/${video.id}`}
-                    className="group flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-center"
+                <Link
+                  to={`/watch/${video.id}`}
+                  className="group block focus-visible:outline-none"
+                >
+                  <div
+                    style={{ background: getTitleGradient(video.title) }}
+                    className="relative aspect-video w-full overflow-hidden"
                   >
-                    <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg bg-slate-100 sm:w-40">
-                      <BlobThumbnail
-                        blob={video.thumbnail}
-                        alt={video.title}
-                        fallbackLabel={video.language}
-                      />
-                    </div>
+                    <BlobThumbnail
+                      blob={video.thumbnail}
+                      alt={video.title}
+                      fallbackLabel={video.language}
+                      fallback={gradientFallback}
+                    />
 
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <h2 className="line-clamp-2 text-base font-semibold text-slate-900 group-hover:underline">
-                        {video.title}
-                      </h2>
-                      <p className="truncate text-xs text-slate-600">
-                        {t('library.byTeacher', { name: video.teacher_name })}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-xs">
-                        <span className="rounded-full bg-slate-100 ps-2 pe-2 py-0.5 font-medium text-slate-700">
-                          {getVideoLanguageLabel(video.language)}
-                        </span>
-                        <span className="rounded-full bg-emerald-50 border border-emerald-200 ps-2 pe-2 py-0.5 font-medium text-emerald-900">
-                          {video.quality} · {formatBytes(video.size_bytes)}
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
+                    <Badge
+                      variant="accent"
+                      className="absolute top-2.5 start-2.5 shadow-sm"
+                    >
+                      <span>
+                        {video.quality} · {formatBytes(video.size_bytes)}
+                      </span>
+                    </Badge>
 
-                  <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5 sm:border-t-0 sm:pt-0">
+                    <Badge
+                      variant="overlay"
+                      className="absolute top-2.5 end-2.5"
+                    >
+                      {getVideoLanguageLabel(video.language)}
+                    </Badge>
+                  </div>
+                </Link>
+
+                <div className="flex flex-1 flex-col gap-3 p-4">
+                  <div className="space-y-1.5">
                     <Link
                       to={`/watch/${video.id}`}
-                      className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-slate-900 ps-3.5 pe-3.5 text-xs font-semibold text-white hover:bg-slate-800 sm:flex-initial"
+                      className="block rounded-md focus-visible:outline-2"
                     >
-                      {t('downloads.playButton')}
+                      <h2 className="line-clamp-2 text-base font-bold leading-snug text-ink hover:text-accent-ink">
+                        {video.title}
+                      </h2>
                     </Link>
-                    <button
-                      type="button"
-                      disabled={isDeleting || deletingAll}
-                      onClick={() => void handleDeleteOne(video.id)}
-                      className="min-h-11 rounded-lg border border-rose-300 bg-white ps-3 pe-3 text-xs font-medium text-rose-800 hover:bg-rose-50 disabled:opacity-60"
-                    >
-                      {isDeleting
-                        ? t('downloads.deleting')
-                        : t('downloads.deleteButton')}
-                    </button>
+
+                    <p className="flex items-center gap-1.5 truncate text-xs text-muted">
+                      <Icon name="user" size={13} className="shrink-0" />
+                      <span className="truncate">
+                        {t('library.byTeacher', { name: video.teacher_name })}
+                      </span>
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge variant="neutral">{topicLabel}</Badge>
+                  </div>
+
+                  <div className="mt-auto flex items-center gap-2 border-t border-border pt-3">
+                    {isConfirming ? (
+                      <div className="flex w-full items-center gap-2">
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          fullWidth
+                          loading={isDeleting}
+                          disabled={deletingAll}
+                          onClick={() => void handleDeleteOne(video.id)}
+                        >
+                          <Icon name="trash" size={14} />
+                          <span>
+                            {isDeleting
+                              ? t('downloads.deleting')
+                              : t('downloads.confirmDeleteButton')}
+                          </span>
+                        </Button>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          disabled={isDeleting || deletingAll}
+                          aria-label={t('downloads.cancelButton')}
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="min-w-11 shrink-0 ps-0 pe-0"
+                        >
+                          <Icon name="x" size={16} />
+                        </Button>
+                      </div>
+                    ) : (
+                      <>
+                        <ButtonLink
+                          to={`/watch/${video.id}`}
+                          variant="primary"
+                          size="sm"
+                          fullWidth
+                        >
+                          <Icon name="play" size={14} />
+                          <span>{t('downloads.playButton')}</span>
+                        </ButtonLink>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          disabled={isDeleting || deletingAll}
+                          aria-label={t('downloads.deleteButton')}
+                          title={t('downloads.deleteButton')}
+                          onClick={() => {
+                            setConfirmDeleteAll(false);
+                            setConfirmDeleteId(video.id);
+                          }}
+                          className="min-w-11 shrink-0 border border-border ps-0 pe-0 text-danger-ink hover:border-danger-border hover:bg-danger-bg"
+                        >
+                          <Icon name="trash" size={16} />
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </div>
               </article>

@@ -28,7 +28,10 @@ export type IconName =
   | 'alert-triangle'
   | 'info'
   | 'chevron-down'
-  | 'log-out';
+  | 'log-out'
+  | 'film'
+  | 'image'
+  | 'refresh';
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'children'> {
   name: IconName;
@@ -263,6 +266,33 @@ function renderIconPaths(name: IconName) {
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
           <path d="m16 17 5-5-5-5" />
           <path d="M21 12H9" />
+        </>
+      );
+    case 'film':
+      return (
+        <>
+          <rect x="3" y="4" width="18" height="16" rx="2.5" />
+          <path d="M7 4v16" />
+          <path d="M17 4v16" />
+          <path d="M3 9h4" />
+          <path d="M3 15h4" />
+          <path d="M17 9h4" />
+          <path d="M17 15h4" />
+        </>
+      );
+    case 'image':
+      return (
+        <>
+          <rect x="3" y="4" width="18" height="16" rx="2.5" />
+          <circle cx="8.5" cy="9.5" r="1.5" />
+          <path d="m21 16-5.2-5.2a1.5 1.5 0 0 0-2.1 0L6 18.5" />
+        </>
+      );
+    case 'refresh':
+      return (
+        <>
+          <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+          <path d="M21 3v6h-6" />
         </>
       );
   }

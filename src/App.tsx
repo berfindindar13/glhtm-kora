@@ -350,14 +350,7 @@ function AppShell() {
           <Route path="/" element={<HomePage />} />
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/watch/:id" element={<WatchPage />} />
-          <Route
-            path="/downloads"
-            element={
-              <LegacyLightSurface>
-                <DownloadsPage />
-              </LegacyLightSurface>
-            }
-          />
+          <Route path="/downloads" element={<DownloadsPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route
             path="/upload"
