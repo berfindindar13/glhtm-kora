@@ -10,7 +10,7 @@ import {
   Field,
   Icon,
   Input,
-  KoraLogoMark,
+  Logo,
   type IconName,
 } from '../../components/ui';
 import type { UserRole } from '../../lib/database.types';
@@ -255,7 +255,7 @@ export function LoginPage() {
       <div className="mx-auto max-w-md py-2 sm:py-6">
         <Card padding="lg" className="space-y-5">
           <div className="flex items-center gap-3">
-            <KoraLogoMark size={36} />
+            <Logo variant="mark" size="md" />
             <div className="min-w-0">
               <h1 className="text-xl font-bold text-ink">
                 {t('auth.alreadySignedInTitle')}
@@ -318,7 +318,7 @@ export function LoginPage() {
       <Card padding="lg" className="space-y-6">
         {/* Brand header */}
         <div className="flex items-center gap-3">
-          <KoraLogoMark size={36} />
+          <Logo variant="mark" size="md" />
           <div className="min-w-0">
             <h1 className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
               {mode === 'signin'

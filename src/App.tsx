@@ -16,7 +16,7 @@ import {
   Button,
   ButtonLink,
   Icon,
-  KoraLogoMark,
+  Logo,
   type IconName,
 } from './components/ui';
 import { AuthProvider } from './features/auth/AuthProvider';
@@ -153,12 +153,9 @@ function AppShell() {
           <div className="flex min-w-0 items-center gap-5">
             <Link
               to="/"
-              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl text-ink"
+              className="inline-flex min-h-11 shrink-0 items-center rounded-xl text-ink"
             >
-              <KoraLogoMark size={28} />
-              <span className="text-lg font-extrabold tracking-tight">
-                {t('app.name')}
-              </span>
+              <Logo variant="full" size="sm" />
             </Link>
 
             <nav

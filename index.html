@@ -26,12 +26,18 @@
       property="og:description"
       content="Download moderated lessons in multiple languages and learn offline on any phone."
     />
-    <!-- Social preview image (production domain: https://kora-iota-one.vercel.app/) -->
+    <!-- Social preview image (production domain: https://kora-iota-one.vercel.app) -->
     <meta
       property="og:image"
-      content="https://kora-iota-one.vercel.app/icon-512.png"
+      content="https://kora-iota-one.vercel.app/og-image.png?v=2"
     />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Kora — Herkes için çevrimdışı öncelikli açık eğitim."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Kora — Offline Open Education" />
     <meta
       name="twitter:description"
@@ -39,10 +45,11 @@
     />
     <meta
       name="twitter:image"
-      content="https://kora-iota-one.vercel.app/icon-512.png"
+      content="https://kora-iota-one.vercel.app/og-image.png?v=2"
     />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <title>Kora</title>
   </head>
   <body class="bg-bg text-ink antialiased">
@@ -50,7 +57,10 @@
       <div
         style="max-width:40rem;margin:2rem auto;padding:1.25rem;border:1px solid #e4e4e7;border-top:4px solid #E30A17;border-radius:1rem;background:#ffffff;color:#18181b;font-family:system-ui,sans-serif;line-height:1.6"
       >
-        <h1 style="margin:0 0 0.5rem;font-size:1.25rem">Kora</h1>
+        <h1 style="margin:0 0 0.5rem;font-size:1.25rem;display:flex;align-items:center;gap:0.625rem">
+          <img src="/brand/logo-128.png" width="40" height="40" alt="" style="border-radius:9999px;display:block" />
+          <span>Kora</span>
+        </h1>
         <p style="margin:0">
           Kora needs JavaScript enabled in your browser to open the library and
           play offline lessons. Please enable JavaScript and reload this page.

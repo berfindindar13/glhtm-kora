@@ -9,6 +9,7 @@ import {
   ButtonLink,
   Card,
   Icon,
+  Logo,
   SectionLabel,
   type IconName,
 } from './ui';
@@ -79,6 +80,7 @@ export function HomePage() {
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="space-y-6 lg:col-span-7">
             <div className="flex flex-wrap items-center gap-2.5">
+              <Logo variant="mark" size="lg" />
               <SectionLabel>{t('home.heroKicker')}</SectionLabel>
               {isOfflineReady && (
                 <Badge variant="success" role="status">

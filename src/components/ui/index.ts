@@ -9,7 +9,8 @@ export {
 export { Card, type CardPadding, type CardVariant } from './Card';
 export { EmptyState } from './EmptyState';
 export { Field, Input, Select, Textarea } from './FormControls';
-export { Icon, KoraLogoMark, type IconName } from './Icon';
+export { Icon, type IconName } from './Icon';
+export { Logo, type LogoSize, type LogoVariant } from './Logo';
 export { ProgressBar } from './ProgressBar';
 export { SectionLabel } from './SectionLabel';
 export { Skeleton } from './Skeleton';
