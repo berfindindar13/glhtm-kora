@@ -130,7 +130,6 @@
     "other": "Другое"
   },
   "videoStatus": {
-    "pending": "Ожидает проверки",
     "in_review": "На проверке",
     "approved": "Одобрено",
     "rejected": "Отклонено"

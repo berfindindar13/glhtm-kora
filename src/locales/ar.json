@@ -130,7 +130,6 @@
     "other": "أخرى"
   },
   "videoStatus": {
-    "pending": "بانتظار المراجعة",
     "in_review": "قيد المراجعة",
     "approved": "معتمد",
     "rejected": "مرفوض"

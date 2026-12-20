@@ -10,12 +10,13 @@ import {
   Icon,
   SectionLabel,
   Skeleton,
-  type BadgeVariant,
-  type IconName,
 } from '../../components/ui';
 import { formatBytes, getVideoLanguageLabel } from '../../lib/constants';
-import type { VideoStatus } from '../../lib/database.types';
 import { isSupabaseConfigured } from '../../lib/supabase';
+import {
+  getDisplayStatus,
+  type DisplayVideoStatus,
+} from '../../lib/videoStatus';
 import { useAuth } from '../auth/useAuth';
 import { getThumbnailPublicUrl } from '../library/libraryService';
 import { getTitleGradient } from '../library/titleGradient';
@@ -31,21 +32,10 @@ import {
   type TeacherVideoItem,
 } from './uploadService';
 
-type StatusFilter = 'all' | VideoStatus;
-
-const STATUS_META: Record<
-  VideoStatus,
-  { variant: BadgeVariant; icon: IconName }
-> = {
-  pending: { variant: 'info', icon: 'clock' },
-  in_review: { variant: 'warning', icon: 'shield' },
-  approved: { variant: 'success', icon: 'check-circle' },
-  rejected: { variant: 'danger', icon: 'alert-triangle' },
-};
+type StatusFilter = 'all' | DisplayVideoStatus;
 
 const FILTER_ORDER: StatusFilter[] = [
   'all',
-  'pending',
   'in_review',
   'approved',
   'rejected',
@@ -122,13 +112,12 @@ export function MyVideosPage() {
   const statusCounts = useMemo(() => {
     const counts: Record<StatusFilter, number> = {
       all: videos.length,
-      pending: 0,
       in_review: 0,
       approved: 0,
       rejected: 0,
     };
     for (const v of videos) {
-      counts[v.status] += 1;
+      counts[getDisplayStatus(v.status).status] += 1;
     }
     return counts;
   }, [videos]);
@@ -137,7 +126,9 @@ export function MyVideosPage() {
     () =>
       statusFilter === 'all'
         ? videos
-        : videos.filter((video) => video.status === statusFilter),
+        : videos.filter(
+            (video) => getDisplayStatus(video.status).status === statusFilter,
+          ),
     [videos, statusFilter],
   );
 
@@ -154,19 +145,12 @@ export function MyVideosPage() {
   return (
     <section className="space-y-6 text-start">
       {/* Page header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-2">
-          <SectionLabel>{t('myVideos.kicker')}</SectionLabel>
-          <h1 className="heading-page text-ink">{t('routes.myVideosTitle')}</h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-            {t('myVideos.subtitle')}
-          </p>
-        </div>
-
-        <ButtonLink to="/upload" variant="primary" size="md">
-          <Icon name="upload" size={16} />
-          <span>{t('myVideos.uploadNew')}</span>
-        </ButtonLink>
+      <div className="space-y-2">
+        <SectionLabel>{t('myVideos.kicker')}</SectionLabel>
+        <h1 className="heading-page text-ink">{t('routes.myVideosTitle')}</h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
+          {t('myVideos.subtitle')}
+        </p>
       </div>
 
       {/* Offline alert */}
@@ -305,7 +289,7 @@ export function MyVideosPage() {
               video.status === 'pending' || video.status === 'rejected';
             const isConfirming = confirmDeleteId === video.id;
             const isDeleting = deletingId === video.id;
-            const statusMeta = STATUS_META[video.status];
+            const statusMeta = getDisplayStatus(video.status);
 
             const submittedAt = new Date(video.created_at).toLocaleDateString(
               i18n.language,
@@ -379,7 +363,7 @@ export function MyVideosPage() {
 
                       <Badge variant={statusMeta.variant} className="shrink-0">
                         <Icon name={statusMeta.icon} size={13} />
-                        <span>{t(`videoStatus.${video.status}`)}</span>
+                        <span>{t(statusMeta.labelKey)}</span>
                       </Badge>
                     </div>
 

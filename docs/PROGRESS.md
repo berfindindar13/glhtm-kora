@@ -240,3 +240,18 @@
   - `ku`: `"library.filtersButton"` (`"Parzûn"`), `"library.removeFilterAriaLabel"` (`"Parzûna {{label}} rake"`), `"app.tagline"` (`"Perwerde bigihîje her kesî"`).
   - `ar`: `"library.filtersButton"` (`"التصفية"` vs `"الفلاتر"`), `"library.removeFilterAriaLabel"` (`"إزالة فلتر {{label}}"`).
   - `ru`: `"home.whoIsLeftOutTitle"` (`"До кого доходит Kora?"` vs `"Кому помогает Kora?"`).
+
+
+## 2026-12-20 — Teacher & Moderator Header Cleanup and Unified "In Review" Status Display
+- **Done:**
+  - Confirmed zero remaining `usePwaInstall` / install button UI across all roles and confirmed the shared single-row Account popover (`[profile icon circle] [truncated name] [role badge]` + sign out) in `App.tsx` already applies to students, teachers, and moderators.
+  - Added shared display-mapping helper `src/lib/videoStatus.ts` (`getDisplayStatus`): maps both stored `pending` and `in_review` to `"In review"` (`tr`: `"İnceleniyor"`) with the blue `info` badge and `clock` icon while keeping `approved` (`success`) and `rejected` (`danger`) unchanged. Stored DB statuses, queries, `pending -> in_review` transitions, decision guards, and `pending | rejected` delete rules remain untouched.
+  - **Teacher views:** Removed `"My videos"` button from `UploadPage.tsx` header (kept `"View my videos"` link on the success card); removed `"Upload new lesson"` button from `MyVideosPage.tsx` header (kept empty-state CTA); removed the separate `"pending"` filter chip and merged `pending` + `in_review` counts into `"In review"` (`all = in_review + approved + rejected`); preserved rejection-reason alerts and delete rules on real `pending`/`rejected` statuses.
+  - **Moderator views:** Updated `ModeratePage.tsx` and `ReviewPanel.tsx` to use `getDisplayStatus` so queued `pending` items render with the blue `"In review"` badge while preserving waiting-time text and transition/decision guards.
+  - Removed now-unused `videoStatus.pending` keys from all 5 locale files (`tr`, `en`, `ku`, `ar`, `ru`).
+  - Passed `npm run verify` (`typecheck`, `lint`, `build`), import case-sensitivity audit (`0` mismatches), and legacy-class grep (`0` hits).
+- **Remains (manual visual check — authenticated views):**
+  - **Teacher:** Sign in as teacher -> verify `/upload` has no header "My videos" button (and success card still links to `/my-videos`); verify `/my-videos` has no header "Upload" button, shows 4 filter chips (`All`, `In review`, `Approved`, `Rejected`) whose counts add up, displays `pending` and `in_review` videos with the blue `"In review"` badge, keeps Delete available on `pending`/`rejected`, and shows rejection reasons on `rejected` videos; verify top-bar Account popover layout at `360px` and `1280px` (`tr` and `ar`).
+  - **Moderator:** Sign in as moderator -> verify `/moderate` queue items display the blue `"In review"` badge alongside waiting time, and `/moderate/:id` still transitions `pending -> in_review` and displays the blue badge; verify top-bar Account popover layout.
+- **Known issues:**
+  - None.

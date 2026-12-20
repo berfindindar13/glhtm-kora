@@ -331,19 +331,12 @@ export function UploadPage() {
   return (
     <section className="space-y-6 pb-24 text-start md:pb-4">
       {/* Page header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="space-y-2">
-          <SectionLabel>{t('upload.kicker')}</SectionLabel>
-          <h1 className="heading-page text-ink">{t('routes.uploadTitle')}</h1>
-          <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-            {t('upload.subtitle')}
-          </p>
-        </div>
-
-        <ButtonLink to="/my-videos" variant="secondary" size="sm">
-          <Icon name="book" size={16} />
-          <span>{t('nav.myVideos')}</span>
-        </ButtonLink>
+      <div className="space-y-2">
+        <SectionLabel>{t('upload.kicker')}</SectionLabel>
+        <h1 className="heading-page text-ink">{t('routes.uploadTitle')}</h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
+          {t('upload.subtitle')}
+        </p>
       </div>
 
       {/* Offline banner */}

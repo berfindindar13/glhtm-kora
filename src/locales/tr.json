@@ -130,7 +130,6 @@
     "other": "Diğer"
   },
   "videoStatus": {
-    "pending": "İnceleme bekliyor",
     "in_review": "İnceleniyor",
     "approved": "Onaylandı",
     "rejected": "Reddedildi"

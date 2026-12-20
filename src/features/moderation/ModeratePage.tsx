@@ -10,12 +10,10 @@ import {
   Icon,
   SectionLabel,
   Skeleton,
-  type BadgeVariant,
-  type IconName,
 } from '../../components/ui';
 import { getVideoLanguageLabel } from '../../lib/constants';
-import type { VideoStatus } from '../../lib/database.types';
 import { isSupabaseConfigured } from '../../lib/supabase';
+import { getDisplayStatus } from '../../lib/videoStatus';
 import {
   isLikelyNetworkError,
   reportNetworkOffline,
@@ -31,16 +29,6 @@ import {
 import { ReviewPanel } from './ReviewPanel';
 
 type ModerationTab = 'queue' | 'reviewed';
-
-const STATUS_META: Record<
-  VideoStatus,
-  { variant: BadgeVariant; icon: IconName }
-> = {
-  pending: { variant: 'info', icon: 'clock' },
-  in_review: { variant: 'warning', icon: 'shield' },
-  approved: { variant: 'success', icon: 'check-circle' },
-  rejected: { variant: 'danger', icon: 'alert-triangle' },
-};
 
 function formatWaitingTime(
   createdAtIso: string,
@@ -408,7 +396,7 @@ export function ModeratePage() {
           {displayedItems.map((video) => {
             const teacherName =
               video.teacher?.display_name || t('moderation.unknownTeacher');
-            const statusMeta = STATUS_META[video.status];
+            const statusMeta = getDisplayStatus(video.status);
             const waitingLabel = formatWaitingTime(video.created_at, t);
             const reviewedAtLabel = new Date(
               video.reviewed_at ?? video.created_at,
@@ -466,7 +454,7 @@ export function ModeratePage() {
 
                   <Badge variant={statusMeta.variant} className="shrink-0">
                     <Icon name={statusMeta.icon} size={13} />
-                    <span>{t(`videoStatus.${video.status}`)}</span>
+                    <span>{t(statusMeta.labelKey)}</span>
                   </Badge>
                 </div>
 

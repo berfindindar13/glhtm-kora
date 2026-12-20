@@ -9,11 +9,10 @@ import {
   Icon,
   SectionLabel,
   Textarea,
-  type BadgeVariant,
-  type IconName,
 } from '../../components/ui';
 import { formatBytes, getVideoLanguageLabel } from '../../lib/constants';
-import type { ModerationChecklist, VideoStatus } from '../../lib/database.types';
+import type { ModerationChecklist } from '../../lib/database.types';
+import { getDisplayStatus } from '../../lib/videoStatus';
 import { useAuth } from '../auth/useAuth';
 import {
   isLikelyNetworkError,
@@ -37,16 +36,6 @@ interface ReviewPanelProps {
     auditWarning?: string,
   ) => void;
 }
-
-const STATUS_META: Record<
-  VideoStatus,
-  { variant: BadgeVariant; icon: IconName }
-> = {
-  pending: { variant: 'info', icon: 'clock' },
-  in_review: { variant: 'warning', icon: 'shield' },
-  approved: { variant: 'success', icon: 'check-circle' },
-  rejected: { variant: 'danger', icon: 'alert-triangle' },
-};
 
 export function ReviewPanel({
   video,
@@ -253,7 +242,7 @@ export function ReviewPanel({
 
   const teacherName =
     video.teacher?.display_name || t('moderation.unknownTeacher');
-  const statusMeta = STATUS_META[video.status];
+  const statusMeta = getDisplayStatus(video.status);
 
   const decisionButtons = (
     <div className="flex flex-wrap items-center gap-2.5">
@@ -321,7 +310,7 @@ export function ReviewPanel({
 
         <Badge variant={statusMeta.variant}>
           <Icon name={statusMeta.icon} size={13} />
-          <span>{t(`videoStatus.${video.status}`)}</span>
+          <span>{t(statusMeta.labelKey)}</span>
         </Badge>
       </div>
 
@@ -553,12 +542,12 @@ export function ReviewPanel({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-base font-bold text-ink">
                   {t('moderation.alreadyReviewedStatus', {
-                    status: t(`videoStatus.${video.status}`),
+                    status: t(statusMeta.labelKey),
                   })}
                 </p>
                 <Badge variant={statusMeta.variant}>
                   <Icon name={statusMeta.icon} size={13} />
-                  <span>{t(`videoStatus.${video.status}`)}</span>
+                  <span>{t(statusMeta.labelKey)}</span>
                 </Badge>
               </div>
               {reviewedAt && (
