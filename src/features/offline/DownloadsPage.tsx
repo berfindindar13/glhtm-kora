@@ -27,6 +27,10 @@ import {
   type StorageEstimateInfo,
 } from './offlineStorage';
 
+function ltrBytes(bytes: number): string {
+  return `\u2066${formatBytes(bytes)}\u2069`;
+}
+
 export function DownloadsPage() {
   const { t } = useTranslation();
 
@@ -231,18 +235,11 @@ export function DownloadsPage() {
               <p className="text-xs font-semibold text-accent-ink">
                 {t('downloads.storageSummary', {
                   count: downloads.length,
-                  size: formatBytes(koraUsedBytes),
+                  size: ltrBytes(koraUsedBytes),
                 })}
               </p>
             </div>
           </div>
-
-          <span className="text-xs font-medium text-muted">
-            {t('downloads.koraUsed', {
-              size: formatBytes(koraUsedBytes),
-              count: downloads.length,
-            })}
-          </span>
         </div>
 
         {estimate.supported &&
@@ -258,13 +255,13 @@ export function DownloadsPage() {
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
               <span>
                 {t('downloads.deviceUsed', {
-                  used: formatBytes(estimate.usage),
-                  quota: formatBytes(estimate.quota),
+                  used: ltrBytes(estimate.usage),
+                  quota: ltrBytes(estimate.quota),
                 })}
               </span>
               <span className="font-semibold text-ink">
                 {t('downloads.deviceFree', {
-                  free: formatBytes(estimate.available),
+                  free: ltrBytes(estimate.available),
                 })}
               </span>
             </div>
