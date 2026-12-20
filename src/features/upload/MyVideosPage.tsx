@@ -374,7 +374,6 @@ export function MyVideosPage() {
                               defaultValue: video.topic,
                             })}
                           </Badge>
-                          <Badge variant="neutral">{video.license}</Badge>
                         </div>
                       </div>
 

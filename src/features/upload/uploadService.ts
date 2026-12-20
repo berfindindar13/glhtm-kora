@@ -1,7 +1,6 @@
 import type {
   SecondaryVideoQuality,
   TopicId,
-  VideoLicense,
 } from '../../lib/constants';
 import type {
   VideoFileRow,
@@ -32,7 +31,6 @@ export interface UploadLessonInput {
   description: string;
   language: string;
   topic: TopicId;
-  license: VideoLicense;
   mainFile: File;
   secondaryFile?: File | null;
   secondaryQuality?: SecondaryVideoQuality;
@@ -181,7 +179,6 @@ export async function uploadLesson(
       description: input.description.trim(),
       language: input.language,
       topic: input.topic,
-      license: input.license,
       status: 'pending',
       thumbnail_path: thumbnailPath,
     });

@@ -850,9 +850,6 @@ export function WatchPage() {
                   defaultValue: displayMeta.topic,
                 })}
               </Badge>
-              <Badge variant="neutral">
-                {t('watch.licenseLabel')}: {displayMeta.license}
-              </Badge>
             </div>
           </div>
 

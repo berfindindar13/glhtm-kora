@@ -405,7 +405,6 @@ export function ReviewPanel({
               <Badge variant="neutral">
                 {t(`topics.${video.topic}`, { defaultValue: video.topic })}
               </Badge>
-              <Badge variant="neutral">{video.license}</Badge>
               <Badge variant="neutral">
                 <Icon name="clock" size={12} />
                 <span>{submittedAt}</span>

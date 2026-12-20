@@ -28,10 +28,8 @@ import {
   SECONDARY_VIDEO_QUALITIES,
   TOPICS,
   VIDEO_LANGUAGES,
-  VIDEO_LICENSES,
   type SecondaryVideoQuality,
   type TopicId,
-  type VideoLicense,
 } from '../../lib/constants';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { useAuth } from '../auth/useAuth';
@@ -87,7 +85,6 @@ export function UploadPage() {
   const [description, setDescription] = useState('');
   const [language, setLanguage] = useState<string>(VIDEO_LANGUAGES[0].code);
   const [topic, setTopic] = useState<TopicId>(TOPICS[0]);
-  const [license, setLicense] = useState<VideoLicense>('CC BY');
 
   const [mainFile, setMainFile] = useState<File | null>(null);
   const [secondaryFile, setSecondaryFile] = useState<File | null>(null);
@@ -140,7 +137,6 @@ export function UploadPage() {
     setDescription('');
     setLanguage(VIDEO_LANGUAGES[0].code);
     setTopic(TOPICS[0]);
-    setLicense('CC BY');
     setMainFile(null);
     setSecondaryFile(null);
     setSecondaryQuality('360p');
@@ -295,7 +291,6 @@ export function UploadPage() {
           description: description.trim(),
           language,
           topic,
-          license,
           mainFile,
           secondaryFile,
           secondaryQuality: secondaryFile ? secondaryQuality : undefined,
@@ -773,7 +768,7 @@ export function UploadPage() {
             />
           </Field>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field
               htmlFor="upload-language"
               label={`${t('upload.languageLabel')} *`}
@@ -817,26 +812,6 @@ export function UploadPage() {
                 ))}
               </Select>
             </Field>
-
-            <Field
-              htmlFor="upload-license"
-              label={`${t('upload.licenseLabel')} *`}
-            >
-              <Select
-                id="upload-license"
-                disabled={uploading}
-                value={license}
-                onChange={(event) =>
-                  setLicense(event.target.value as VideoLicense)
-                }
-              >
-                {VIDEO_LICENSES.map((lic) => (
-                  <option key={lic} value={lic} className="bg-surface text-ink">
-                    {lic}
-                  </option>
-                ))}
-              </Select>
-            </Field>
           </div>
         </Card>
 
@@ -864,7 +839,6 @@ export function UploadPage() {
                   {getVideoLanguageLabel(language)}
                 </Badge>
                 <Badge variant="neutral">{t(`topics.${topic}`)}</Badge>
-                <Badge variant="neutral">{license}</Badge>
               </div>
             </div>
 

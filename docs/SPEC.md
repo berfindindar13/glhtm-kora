@@ -27,7 +27,7 @@ Teachers upload lecture videos with:
 - `description` (required)
 - `language` (video spoken/instruction language, independent of UI language)
 - `topic` (subject/category tag)
-- `license` (default: `CC BY`)
+- `license` (database default `CC BY`, not selectable in the upload UI)
 
 ### 3.2 Status Flow
 ```text

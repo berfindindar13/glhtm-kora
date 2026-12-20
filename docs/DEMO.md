@@ -38,7 +38,7 @@ Sahneye çıkmadan 15 dakika önce şu maddeleri tek tek doğrulayın:
 ### 0:40 – 1:25 | Öğretmen Ders Yükler
 - **Ekran:** Bilgisayarda `<teacher account>` ile `/upload` sayfası.
 - **Akış:**
-  1. Başlık, kısa açıklama, anlatım dili, konu ve açık lisans (`CC BY`) seçili olsun.
+  1. Başlık, kısa açıklama, anlatım dili ve konu seçili olsun.
   2. Küçük örnek `.mp4` dosyasını seçin (isteğe bağlı olarak kapak görselinin videodan otomatik üretildiğini kısaca belirtin).
   3. **Dersi yükle** butonuna tıklayın; ilerleme çubuğu dolunca `/my-videos` sayfasına geçip dersin **"İnceleme bekliyor"** (`pending`) durumunda olduğunu gösterin.
 - **Vurgu:** *"Öğretmenlerin yüklediği hiçbir video doğrudan yayına çıkmaz; önce moderasyon kapısından geçer."*
