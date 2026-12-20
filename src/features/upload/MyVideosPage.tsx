@@ -351,7 +351,7 @@ export function MyVideosPage() {
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#f5c400]/40 bg-[#111113]/75 text-[#f5c400]">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-[#111113]/80 text-white">
                           <Icon name="film" size={17} />
                         </div>
                       </div>

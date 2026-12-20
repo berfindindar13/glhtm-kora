@@ -4,18 +4,18 @@ export type Theme = 'dark' | 'light';
 
 export const THEME_STORAGE_KEY = 'kora:theme';
 export const DARK_THEME_COLOR = '#0f0f10';
-export const LIGHT_THEME_COLOR = '#f6f4ee';
+export const LIGHT_THEME_COLOR = '#ffffff';
 
 const listeners = new Set<() => void>();
 
 function readStoredTheme(): Theme {
-  if (typeof window === 'undefined') return 'dark';
+  if (typeof window === 'undefined') return 'light';
   try {
-    return window.localStorage.getItem(THEME_STORAGE_KEY) === 'light'
-      ? 'light'
-      : 'dark';
+    return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark'
+      ? 'dark'
+      : 'light';
   } catch {
-    return 'dark';
+    return 'light';
   }
 }
 
@@ -66,7 +66,7 @@ export function useTheme(): {
   setTheme: (next: Theme) => void;
   toggleTheme: () => Theme;
 } {
-  const theme = useSyncExternalStore<Theme>(subscribe, getTheme, () => 'dark');
+  const theme = useSyncExternalStore<Theme>(subscribe, getTheme, () => 'light');
   return {
     theme,
     isDark: theme === 'dark',

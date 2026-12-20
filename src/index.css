@@ -1,8 +1,45 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   --header-h: 3.75rem;
+
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --raised: #f6f6f7;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+
+  --ink: #18181b;
+  --muted: #52525b;
+
+  --accent: #E30A17;
+  --accent-hover: #C40813;
+  --accent-active: #A30710;
+  --accent-ink: #B8000F;
+  --accent-soft: #fef2f2;
+  --accent-border: #f5b5b9;
+  --on-accent: #ffffff;
+
+  --success-bg: #ecfdf5;
+  --success-border: #6ee7b7;
+  --success-ink: #065f46;
+
+  --warning-bg: #fffbeb;
+  --warning-border: #f59e0b;
+  --warning-ink: #78350f;
+
+  --danger-bg: #fdf2f4;
+  --danger-border: #d98296;
+  --danger-ink: #881337;
+
+  --info-bg: #f0f9ff;
+  --info-border: #7dd3fc;
+  --info-ink: #075985;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
 
   --bg: #0f0f10;
   --surface: #18181b;
@@ -13,11 +50,12 @@
   --ink: #f5f5f4;
   --muted: #b4b4bb;
 
-  --accent: #f5c400;
-  --accent-hover: #ffd21f;
-  --accent-ink: #f5c400;
-  --accent-soft: #2b2408;
-  --accent-border: #6b5608;
+  --accent: #FF4D57;
+  --accent-hover: #FF666F;
+  --accent-active: #E63943;
+  --accent-ink: #FF6B73;
+  --accent-soft: #2d1215;
+  --accent-border: #7f232b;
   --on-accent: #111111;
 
   --success-bg: #0d2818;
@@ -28,49 +66,13 @@
   --warning-border: #6b4f08;
   --warning-ink: #fcd34d;
 
-  --danger-bg: #2d1216;
-  --danger-border: #7a2633;
+  --danger-bg: #2a1019;
+  --danger-border: #8c2d4a;
   --danger-ink: #fda4af;
 
   --info-bg: #0d2033;
   --info-border: #1e4d78;
   --info-ink: #7dd3fc;
-}
-
-[data-theme="light"] {
-  color-scheme: light;
-
-  --bg: #f6f4ee;
-  --surface: #ffffff;
-  --raised: #edeae0;
-  --border: #dcd7ca;
-  --border-strong: #bfb8a6;
-
-  --ink: #141416;
-  --muted: #52525b;
-
-  --accent: #f5c400;
-  --accent-hover: #e0b300;
-  --accent-ink: #7d5900;
-  --accent-soft: #fef7d6;
-  --accent-border: #d4a900;
-  --on-accent: #111111;
-
-  --success-bg: #ecfdf5;
-  --success-border: #6ee7b7;
-  --success-ink: #065f46;
-
-  --warning-bg: #fffbeb;
-  --warning-border: #f59e0b;
-  --warning-ink: #78350f;
-
-  --danger-bg: #fff1f2;
-  --danger-border: #fda4af;
-  --danger-ink: #9f1239;
-
-  --info-bg: #f0f9ff;
-  --info-border: #7dd3fc;
-  --info-ink: #075985;
 }
 
 @theme {
@@ -85,6 +87,7 @@
 
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-active: var(--accent-active);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-accent-border: var(--accent-border);
@@ -131,6 +134,11 @@
     font-size: 1rem;
     line-height: 1.6;
     overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--on-accent);
   }
 
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {

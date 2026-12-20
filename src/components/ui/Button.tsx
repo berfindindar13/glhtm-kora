@@ -6,13 +6,13 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-accent text-on-accent hover:bg-accent-hover border border-transparent font-bold',
+    'bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-active border border-transparent font-bold',
   secondary:
     'bg-surface text-ink border border-border-strong hover:bg-raised font-semibold',
   ghost:
     'bg-transparent text-ink border border-transparent hover:bg-raised font-medium',
   danger:
-    'bg-danger-bg text-danger-ink border border-danger-border hover:brightness-110 font-semibold',
+    'bg-transparent text-danger-ink border border-danger-border hover:bg-danger-bg font-semibold',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {

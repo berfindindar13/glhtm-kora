@@ -1,10 +1,10 @@
 const TITLE_GRADIENTS = [
-  'linear-gradient(135deg, #272212 0%, #17171a 55%, #3a2f08 100%)',
-  'linear-gradient(135deg, #16222c 0%, #15171d 55%, #2d250d 100%)',
-  'linear-gradient(135deg, #1f1a29 0%, #15151a 55%, #342909 100%)',
-  'linear-gradient(135deg, #14261f 0%, #15181a 55%, #312a0a 100%)',
-  'linear-gradient(135deg, #291b18 0%, #17161a 55%, #3b2d0a 100%)',
-  'linear-gradient(135deg, #1b2129 0%, #141518 55%, #2b2408 100%)',
+  'linear-gradient(135deg, #271316 0%, #18181b 55%, #5c0c14 100%)',
+  'linear-gradient(135deg, #1f1f24 0%, #18181b 55%, #4a1017 100%)',
+  'linear-gradient(135deg, #2e1115 0%, #18181b 55%, #27272a 100%)',
+  'linear-gradient(135deg, #1c1c21 0%, #141417 55%, #660d16 100%)',
+  'linear-gradient(135deg, #291619 0%, #18181b 55%, #3f1319 100%)',
+  'linear-gradient(135deg, #232329 0%, #151518 55%, #520f16 100%)',
 ] as const;
 
 export function getTitleGradient(title: string): string {

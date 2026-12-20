@@ -75,7 +75,7 @@ export function HomePage() {
   return (
     <div className="space-y-12 text-start sm:space-y-16">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl border border-border bg-surface p-6 sm:p-10 lg:p-12">
+      <section className="relative overflow-hidden rounded-3xl border border-border border-t-4 border-t-accent bg-surface p-6 sm:p-10 lg:p-12">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="space-y-6 lg:col-span-7">
             <div className="flex flex-wrap items-center gap-2.5">

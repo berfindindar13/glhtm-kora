@@ -17,6 +17,8 @@ export function HeroIllustration() {
         stroke="var(--border)"
         strokeWidth="1.5"
       />
+      {/* Top accent band */}
+      <rect x="136" y="16" width="148" height="5" rx="2.5" fill="var(--accent)" />
 
       {/* Radiating signal waves from the open book */}
       <path

@@ -3,16 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f0f10" />
+    <meta name="theme-color" content="#ffffff" />
     <script>
       (function () {
         try {
-          var t = localStorage.getItem('kora:theme') === 'light' ? 'light' : 'dark';
+          var t = localStorage.getItem('kora:theme') === 'dark' ? 'dark' : 'light';
           document.documentElement.dataset.theme = t;
           var m = document.querySelector('meta[name="theme-color"]');
-          if (m) m.setAttribute('content', t === 'light' ? '#f6f4ee' : '#0f0f10');
+          if (m) m.setAttribute('content', t === 'dark' ? '#0f0f10' : '#ffffff');
         } catch (e) {
-          document.documentElement.dataset.theme = 'dark';
+          document.documentElement.dataset.theme = 'light';
         }
       })();
     </script>
@@ -26,9 +26,10 @@
       property="og:description"
       content="Download moderated lessons in multiple languages and learn offline on any phone."
     />
+    <!-- Social preview image: replace [NEW-DOMAIN] with your production domain -->
     <meta
       property="og:image"
-      content="https://kora-three-lemon.vercel.app/icon-512.png"
+      content="https://[NEW-DOMAIN]/icon-512.png"
     />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Kora — Offline Open Education" />
@@ -38,7 +39,7 @@
     />
     <meta
       name="twitter:image"
-      content="https://kora-three-lemon.vercel.app/icon-512.png"
+      content="https://[NEW-DOMAIN]/icon-512.png"
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -47,7 +48,7 @@
   <body class="bg-bg text-ink antialiased">
     <noscript>
       <div
-        style="max-width:40rem;margin:2rem auto;padding:1.25rem;border:1px solid #2f2f35;border-radius:1rem;background:#18181b;color:#f5f5f4;font-family:system-ui,sans-serif;line-height:1.6"
+        style="max-width:40rem;margin:2rem auto;padding:1.25rem;border:1px solid #e4e4e7;border-top:4px solid #E30A17;border-radius:1rem;background:#ffffff;color:#18181b;font-family:system-ui,sans-serif;line-height:1.6"
       >
         <h1 style="margin:0 0 0.5rem;font-size:1.25rem">Kora</h1>
         <p style="margin:0">

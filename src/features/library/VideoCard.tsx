@@ -56,7 +56,7 @@ export function VideoCard({
     >
       <div
         aria-hidden="true"
-        className="flex h-12 w-12 items-center justify-center rounded-full border border-[#f5c400]/40 bg-[#111113]/75 text-[#f5c400] transition-transform duration-150 group-hover:scale-105"
+        className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-[#111113]/80 text-white transition-all duration-150 group-hover:scale-105 group-hover:border-transparent group-hover:bg-accent group-hover:text-on-accent"
       >
         <Icon name="play" size={18} className="ms-0.5" />
       </div>
