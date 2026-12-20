@@ -341,6 +341,7 @@
   "home": {
     "heroKicker": "ليصل التعليم إلى الجميع",
     "mascotAriaLabel": "تميمة كورا الكنغر بوشاح أحمر",
+    "scrollCueAriaLabel": "مرّر للأسفل",
     "heroTitle": "تعلّم في أي مكان، حتى دون إنترنت.",
     "heroSubtitle": "دروس فيديو مجانية ومراجعة بعدة لغات — حمّلها مرة واحدة وتعلّم دون إنترنت على أي هاتف.",
     "whoKicker": "التعليم الشامل",
@@ -366,6 +367,9 @@
     },
     "howItWorksTitle": "كيف تعمل كورا؟",
     "steps": {
+      "uploadShort": "المعلم يرفع",
+      "approveShort": "المراجع يعتمد",
+      "learnOfflineShort": "الطالب يتعلّم دون إنترنت",
       "uploadTitle": "المعلمون يرفعون الدروس",
       "uploadBody": "يشارك المعلمون دروسًا قصيرة بتراخيص Creative Commons المفتوحة.",
       "approveTitle": "المراجعون يعتمدونها",

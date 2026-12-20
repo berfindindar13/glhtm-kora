@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../features/auth/useAuth';
-import { HeroIllustration } from './HeroIllustration';
+import { KangarooMascot } from './mascot/KangarooMascot';
 import {
   ButtonLink,
   Card,
@@ -42,24 +42,24 @@ const SERVED_CARDS: readonly {
   },
 ];
 
-const HOW_IT_WORKS_STEPS = [
+const ORBIT_STEPS = [
   {
-    number: '01',
-    icon: 'upload' as IconName,
-    titleKey: 'home.steps.uploadTitle',
-    bodyKey: 'home.steps.uploadBody',
+    number: '1',
+    labelKey: 'home.steps.uploadShort',
+    positionClass: 'top-0 inset-x-0 mx-auto w-fit max-w-[82%]',
+    floatClass: 'kora-float-1',
   },
   {
-    number: '02',
-    icon: 'shield' as IconName,
-    titleKey: 'home.steps.approveTitle',
-    bodyKey: 'home.steps.approveBody',
+    number: '2',
+    labelKey: 'home.steps.approveShort',
+    positionClass: 'bottom-0 end-0 max-w-[47%]',
+    floatClass: 'kora-float-2',
   },
   {
-    number: '03',
-    icon: 'download' as IconName,
-    titleKey: 'home.steps.learnOfflineTitle',
-    bodyKey: 'home.steps.learnOfflineBody',
+    number: '3',
+    labelKey: 'home.steps.learnOfflineShort',
+    positionClass: 'bottom-0 start-0 max-w-[49%]',
+    floatClass: 'kora-float-3',
   },
 ] as const;
 
@@ -69,20 +69,88 @@ export function HomePage() {
 
   return (
     <div className="space-y-12 text-start sm:space-y-16">
-      {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl border border-border border-t-4 border-t-accent bg-surface p-6 sm:p-10 lg:p-12">
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="space-y-5 lg:col-span-7">
-            <div className="flex flex-wrap items-center gap-3">
-              <Logo variant="mark" size="lg" />
+      {/* Full-viewport Hero Card */}
+      <section className="relative flex min-h-[calc(100svh-var(--header-h)-3.5rem-env(safe-area-inset-bottom)-2rem)] flex-col justify-between overflow-hidden rounded-3xl border border-border border-t-4 border-t-accent bg-surface px-4 py-5 sm:px-8 sm:py-8 md:min-h-[calc(100svh-var(--header-h)-3.5rem)] lg:px-12 lg:py-10">
+        <div className="my-auto grid grid-cols-1 items-center gap-5 sm:gap-8 lg:grid-cols-12 lg:gap-10">
+          {/* Mascot + Dashed Triangle Stage (top on mobile, end side on desktop) */}
+          <div className="order-1 lg:order-2 lg:col-span-6">
+            <div className="relative mx-auto aspect-[1/0.94] w-full max-w-[310px] sm:max-w-[390px] lg:max-w-[440px]">
+              {/* Pre-baked soft radial red glow behind mascot (no expensive blur filter) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-[14%] rounded-full"
+                style={{
+                  background:
+                    'radial-gradient(circle, color-mix(in srgb, var(--accent) 20%, transparent) 0%, color-mix(in srgb, var(--accent) 7%, transparent) 48%, transparent 72%)',
+                }}
+              />
+
+              {/* Thin dashed rounded triangle outline (apex up, symmetric) */}
+              <svg
+                viewBox="0 0 360 330"
+                fill="none"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full"
+              >
+                <path
+                  d="M164 38 Q180 14 196 38 L322 252 Q336 276 308 276 L52 276 Q24 276 38 252 Z"
+                  stroke="var(--accent)"
+                  strokeWidth="2.2"
+                  strokeDasharray="7 8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  opacity="0.58"
+                  className="kora-orbit-dash"
+                />
+              </svg>
+
+              {/* Kangaroo Mascot centered inside triangle */}
+              <div className="absolute inset-x-0 top-[18%] mx-auto w-[55%] sm:top-[17%] sm:w-[57%]">
+                <KangarooMascot />
+              </div>
+
+              {/* Three floating "How it works" bubbles at triangle corners */}
+              <ol
+                aria-label={t('home.howItWorksTitle')}
+                className="pointer-events-none absolute inset-0 list-none"
+              >
+                {ORBIT_STEPS.map((step) => (
+                  <li
+                    key={step.number}
+                    className={['absolute', step.positionClass].join(' ')}
+                  >
+                    <div
+                      className={[
+                        'pointer-events-auto flex items-center gap-1.5 rounded-2xl border border-border bg-surface px-2.5 py-1.5 shadow-md sm:gap-2 sm:px-3 sm:py-2',
+                        step.floatClass,
+                      ].join(' ')}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-extrabold text-on-accent sm:h-6 sm:w-6 sm:text-xs"
+                      >
+                        {step.number}
+                      </span>
+                      <span className="text-[11px] font-bold leading-tight text-ink sm:text-xs">
+                        {t(step.labelKey)}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+
+          {/* Copy column (below on mobile, start side on desktop) */}
+          <div className="order-2 space-y-4 sm:space-y-5 lg:order-1 lg:col-span-6">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <Logo variant="mark" size="md" />
               <SectionLabel>{t('app.tagline')}</SectionLabel>
             </div>
 
-            <div className="space-y-4">
-              <h1 className="heading-hero text-ink">
-                {t('home.heroTitle')}
-              </h1>
-              <p className="max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+            <div className="space-y-3 sm:space-y-4">
+              <h1 className="heading-hero text-ink">{t('home.heroTitle')}</h1>
+              <p className="max-w-xl text-sm leading-relaxed text-muted sm:text-base lg:text-lg">
                 {t('home.heroSubtitle')}
               </p>
             </div>
@@ -108,14 +176,25 @@ export function HomePage() {
               </div>
             )}
           </div>
+        </div>
 
-          <div className="lg:col-span-5">
-            <HeroIllustration />
-          </div>
+        {/* Subtle scroll cue at bottom of hero */}
+        <div className="flex justify-center pt-3 sm:pt-4">
+          <a
+            href="#home-who-heading"
+            aria-label={t('home.scrollCueAriaLabel')}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-muted transition-colors hover:bg-raised hover:text-accent-ink"
+          >
+            <Icon
+              name="chevron-down"
+              size={22}
+              className="kora-scroll-cue"
+            />
+          </a>
         </div>
       </section>
 
-      {/* Who does Kora reach? — 4 icon cards */}
+      {/* Who does Kora reach? — 4 icon cards (unchanged, revealed on scroll) */}
       <section aria-labelledby="home-who-heading" className="space-y-6">
         <h2 id="home-who-heading" className="heading-section text-ink">
           {t('home.whoIsLeftOutTitle')}
@@ -142,50 +221,6 @@ export function HomePage() {
             </Card>
           ))}
         </div>
-      </section>
-
-      {/* How it works — 3-step horizontal timeline (vertical on mobile) */}
-      <section aria-labelledby="home-how-heading" className="space-y-6">
-        <div className="space-y-2">
-          <SectionLabel>{t('home.howKicker')}</SectionLabel>
-          <h2 id="home-how-heading" className="heading-section text-ink">
-            {t('home.howItWorksTitle')}
-          </h2>
-        </div>
-
-        <ol className="relative grid grid-cols-1 gap-5 border-s-2 border-border ps-6 md:grid-cols-3 md:gap-6 md:border-s-0 md:ps-0">
-          {HOW_IT_WORKS_STEPS.map((step, index) => (
-            <li key={step.number} className="relative flex flex-col">
-              {/* Horizontal connector on desktop between step badges */}
-              {index < HOW_IT_WORKS_STEPS.length - 1 && (
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-6 start-12 hidden h-0.5 w-[calc(100%-1.5rem)] bg-border md:block"
-                />
-              )}
-
-              <Card padding="md" className="relative flex h-full flex-col gap-4">
-                <div className="flex items-center justify-between gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-sm font-extrabold text-on-accent"
-                  >
-                    {step.number}
-                  </span>
-                  <Icon name={step.icon} size={20} className="text-muted" />
-                </div>
-                <div className="space-y-1.5">
-                  <h3 className="text-base font-bold text-ink sm:text-lg">
-                    {t(step.titleKey)}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-muted">
-                    {t(step.bodyKey)}
-                  </p>
-                </div>
-              </Card>
-            </li>
-          ))}
-        </ol>
       </section>
     </div>
   );

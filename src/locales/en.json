@@ -341,6 +341,7 @@
   "home": {
     "heroKicker": "Education for everyone",
     "mascotAriaLabel": "Kora kangaroo mascot wearing a red scarf",
+    "scrollCueAriaLabel": "Scroll down",
     "heroTitle": "Learn anywhere, even without internet.",
     "heroSubtitle": "Free, moderated video lessons in multiple languages — built to download once and learn without internet on any phone.",
     "whoKicker": "Accessible education",
@@ -366,6 +367,9 @@
     },
     "howItWorksTitle": "How it works",
     "steps": {
+      "uploadShort": "Teachers upload",
+      "approveShort": "Moderators approve",
+      "learnOfflineShort": "Students learn offline",
       "uploadTitle": "Teachers upload",
       "uploadBody": "Educators share short lessons with open Creative Commons licenses.",
       "approveTitle": "Moderators approve",

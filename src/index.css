@@ -177,6 +177,75 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
+  .kora-orbit-dash {
+    animation: kora-dash-flow 18s linear infinite;
+  }
+
+  .kora-float-1 {
+    animation: kora-bob-a 5.2s ease-in-out infinite;
+  }
+
+  .kora-float-2 {
+    animation: kora-bob-b 5.8s ease-in-out -1.8s infinite;
+  }
+
+  .kora-float-3 {
+    animation: kora-bob-c 6.1s ease-in-out -3.4s infinite;
+  }
+
+  .kora-scroll-cue {
+    animation: kora-chevron-nudge 2.4s ease-in-out infinite;
+  }
+}
+
+@keyframes kora-dash-flow {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+@keyframes kora-bob-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes kora-bob-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(2px, -4px, 0);
+  }
+}
+
+@keyframes kora-bob-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-2px, -4px, 0);
+  }
+}
+
+@keyframes kora-chevron-nudge {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 4px, 0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

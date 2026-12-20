@@ -341,6 +341,7 @@
   "home": {
     "heroKicker": "Eğitim herkese ulaşsın",
     "mascotAriaLabel": "Kırmızı atkılı Kora kanguru maskotu",
+    "scrollCueAriaLabel": "Aşağı kaydır",
     "heroTitle": "İnternet olmasa da her yerde öğren.",
     "heroSubtitle": "Birden fazla dilde ücretsiz, moderasyonlu ders videoları — bir kez indirip internet olmadan her telefonda öğrenin.",
     "whoKicker": "Erişilebilir eğitim",
@@ -366,6 +367,9 @@
     },
     "howItWorksTitle": "Nasıl çalışır?",
     "steps": {
+      "uploadShort": "Öğretmen yükler",
+      "approveShort": "Moderatör onaylar",
+      "learnOfflineShort": "Öğrenci indirir, çevrimdışı öğrenir",
       "uploadTitle": "Öğretmenler yükler",
       "uploadBody": "Eğitimciler açık Creative Commons lisanslarıyla kısa dersler paylaşır.",
       "approveTitle": "Moderatörler onaylar",

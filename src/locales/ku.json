@@ -341,6 +341,7 @@
   "home": {
     "heroKicker": "Perwerde bigihîje her kesî",
     "mascotAriaLabel": "Maskota kangûroyê ya Korayê bi şala sor",
+    "scrollCueAriaLabel": "Ber bi jêr ve bişemite",
     "heroTitle": "Li her derê fêr bibe, bê înternet jî.",
     "heroSubtitle": "Dersên vîdyoyî yên belaş û pejirandî bi gelek zimanan — carekê daxîne û bê înternet li ser her telefonê fêr bibe.",
     "whoKicker": "Perwerdehiya gihîştbar",
@@ -366,6 +367,9 @@
     },
     "howItWorksTitle": "Çawa dixebite?",
     "steps": {
+      "uploadShort": "Mamoste bar dike",
+      "approveShort": "Çavdêr dipejirîne",
+      "learnOfflineShort": "Xwendekar bêînternet fêr dibe",
       "uploadTitle": "Mamoste bar dikin",
       "uploadBody": "Mamoste dersên kurt bi lîsansên vekirî yên Creative Commons parve dikin.",
       "approveTitle": "Çavdêr dipejirînin",
