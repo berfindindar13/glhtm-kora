@@ -31,7 +31,8 @@ export type IconName =
   | 'log-out'
   | 'film'
   | 'image'
-  | 'refresh';
+  | 'refresh'
+  | 'sliders';
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'children'> {
   name: IconName;
@@ -293,6 +294,14 @@ function renderIconPaths(name: IconName) {
         <>
           <path d="M21 12a9 9 0 1 1-2.64-6.36" />
           <path d="M21 3v6h-6" />
+        </>
+      );
+    case 'sliders':
+      return (
+        <>
+          <path d="M4 7h16" />
+          <path d="M7 12h10" />
+          <path d="M10 17h4" />
         </>
       );
   }

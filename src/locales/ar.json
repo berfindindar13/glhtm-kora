@@ -113,7 +113,9 @@
     "noFileYet": "الحجم غير متوفر",
     "moreLanguages": "لغات أخرى",
     "resultsCount": "{{count}} دروس",
-    "clearSearchAriaLabel": "مسح البحث"
+    "clearSearchAriaLabel": "مسح البحث",
+    "filtersButton": "التصفية",
+    "removeFilterAriaLabel": "إزالة فلتر {{label}}"
   },
   "topics": {
     "math": "الرياضيات",

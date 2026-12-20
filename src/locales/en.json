@@ -113,7 +113,9 @@
     "noFileYet": "Size unavailable",
     "moreLanguages": "More languages",
     "resultsCount": "{{count}} lessons",
-    "clearSearchAriaLabel": "Clear search"
+    "clearSearchAriaLabel": "Clear search",
+    "filtersButton": "Filters",
+    "removeFilterAriaLabel": "Remove {{label}} filter"
   },
   "topics": {
     "math": "Mathematics",

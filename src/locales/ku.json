@@ -113,7 +113,9 @@
     "noFileYet": "Mezinahî tune ye",
     "moreLanguages": "Zimanên din",
     "resultsCount": "{{count}} ders",
-    "clearSearchAriaLabel": "Lêgerînê paqij bike"
+    "clearSearchAriaLabel": "Lêgerînê paqij bike",
+    "filtersButton": "Parzûn",
+    "removeFilterAriaLabel": "Parzûna {{label}} rake"
   },
   "topics": {
     "math": "Matematîk",

@@ -113,7 +113,9 @@
     "noFileYet": "Размер недоступен",
     "moreLanguages": "Другие языки",
     "resultsCount": "{{count}} уроков",
-    "clearSearchAriaLabel": "Очистить поиск"
+    "clearSearchAriaLabel": "Очистить поиск",
+    "filtersButton": "Фильтры",
+    "removeFilterAriaLabel": "Убрать фильтр {{label}}"
   },
   "topics": {
     "math": "Математика",

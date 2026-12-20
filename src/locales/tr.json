@@ -113,7 +113,9 @@
     "noFileYet": "Boyut bilgisi yok",
     "moreLanguages": "Diğer diller",
     "resultsCount": "{{count}} ders",
-    "clearSearchAriaLabel": "Aramayı temizle"
+    "clearSearchAriaLabel": "Aramayı temizle",
+    "filtersButton": "Filtreler",
+    "removeFilterAriaLabel": "{{label}} filtresini kaldır"
   },
   "topics": {
     "math": "Matematik",

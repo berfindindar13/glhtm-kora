@@ -11,7 +11,11 @@ import {
   SectionLabel,
   Skeleton,
 } from '../../components/ui';
-import { TOPICS, VIDEO_LANGUAGES } from '../../lib/constants';
+import {
+  getVideoLanguageLabel,
+  TOPICS,
+  VIDEO_LANGUAGES,
+} from '../../lib/constants';
 import type { PublicVideoRow } from '../../lib/database.types';
 import { isSupabaseConfigured } from '../../lib/supabase';
 import { useAuth } from '../auth/useAuth';
@@ -28,14 +32,6 @@ import {
 } from '../offline/useOnlineStatus';
 import { fetchPublicVideos } from './libraryService';
 import { VideoCard } from './VideoCard';
-
-const CORE_LANGUAGE_CODES = new Set(['ku', 'tr', 'ar', 'en', 'ru']);
-const CORE_VIDEO_LANGUAGES = VIDEO_LANGUAGES.filter((l) =>
-  CORE_LANGUAGE_CODES.has(l.code),
-);
-const EXTRA_VIDEO_LANGUAGES = VIDEO_LANGUAGES.filter(
-  (l) => !CORE_LANGUAGE_CODES.has(l.code),
-);
 
 export function LibraryPage() {
   const { t, i18n } = useTranslation();
@@ -56,6 +52,7 @@ export function LibraryPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLanguage, setSelectedLanguage] = useState('');
   const [selectedTopic, setSelectedTopic] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const loadDownloads = useCallback(async () => {
     if (!isStudent) {
@@ -155,12 +152,10 @@ export function LibraryPage() {
     });
   }, [videos, searchQuery, selectedLanguage, selectedTopic]);
 
-  const hasActiveFilters = Boolean(
-    searchQuery.trim() || selectedLanguage || selectedTopic,
-  );
+  const activeFilterCount =
+    (selectedLanguage ? 1 : 0) + (selectedTopic ? 1 : 0);
 
-  const isExtraLanguageSelected =
-    Boolean(selectedLanguage) && !CORE_LANGUAGE_CODES.has(selectedLanguage);
+  const hasActiveFilters = Boolean(searchQuery.trim() || activeFilterCount > 0);
 
   const clearFilters = () => {
     setSearchQuery('');
@@ -228,10 +223,10 @@ export function LibraryPage() {
         </Alert>
       )}
 
-      {/* Sticky search + scrollable filter chips (uses --header-h, solid opaque bg) */}
+      {/* Sticky search + collapsible Filters panel (uses --header-h, solid opaque bg) */}
       <div className="sticky top-[var(--header-h)] z-30 -mx-4 border-y border-border bg-bg px-4 py-3 sm:-mx-6 sm:px-6">
         <div className="space-y-3">
-          {/* Search input row */}
+          {/* Search input + Filters toggle button */}
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
               <label htmlFor="library-search" className="sr-only">
@@ -262,142 +257,175 @@ export function LibraryPage() {
               )}
             </div>
 
-            {hasActiveFilters && (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={clearFilters}
-                className="shrink-0"
-              >
-                <Icon name="x" size={14} />
-                <span className="hidden sm:inline">
-                  {t('library.clearFilters')}
-                </span>
-              </Button>
-            )}
-          </div>
-
-          {/* Language filter chips + extra languages select */}
-          <div
-            role="group"
-            aria-label={t('library.languageFilterLabel')}
-            className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5"
-          >
             <button
               type="button"
-              aria-pressed={selectedLanguage === ''}
-              onClick={() => setSelectedLanguage('')}
+              aria-expanded={filtersOpen}
+              aria-controls="library-filters-panel"
+              onClick={() => setFiltersOpen((open) => !open)}
               className={[
-                'min-h-11 shrink-0 rounded-full border ps-3.5 pe-3.5 text-xs font-semibold transition-colors',
-                selectedLanguage === ''
-                  ? 'border-transparent bg-accent text-on-accent font-bold'
-                  : 'border-border bg-surface text-ink hover:border-border-strong hover:bg-raised',
-              ].join(' ')}
-            >
-              {t('library.allLanguages')}
-            </button>
-
-            {CORE_VIDEO_LANGUAGES.map((lang) => {
-              const active = selectedLanguage === lang.code;
-              return (
-                <button
-                  key={lang.code}
-                  type="button"
-                  lang={lang.code}
-                  aria-pressed={active}
-                  onClick={() =>
-                    setSelectedLanguage(active ? '' : lang.code)
-                  }
-                  className={[
-                    'min-h-11 shrink-0 rounded-full border ps-3.5 pe-3.5 text-xs font-semibold transition-colors',
-                    active
-                      ? 'border-transparent bg-accent text-on-accent font-bold'
-                      : 'border-border bg-surface text-ink hover:border-border-strong hover:bg-raised',
-                  ].join(' ')}
-                >
-                  {lang.nativeName}
-                </button>
-              );
-            })}
-
-            {EXTRA_VIDEO_LANGUAGES.length > 0 && (
-              <div
-                className={[
-                  'flex h-11 shrink-0 items-center rounded-full border ps-3.5 pe-2.5 transition-colors focus-within:border-accent',
-                  isExtraLanguageSelected
-                    ? 'border-transparent bg-accent text-on-accent'
-                    : 'border-border bg-surface text-muted hover:border-border-strong hover:text-ink',
-                ].join(' ')}
-              >
-                <select
-                  aria-label={t('library.moreLanguages')}
-                  value={isExtraLanguageSelected ? selectedLanguage : ''}
-                  onChange={(event) => setSelectedLanguage(event.target.value)}
-                  className={[
-                    'cursor-pointer bg-transparent py-1 text-xs font-semibold focus:outline-none',
-                    isExtraLanguageSelected
-                      ? 'font-bold text-on-accent'
-                      : 'text-current',
-                  ].join(' ')}
-                >
-                  <option value="" className="bg-surface text-ink">
-                    {t('library.moreLanguages')}
-                  </option>
-                  {EXTRA_VIDEO_LANGUAGES.map((lang) => (
-                    <option
-                      key={lang.code}
-                      value={lang.code}
-                      lang={lang.code}
-                      className="bg-surface text-ink"
-                    >
-                      {lang.nativeName}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-          </div>
-
-          {/* Topic filter chips */}
-          <div
-            role="group"
-            aria-label={t('library.topicFilterLabel')}
-            className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5"
-          >
-            <button
-              type="button"
-              aria-pressed={selectedTopic === ''}
-              onClick={() => setSelectedTopic('')}
-              className={[
-                'min-h-11 shrink-0 rounded-full border ps-3.5 pe-3.5 text-xs font-semibold transition-colors',
-                selectedTopic === ''
+                'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border ps-3.5 pe-3.5 text-sm font-semibold transition-colors',
+                filtersOpen || activeFilterCount > 0
                   ? 'border-accent-border bg-accent-soft text-accent-ink'
-                  : 'border-border bg-surface text-muted hover:border-border-strong hover:text-ink',
+                  : 'border-border-strong bg-surface text-ink hover:bg-raised',
               ].join(' ')}
             >
-              {t('library.allTopics')}
+              <Icon name="sliders" size={16} />
+              <span>{t('library.filtersButton')}</span>
+              {activeFilterCount > 0 && (
+                <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 py-0.5 text-[11px] font-bold leading-none text-on-accent">
+                  {activeFilterCount}
+                </span>
+              )}
             </button>
-
-            {TOPICS.map((topic) => {
-              const active = selectedTopic === topic;
-              return (
-                <button
-                  key={topic}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setSelectedTopic(active ? '' : topic)}
-                  className={[
-                    'min-h-11 shrink-0 rounded-full border ps-3.5 pe-3.5 text-xs font-semibold transition-colors',
-                    active
-                      ? 'border-accent-border bg-accent-soft text-accent-ink'
-                      : 'border-border bg-surface text-muted hover:border-border-strong hover:text-ink',
-                  ].join(' ')}
-                >
-                  {t(`topics.${topic}`)}
-                </button>
-              );
-            })}
           </div>
+
+          {/* Active filter summary chips */}
+          {activeFilterCount > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              {selectedLanguage && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedLanguage('')}
+                  aria-label={t('library.removeFilterAriaLabel', {
+                    label: getVideoLanguageLabel(selectedLanguage),
+                  })}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft ps-3 pe-2.5 text-xs font-semibold text-accent-ink transition-colors hover:bg-raised"
+                >
+                  <span lang={selectedLanguage}>
+                    {getVideoLanguageLabel(selectedLanguage)}
+                  </span>
+                  <Icon name="x" size={14} />
+                </button>
+              )}
+
+              {selectedTopic && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedTopic('')}
+                  aria-label={t('library.removeFilterAriaLabel', {
+                    label: t(`topics.${selectedTopic}`),
+                  })}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft ps-3 pe-2.5 text-xs font-semibold text-accent-ink transition-colors hover:bg-raised"
+                >
+                  <span>{t(`topics.${selectedTopic}`)}</span>
+                  <Icon name="x" size={14} />
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Collapsible Filters panel (wrapping multi-line groups, all 10 languages visible) */}
+          {filtersOpen && (
+            <div
+              id="library-filters-panel"
+              className="space-y-4 rounded-2xl border border-border bg-surface p-4"
+            >
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted">
+                  {t('library.languageFilterLabel')}
+                </p>
+                <div
+                  role="group"
+                  aria-label={t('library.languageFilterLabel')}
+                  className="flex flex-wrap gap-2"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={selectedLanguage === ''}
+                    onClick={() => setSelectedLanguage('')}
+                    className={[
+                      'min-h-11 rounded-full border ps-3.5 pe-3.5 text-xs font-semibold transition-colors',
+                      selectedLanguage === ''
+                        ? 'border-transparent bg-accent font-bold text-on-accent'
+                        : 'border-border bg-bg text-ink hover:border-border-strong hover:bg-raised',
+                    ].join(' ')}
+                  >
+                    {t('library.allLanguages')}
+                  </button>
+
+                  {VIDEO_LANGUAGES.map((lang) => {
+                    const active = selectedLanguage === lang.code;
+                    return (
+                      <button
+                        key={lang.code}
+                        type="button"
+                        lang={lang.code}
+                        aria-pressed={active}
+                        onClick={() =>
+                          setSelectedLanguage(active ? '' : lang.code)
+                        }
+                        className={[
+                          'min-h-11 rounded-full border ps-3.5 pe-3.5 text-xs font-semibold transition-colors',
+                          active
+                            ? 'border-transparent bg-accent font-bold text-on-accent'
+                            : 'border-border bg-bg text-ink hover:border-border-strong hover:bg-raised',
+                        ].join(' ')}
+                      >
+                        {lang.nativeName}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-2 border-t border-border pt-3.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted">
+                  {t('library.topicFilterLabel')}
+                </p>
+                <div
+                  role="group"
+                  aria-label={t('library.topicFilterLabel')}
+                  className="flex flex-wrap gap-2"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={selectedTopic === ''}
+                    onClick={() => setSelectedTopic('')}
+                    className={[
+                      'min-h-11 rounded-full border ps-3.5 pe-3.5 text-xs font-semibold transition-colors',
+                      selectedTopic === ''
+                        ? 'border-accent-border bg-accent-soft text-accent-ink'
+                        : 'border-border bg-bg text-muted hover:border-border-strong hover:text-ink',
+                    ].join(' ')}
+                  >
+                    {t('library.allTopics')}
+                  </button>
+
+                  {TOPICS.map((topic) => {
+                    const active = selectedTopic === topic;
+                    return (
+                      <button
+                        key={topic}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setSelectedTopic(active ? '' : topic)}
+                        className={[
+                          'min-h-11 rounded-full border ps-3.5 pe-3.5 text-xs font-semibold transition-colors',
+                          active
+                            ? 'border-accent-border bg-accent-soft text-accent-ink'
+                            : 'border-border bg-bg text-muted hover:border-border-strong hover:text-ink',
+                        ].join(' ')}
+                      >
+                        {t(`topics.${topic}`)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={!hasActiveFilters}
+                  onClick={clearFilters}
+                >
+                  <Icon name="x" size={14} />
+                  <span>{t('library.clearFilters')}</span>
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
