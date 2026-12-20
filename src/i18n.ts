@@ -39,8 +39,8 @@ for (const [path, mod] of Object.entries(localeModules)) {
   resources[code] = { translation: data };
 }
 
-// Keep deterministic display order with initial 5 launch languages first.
-const PREFERRED_ORDER = ['ku', 'tr', 'ar', 'en', 'ru'];
+// Keep deterministic display order with Turkish first, followed by the remaining launch languages.
+const PREFERRED_ORDER = ['tr', 'ku', 'ar', 'en', 'ru'];
 export const SUPPORTED_LOCALES: LocaleMeta[] = discoveredLocales.sort((a, b) => {
   const ia = PREFERRED_ORDER.indexOf(a.code);
   const ib = PREFERRED_ORDER.indexOf(b.code);

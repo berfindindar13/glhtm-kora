@@ -1,11 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../features/auth/useAuth';
-import { usePwaInstall } from '../features/offline/pwaInstall';
 import { HeroIllustration } from './HeroIllustration';
 import {
-  Alert,
-  Badge,
-  Button,
   ButtonLink,
   Card,
   Icon,
@@ -69,25 +65,17 @@ const HOW_IT_WORKS_STEPS = [
 
 export function HomePage() {
   const { t } = useTranslation();
-  const { session, role } = useAuth();
-  const { canInstall, isInstalled, isIosSafari, isOfflineReady, promptInstall } =
-    usePwaInstall();
+  const { role } = useAuth();
 
   return (
     <div className="space-y-12 text-start sm:space-y-16">
       {/* Hero */}
       <section className="relative overflow-hidden rounded-3xl border border-border border-t-4 border-t-accent bg-surface p-6 sm:p-10 lg:p-12">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="space-y-6 lg:col-span-7">
-            <div className="flex flex-wrap items-center gap-2.5">
+          <div className="space-y-5 lg:col-span-7">
+            <div className="flex flex-wrap items-center gap-3">
               <Logo variant="mark" size="lg" />
-              <SectionLabel>{t('home.heroKicker')}</SectionLabel>
-              {isOfflineReady && (
-                <Badge variant="success" role="status">
-                  <Icon name="check-circle" size={14} />
-                  <span>{t('pwa.offlineReady')}</span>
-                </Badge>
-              )}
+              <SectionLabel>{t('app.tagline')}</SectionLabel>
             </div>
 
             <div className="space-y-4">
@@ -99,50 +87,25 @@ export function HomePage() {
               </p>
             </div>
 
-            {/* Primary & Secondary CTAs */}
-            <div
-              aria-label={t('home.actionsAriaLabel')}
-              className="flex flex-wrap items-center gap-3 pt-1"
-            >
-              <ButtonLink to="/library" variant="primary" size="lg">
-                <Icon name="library" size={18} />
-                <span>{t('home.actions.browseLibrary')}</span>
-              </ButtonLink>
+            {(role === 'teacher' || role === 'moderator') && (
+              <div
+                aria-label={t('home.actionsAriaLabel')}
+                className="flex flex-wrap items-center gap-3 pt-1"
+              >
+                {role === 'teacher' && (
+                  <ButtonLink to="/upload" variant="secondary" size="lg">
+                    <Icon name="upload" size={18} />
+                    <span>{t('nav.upload')}</span>
+                  </ButtonLink>
+                )}
 
-              {role === 'teacher' && (
-                <ButtonLink to="/upload" variant="secondary" size="lg">
-                  <Icon name="upload" size={18} />
-                  <span>{t('nav.upload')}</span>
-                </ButtonLink>
-              )}
-
-              {role === 'moderator' && (
-                <ButtonLink to="/moderate" variant="secondary" size="lg">
-                  <Icon name="shield" size={18} />
-                  <span>{t('nav.moderate')}</span>
-                </ButtonLink>
-              )}
-            </div>
-
-            {/* Install chip / iOS hint */}
-            {!isInstalled && canInstall && (
-              <div className="pt-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => void promptInstall()}
-                  className="border border-accent-border bg-accent-soft text-ink hover:bg-raised"
-                >
-                  <Icon name="smartphone" size={16} className="text-accent-ink" />
-                  <span>{t('pwa.installButton')}</span>
-                </Button>
+                {role === 'moderator' && (
+                  <ButtonLink to="/moderate" variant="secondary" size="lg">
+                    <Icon name="shield" size={18} />
+                    <span>{t('nav.moderate')}</span>
+                  </ButtonLink>
+                )}
               </div>
-            )}
-
-            {!isInstalled && !canInstall && isIosSafari && (
-              <Alert variant="info" icon="smartphone">
-                {t('pwa.iosHint')}
-              </Alert>
             )}
           </div>
 
@@ -152,14 +115,11 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Who is left out? — 4 icon cards */}
+      {/* Who does Kora reach? — 4 icon cards */}
       <section aria-labelledby="home-who-heading" className="space-y-6">
-        <div className="space-y-2">
-          <SectionLabel>{t('home.whoKicker')}</SectionLabel>
-          <h2 id="home-who-heading" className="heading-section text-ink">
-            {t('home.whoIsLeftOutTitle')}
-          </h2>
-        </div>
+        <h2 id="home-who-heading" className="heading-section text-ink">
+          {t('home.whoIsLeftOutTitle')}
+        </h2>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {SERVED_CARDS.map((card) => (
@@ -226,50 +186,6 @@ export function HomePage() {
             </li>
           ))}
         </ol>
-      </section>
-
-      {/* Final Call-to-Action Band */}
-      <section
-        aria-labelledby="home-cta-heading"
-        className="rounded-3xl border border-accent-border bg-raised p-6 sm:p-10"
-      >
-        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-          <div className="max-w-xl space-y-2">
-            <SectionLabel>{t('app.name')}</SectionLabel>
-            <h2 id="home-cta-heading" className="heading-section text-ink">
-              {t('home.ctaBandTitle')}
-            </h2>
-            <p className="text-sm leading-relaxed text-muted sm:text-base">
-              {t('home.ctaBandBody')}
-            </p>
-          </div>
-
-          <div className="flex w-full flex-wrap items-center gap-3 md:w-auto">
-            <ButtonLink to="/library" variant="primary" size="lg">
-              <Icon name="library" size={18} />
-              <span>{t('home.actions.browseLibrary')}</span>
-            </ButtonLink>
-
-            {role === 'student' && (
-              <ButtonLink to="/downloads" variant="secondary" size="lg">
-                <Icon name="download" size={18} />
-                <span>{t('home.actions.myDownloads')}</span>
-              </ButtonLink>
-            )}
-
-            {!session && (
-              <ButtonLink
-                to="/login"
-                state={{ initialMode: 'signup', initialRole: 'teacher' }}
-                variant="secondary"
-                size="lg"
-              >
-                <Icon name="upload" size={18} />
-                <span>{t('home.actions.teachWithKora')}</span>
-              </ButtonLink>
-            )}
-          </div>
-        </div>
       </section>
     </div>
   );

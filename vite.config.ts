@@ -13,10 +13,9 @@ export default defineConfig({
         enabled: false,
       },
       manifest: {
-        name: 'Kora — Offline Open Education',
+        name: 'Kora — Eğitim herkese ulaşsın',
         short_name: 'Kora',
-        description:
-          'Offline-first, multilingual open education library for learners everywhere.',
+        description: 'Eğitim herkese ulaşsın.',
         theme_color: '#E30A17',
         background_color: '#ffffff',
         display: 'standalone',

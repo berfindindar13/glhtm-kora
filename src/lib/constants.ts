@@ -4,8 +4,8 @@ export interface VideoLanguageOption {
 }
 
 export const VIDEO_LANGUAGES: readonly VideoLanguageOption[] = [
-  { code: 'ku', nativeName: 'Kurdî (Kurmancî)' },
   { code: 'tr', nativeName: 'Türkçe' },
+  { code: 'ku', nativeName: 'Kurdî (Kurmancî)' },
   { code: 'ar', nativeName: 'العربية' },
   { code: 'en', nativeName: 'English' },
   { code: 'ru', nativeName: 'Русский' },

@@ -6,7 +6,7 @@
   },
   "app": {
     "name": "Kora",
-    "tagline": "Perwerdehiya vekirî û bêînternet ji bo her kesî."
+    "tagline": "Perwerde bigihîje her kesî"
   },
   "language": {
     "label": "Ziman"
@@ -338,11 +338,11 @@
     "offlineReady": "Ji bo bikaranîna bêînternet amade ye"
   },
   "home": {
-    "heroKicker": "Perwerdehiya vekirî ya bêînternet",
+    "heroKicker": "Perwerde bigihîje her kesî",
     "heroTitle": "Li her derê fêr bibe, bê înternet jî.",
     "heroSubtitle": "Dersên vîdyoyî yên belaş û pejirandî bi gelek zimanan — carekê daxîne û bê înternet li ser her telefonê fêr bibe.",
     "whoKicker": "Perwerdehiya gihîştbar",
-    "whoIsLeftOutTitle": "Kî li derve dimîne — Kora xizmeta kê dike?",
+    "whoIsLeftOutTitle": "Kora digihîje kê?",
     "howKicker": "Sê gavên hêsan",
     "ctaBandTitle": "Îro dest bi fêrbûnê bike an dersekê parve bike.",
     "ctaBandBody": "Bêyî hesab dersên pejirandî temaşe bike, an wekî mamoste zanîna vekirî biweşîne.",
