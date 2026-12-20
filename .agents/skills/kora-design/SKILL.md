@@ -6,7 +6,12 @@ description: Use when building, redesigning, or updating any UI screen, componen
 # Kora Design System
 
 ## Brand & Mood
-Clean, official, trustworthy open education PWA with white surfaces and flag-red (`#E30A17`) accent. Use the palette only — never use ministry logos, emblems, or imply affiliation; keep the Kora `"K"` mark.
+Clean, official, trustworthy open education PWA with white surfaces and flag-red (`#E30A17`) accent.
+
+## Logo (`src/components/ui/Logo.tsx`, `public/brand/`)
+- Original source lives untouched in `brand/Logo (1).png`. Optimized circular in-app assets live in `public/brand/` (`logo-64.webp`, `logo-128.webp`, `logo-128.png`; all < 15 KB and precached offline).
+- Always render via `<Logo variant="mark" | "full" size="sm" | "md" | "lg" />` with explicit `width`/`height` (zero layout shift) and circular medallion edges so it works cleanly on both white and near-black backgrounds.
+- PWA icons (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon.ico`, `favicon-32x32.png`) sit on opaque `#ffffff`; `icon-maskable-512.png` keeps the logo strictly inside the central **60% safe zone** so Android never clips it. `public/og-image.png` (`1200×630`) is excluded from Workbox precaching.
 
 ## Theme & Tokens (`src/index.css`, `src/lib/theme.ts`)
 - **Default is always Light** (`:root`, `data-theme="light"`). Dark theme (`[data-theme="dark"]`) applies only when explicitly toggled (`localStorage` key `kora:theme`). Never sniff `prefers-color-scheme`.
@@ -24,7 +29,7 @@ Clean, official, trustworthy open education PWA with white surfaces and flag-red
 - All interactive controls must have at least `44px` (`min-h-11`) touch targets.
 
 ## UI Primitives (`src/components/ui/`)
-Reuse `Button`, `ButtonLink`, `Card`, `Badge`, `SectionLabel`, `Field`, `Input`, `Select`, `Textarea`, `Alert`, `Skeleton`, `EmptyState`, `ProgressBar`, `Icon`, and `KoraLogoMark` (all inline SVG, zero extra dependencies).
+Reuse `Button`, `ButtonLink`, `Card`, `Badge`, `SectionLabel`, `Field`, `Input`, `Select`, `Textarea`, `Alert`, `Skeleton`, `EmptyState`, `ProgressBar`, `Icon`, and `Logo` (zero extra dependencies).
 
 ## Low-End Android & RTL Rules
 - **Never** use `backdrop-blur` / `backdrop-filter` — use solid opaque surfaces (`bg-bg`, `bg-surface`).

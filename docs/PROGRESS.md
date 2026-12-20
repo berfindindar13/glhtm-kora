@@ -184,7 +184,7 @@
     - Switched default theme to **Light** (`:root` white `#ffffff` / soft `#f6f6f7`, flag red `#E30A17` with `#ffffff` text [4.86:1 AA], `#B8000F` `--accent-ink` [6.77:1 AA], `#18181b` ink, `#52525b` muted) and restyled optional **Dark** (`[data-theme="dark"]`, `#0f0f10` bg, `#18181b` surface, `#FF4D57` accent with `#111111` text [5.79:1 AA], `#FF6B73` `--accent-ink`), with no `prefers-color-scheme` sniffing, updated flash-free pre-paint script, `theme-color` metas (`#ffffff` / `#0f0f10`), `::selection` styling, and light `<noscript>` fallback.
     - Differentiated destructive actions from solid-red primary buttons: `Button` `variant="danger"` is now outlined (`bg-transparent border-danger-border text-danger-ink hover:bg-danger-bg`), distinct crimson danger tokens (`#881337` light / `#fda4af` dark), and `"rejected"` status always renders icon + text + crimson tint.
     - Updated Home hero card (top red accent band), `HeroIllustration`, red/neutral/charcoal `titleGradient.ts` palettes, and removed every hardcoded `#f5c400` / yellow reference across `src/`.
-    - Regenerated `public/favicon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` (22% safe zone), and `apple-touch-icon.png` as a crisp white `"K"` mark on `#E30A17`, updated `vite.config.ts` manifest (`theme_color: '#E30A17'`, `background_color: '#ffffff'`), updated all production social image URLs to `https://kora-iota-one.vercel.app/icon-512.png`, and updated `.agents/skills/kora-design/SKILL.md` (< 70 lines).
+    - Regenerated SVG/PNG app icons (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`) for the red/white theme, updated `vite.config.ts` manifest (`theme_color: '#E30A17'`, `background_color: '#ffffff'`), updated all production social image URLs to `https://kora-iota-one.vercel.app/icon-512.png`, and updated `.agents/skills/kora-design/SKILL.md` (< 70 lines).
   - **Verification & Audits:**
     - `npm run verify` (`typecheck`, `lint`, `build`) passed before every commit.
     - Audits: `0` import case mismatches, `0` legacy classes (`bg-white`, `text-slate-*`, `bg-slate-*`, `backdrop-blur`), `0` hardcoded yellow hex values in `src/`, `0` old Vercel domain URLs.
@@ -202,3 +202,19 @@
   - `ku`: `"watch.signInToDownload"` (`"Ji bo daxistinê têkeve"`), `"watch.studentOnlyDownloadNote"` (`"Daxistina bêînternet tenê ji bo hesabên xwendekaran berdest e."`).
   - `ar`: `"watch.studentOnlyDownloadNote"` (`"التنزيل دون إنترنت متاح لحسابات الطلاب."` — phrasing check for "student accounts").
   - `ru`: `"watch.studentOnlyDownloadNote"` (`"Офлайн-загрузка доступна для аккаунтов учеников."` — "учеников" vs "студентов").
+
+
+## 2026-12-20 — Custom Brand Logo, PWA Icons & OG Social Image
+- **Done:**
+  - Kept `brand/Logo (1).png` untouched and used temporary out-of-repo `sharp` tooling (zero project npm dependencies) to detect the red emblem bounds and export circular-masked in-app assets to `public/brand/` (`logo-64.webp` 3.32 KB, `logo-128.webp` 9.23 KB, `logo-128.png` 8.99 KB), inspecting zoomed 128px and 512px dark-background edges to confirm zero white fringe and zero clipped ring.
+  - Built reusable `<Logo variant="mark" | "full" size="sm" | "md" | "lg" />` (`src/components/ui/Logo.tsx`) with `<picture>` WebP 1x/2x + PNG fallback and explicit `width`/`height`; replaced every legacy K-mark usage across `App.tsx`, `LoginPage.tsx`, `HomePage.tsx`, and `index.html` (`<noscript>`), and deleted the legacy SVG mark and favicon.
+  - Generated browser & PWA icons from the logo on opaque `#ffffff`: `public/favicon.ico` (16+32), `public/favicon-32x32.png`, `public/icon-192.png`, `public/icon-512.png`, `public/icon-maskable-512.png` (logo strictly inside central 60% safe zone), and `public/apple-touch-icon.png` (180×180, opaque).
+  - Generated `public/og-image.png` (`1200×630`) with centered emblem, `88px` `"Kora"` title, and Turkish tagline `"Herkes için çevrimdışı öncelikli açık eğitim."` (verified legible at 300px thumbnail width); wired `og:image`, `og:image:width/height/alt`, and `twitter:card="summary_large_image"` / `twitter:image` to `https://kora-iota-one.vercel.app/og-image.png?v=2`.
+  - Updated `vite.config.ts` Workbox `globPatterns` to include `webp` and added `globIgnores: ['**/og-image.png']`; verified in `dist/sw.js` that all `brand/logo-*` and PWA icons are precached while `og-image.png` is excluded.
+  - Updated `.agents/skills/kora-design/SKILL.md` (< 70 lines) with the new Logo section and added PWA reinstall + `?v=2` link-preview cache-busting notes to `docs/DEMO.md`.
+  - Verified live in browser (`http://127.0.0.1:4173/`) at `360×800` and `1280×800` in Light & Dark themes on Home and Login (`0` console errors, `0` broken images, `0` horizontal overflow).
+  - **Gzip bundle impact:** CSS `7.98 kB -> 8.04 kB` (`+0.06 kB`), main JS `260.00 kB -> 260.14 kB` (`+0.14 kB`), `index.html` `1.13 kB -> 1.35 kB` (`+0.22 kB`).
+- **Remains:**
+  - Uninstall and reinstall the PWA on the demo Android phone from `https://kora-iota-one.vercel.app/` after deploy so the new emblem icon and splash screen apply.
+- **Known issues:**
+  - None.

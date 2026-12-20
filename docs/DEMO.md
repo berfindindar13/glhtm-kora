@@ -9,7 +9,7 @@
 Sahneye çıkmadan 15 dakika önce şu maddeleri tek tek doğrulayın:
 
 - [ ] **Cihazlar şarjlı:** Sunum bilgisayarı (%80+) ve gerçek Android test telefonu (%80+) şarjlı, ekran kilidi süresi en az 5 dakika.
-- [ ] **PWA yeni tema ile yeniden kurulmuş:** Tema değişikliğinden sonra yeni ikon ve renklerin uygulanması için telefondaki mevcut Kora PWA'sını kaldırıp `<deployed URL>` üzerinden yeniden kurun.
+- [ ] **PWA yeni logo ve tema ile yeniden kurulmuş:** Logo veya tema değişikliğinden sonra yeni ikon ve renklerin uygulanması için telefondaki mevcut Kora PWA'sını kaldırıp `<deployed URL>` üzerinden yeniden kurun. Link önizlemelerini (WhatsApp/Telegram/X) test ederken önbelleği aşmak için URL sonuna `?v=2` benzeri bir sorgu parametresi ekleyin (örn. `<deployed URL>/?v=2`).
 - [ ] **Telefonda video önceden indirilmiş:** Android telefonda `<deployed URL>` ana ekrana (PWA) kurulmuş, "Çevrimdışı kullanıma hazır" etiketi görülmüş, `<student account>` ile çevrimiçi giriş yapılıp en az 1 kısa onaylı ders videosu `/downloads` içine indirilmiş ve oturum açık kalarak uçak modunda test edilmiş olsun.
 - [ ] **Hesaplar giriş yapılmış:**
   - Tarayıcı profili 1 (veya normal sekme): `<teacher account>` giriş yapılmış, yükleme için küçük (2–5 MB) hazır bir `.mp4` örnek ders videosu masaüstünde hazır.
